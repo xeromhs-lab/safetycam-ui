@@ -1,0 +1,148 @@
+/* =========================================================
+   dock.css — 감지 처리 도킹 (ui/dock.js)
+   ┌──────────── 영상 (감지 순간 · 전후 30초 · 실시간) ────────────┬─ 서랍 ─┐
+   │                                                              │ 상태 띠 │
+   │                                                              │ 제목    │
+   ├──────────── 오늘 이 카메라 (시간 줄) ────────────────────────┤ 버튼 줄 │
+   └──────────────────────────────────────────────────────────────┴────────┘
+   뒤 화면: 살짝 어둡게(--veil) + 흐리게(--veil-blur) + 아주 조금 작게 → "아래에 깔린" 느낌
+   위치·크기 움직임은 dock.js 가 (Web Animations), 여기선 모양만
+   ========================================================= */
+.dock{position:fixed;inset:0;z-index:60;pointer-events:none}
+.dock__veil{position:absolute;inset:0;background:rgba(17,24,39,0);transition:background var(--ms) var(--ease),backdrop-filter var(--ms) var(--ease),-webkit-backdrop-filter var(--ms) var(--ease)}
+body.is-docked .dock{pointer-events:auto}
+body.is-docked .dock__veil{background:var(--veil);backdrop-filter:blur(var(--veil-blur));-webkit-backdrop-filter:blur(var(--veil-blur));cursor:zoom-out}
+.app{transition:transform var(--ms) var(--ease)}
+body.is-docked .app{transform:scale(.985)}
+body.is-docked .demo{display:none}
+
+/* ---------- 영상 (+ 시간 줄) ---------- */
+.dock__float{position:fixed;z-index:62;display:flex;flex-direction:column;overflow:hidden;background:#1C232C;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.dock__v{position:relative;flex:1;min-height:0;container-type:size}
+.dock__scene{position:absolute;inset:0}
+.dock__scene svg{width:100%;height:100%;display:block}
+.dock__det{position:absolute;border:3px solid var(--st-doing);border-radius:3px}
+.dock__det.is-open{border-color:var(--st-open)}
+.dock__det.is-end{border-color:#fff;border-style:dashed}
+.dock__det.is-dim{opacity:.35}
+.dock__det span{position:absolute;left:-3px;bottom:100%;margin-bottom:2px;background:var(--st-doing);color:var(--st-doing-ink);font-weight:900;font-size:clamp(11px,1.1cqw + 3px,16px);padding:1px 7px;border-radius:3px;white-space:nowrap}
+.dock__det.is-open span{background:var(--st-open);color:#fff}
+.dock__det.is-end span{background:#fff;color:var(--ink)}
+.dock__tag{position:absolute;left:14px;top:14px;background:#fff;color:var(--ink);font-weight:900;font-size:15px;border-radius:7px;padding:5px 11px}
+.dock__tag.is-live{background:rgba(10,14,20,.72);color:#fff}
+.dock__tag.is-live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#22C55E;margin-right:7px;vertical-align:1px}
+.dock__mode{position:absolute;right:14px;top:14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.dock__mode button{min-height:34px;font-size:14px}
+.dock__cam{position:absolute;left:14px;bottom:12px;color:#fff;font-weight:800;background:rgba(10,14,20,.62);border-radius:6px;padding:3px 10px;font-size:15px;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock__float.is-moving .dock__tag,.dock__float.is-moving .dock__mode,.dock__float.is-moving .dock__cam,.dock__float.is-moving .dock__det,.dock__float.is-moving .dock__strip>*{opacity:0}
+.dock__tag,.dock__mode,.dock__cam,.dock__det,.dock__strip>*{transition:opacity var(--ms-fade)}
+
+/* 오늘 이 카메라 (시간 줄) — 무채색 바탕, 점만 상태 색, 고른 점 = 파랑 */
+.dock__strip{flex:none;height:var(--dock-strip);overflow:hidden;transition:height var(--ms) var(--ease),padding var(--ms) var(--ease),border-color var(--ms) var(--ease);background:var(--panel);border-top:var(--bw) solid var(--line);padding:9px 18px 0}
+.dock__strip-h{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}
+.dock__strip-h b{font-weight:800}
+.dock__n{background:var(--tag);color:var(--tag-ink);border-radius:999px;padding:0 8px;font-weight:800}
+.dock__lg{display:flex;align-items:center;gap:5px;color:var(--soft);font-weight:700}
+.dock__lg i{width:10px;height:10px;border-radius:50%;margin-left:8px;display:inline-block}
+.dock__track{position:relative;height:16px;margin:8px 0 0;border-radius:8px;background:var(--panel2);border:var(--bw) solid var(--line)}
+.dock__work{position:absolute;top:0;bottom:0;background:#EAEEF3}
+.dock__now{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.dock__dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;z-index:1}
+.dock__dot:hover{transform:scale(1.25)}
+.dock__dot.is-sel{width:18px;height:18px;margin:-9px 0 0 -9px;box-shadow:0 0 0 3px var(--pri);z-index:2}
+.is-open.dock__dot,.dock__lg .is-open,.dock__dotmini.is-open{background:var(--st-open)}
+.is-doing.dock__dot,.dock__lg .is-doing,.dock__dotmini.is-doing{background:var(--st-doing)}
+.is-done.dock__dot,.dock__lg .is-done{background:var(--st-done)}
+.is-false.dock__dot,.dock__lg .is-false{background:var(--st-false)}
+.dock__hrs{position:relative;height:14px;margin-top:3px;font-size:11px;color:var(--mute);font-weight:600}
+.dock__hrs span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dock__hrs span:first-child{transform:none} .dock__hrs span:last-child{transform:translateX(-100%)}
+
+/* ---------- 서랍 ---------- */
+.dock__drawer.is-leaving,.dock__float.is-moving{pointer-events:none}
+.dock__drawer{position:fixed;z-index:63;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.dock__band{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 10px 0 18px;font-weight:900;font-size:16px;white-space:nowrap}
+.dock__band small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;opacity:.88;margin-left:4px}
+.dock__band.s-doing{background:var(--st-doing);color:var(--st-doing-ink)}   /* v71: 빗금 없앰 — 단색 */
+.dock__band.s-done{background:var(--st-done);color:#fff}
+.dock__band.s-false{background:var(--st-false);color:#fff}
+.dock__ic{font-size:.85em}
+.dock__x{flex:none;margin-left:auto;border:0;background:rgba(255,255,255,.94);color:var(--ink);border-radius:var(--r-btn);min-height:var(--btn-h-sm);padding:0 12px;font-weight:900;font-size:14px}
+.dock__x:hover{background:#fff;color:var(--pri)}
+.dock__body{flex:1;min-height:0;overflow:auto;padding:14px 18px 12px;display:flex;flex-direction:column;gap:14px}
+.dock__body>*{flex:none}
+.dock__swap{display:flex;flex-direction:column;gap:14px}   /* [오탐] ↔ 처리 칸 바뀌는 부분 (펼침 움직임 단위) */
+.dock__head .h1{font-size:1.55em}
+.dock__head .muted{margin-top:2px}
+.dock__ai{line-height:1.65;background:var(--panel2);border-radius:var(--r);padding:10px 12px;color:var(--soft)}
+.dock__group{font-size:.92em;background:var(--panel2);border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px 12px}
+.dock__types button{display:inline-flex;align-items:center;gap:6px}
+.dock__dotmini{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dock__types button.is-on .dock__dotmini{box-shadow:0 0 0 2px #fff}
+.dock__sum{border-radius:var(--r);background:var(--st-done-wash);padding:14px 16px;line-height:1.75}
+.dock__sum b{display:block;font-size:1.15em;margin-bottom:2px}
+.dock__sum.is-false{background:var(--st-false-wash)}
+.dock__rep{display:flex;align-items:center;gap:8px}
+.dock__left{color:var(--soft);font-size:.94em}
+.dock__left b{color:var(--st-open-ink)}
+.dock__false .pills button{border-width:2px}
+.dock__foot{flex:none;display:flex;gap:8px;padding:12px 18px 16px;border-top:var(--bw) solid var(--line)}
+.dock__foot .btn{flex:1;min-height:var(--btn-h-lg);font-size:1.02em;white-space:nowrap}
+.dock__foot .btn--pri{flex:1.7}
+.sec__l{font-size:.86em;color:var(--soft);font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+
+@media (max-width:1366px){ .dock__lg{display:none} .dock__band small{display:none} }
+@media (max-width:999px){ .dock__strip-h .muted{display:none} }
+
+/* 경보에서 열 때 잠깐 남기는 "나온 자리" (ui/alarm.js) */
+.alarm-src{position:fixed;pointer-events:none;z-index:1}
+
+/* 집중 규칙 E: 오탐 이유를 고르는 동안 시간 줄 잠금 */
+.dock__strip.is-locked .dock__track,.dock__strip.is-locked .dock__hrs,.dock__strip.is-locked .dock__lg{opacity:.35;pointer-events:none;filter:grayscale(1)}
+
+/* 좁은 화면(휴대폰·태블릿 세로): 위 영상 · 아래 서랍 — 자리는 화면 비율로 (ui/dock.js place)
+   열 때·바꿀 때의 움직임만 px 로, 끝나면 여기로. 돌리거나 화면 크기가 늦게 바뀌어도 늘 화면 안 */
+.dock__float.is-narrow{left:0;top:var(--safe-t);width:100%;height:calc(100vw * 9 / 16);border-radius:0;box-shadow:0 calc(-1 * var(--safe-t)) 0 0 #1C232C}   /* 아이폰 홈 화면 앱: 상태 막대 뒤도 영상 바탕색 */
+.dock__drawer.is-narrow{left:0;right:0;width:auto;top:calc(100vw * 9 / 16 + var(--safe-t));bottom:0;height:auto;border-radius:0}
+/* 좁은 화면(v60): 영상 아래 "오늘 이 카메라" 시간 줄 없앰 — 감지 시각은 영상 위 표시와 겹치고, 같은 카메라 감지는 서랍 칩으로 고름.
+   대신 영상 왼쪽 아래에 "오늘 N건 ●2 ●1" 한 칸 */
+.dock__float.is-narrow .dock__strip,.dock__float.is-side .dock__strip{display:none}
+.dock__today{display:none}
+.dock__float.is-narrow .dock__today,.dock__float.is-side .dock__today{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;background:rgba(10,14,20,.68);color:#fff;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none}
+.dock__today small{color:rgba(255,255,255,.72);font-size:1em;font-weight:700}
+.dock__today-s{display:inline-flex;align-items:center;gap:3px;margin-left:3px;padding-left:7px;border-left:1px solid rgba(255,255,255,.25);font-variant-numeric:tabular-nums}
+.dock__today-s i{width:7px;height:7px;border-radius:50%;margin-left:4px}
+.dock__today-s i:first-child{margin-left:0}
+.dock__today-s .is-open{background:var(--st-open)} .dock__today-s .is-doing{background:var(--st-doing)} .dock__today-s .is-done{background:#22C55E} .dock__today-s .is-false{background:#9CA3AF}
+
+/* 좁은 화면(휴대폰·태블릿 세로) 처리 창: 뒤 화면 축소(scale)·흐림(backdrop-filter) 효과를 끔.
+   처리 창이 화면을 다 덮어 보이지도 않고, 아이폰(WebKit)에서 돌렸다 돌아온 뒤 터치 자리가 어긋나는 대표 원인(변형·흐림 층) */
+@media (max-width:999px){
+  body.is-docked .app{transform:none}
+  body.is-docked .dock__veil{backdrop-filter:none;-webkit-backdrop-filter:none;transition:none}
+}
+/* 휴대폰 가로(높이 500 이하): 왼쪽 영상 · 오른쪽 서랍 — 역시 화면 비율로 */
+.dock__float.is-side{left:0;top:0;width:56vw;height:100dvh;border-radius:0}
+.dock__drawer.is-side{left:56vw;right:0;width:auto;top:0;bottom:0;height:auto;border-radius:0}
+/* 아주 좁은 영상(폭 360 이하, 예: 폴더블 접힘 280): 왼쪽 위 "감지 순간 09:42"가 보기 바꾸기와 겹침 → 숨김.
+   지금 보기는 보기 바꾸기에서 파랑으로, 감지 시각은 서랍 제목 줄에 있음 */
+@container (max-width:360px){ .dock__tag{display:none} }
+
+/* 조치 사진 (v63) — 휴대폰: [📷 사진 찍기][앨범에서 고르기] · PC: [내 휴대폰으로 링크][파일에서 고르기] */
+.dock__photo-h{font-size:.86em;margin:-2px 0 8px}
+.dock__photo-b{display:flex;gap:6px;flex-wrap:wrap}
+.dock__photo-b .dock__pick{cursor:pointer}
+.dock__photo-b .dock__pick:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.dock__thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.dock__th{position:relative;width:72px;height:72px;border-radius:var(--r-btn);overflow:hidden;border:var(--bw) solid var(--line);background:var(--panel2)}
+.dock__th img{width:100%;height:100%;object-fit:cover;display:block}
+.dock__thx{position:absolute;right:2px;top:2px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,14,20,.7);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.is-touch .dock__photo-b .btn{flex:1 1 0;min-width:0}
+
+/* 쓸어내려 닫기 (v63): 좁은 화면의 영상·서랍 상태 띠는 세로 몸짓을 앱이 받음 (브라우저 당겨서 새로고침·스크롤 대신) */
+.dock__float.is-narrow,.dock__float.is-side,.dock__drawer.is-narrow .dock__band,.dock__drawer.is-side .dock__band{touch-action:none}
+.dock__float.is-dragging,.dock__drawer.is-dragging{transition:none!important;will-change:transform}
+.dock__drawer.is-narrow::before{content:'';position:absolute;left:50%;top:5px;z-index:3;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(15,23,42,.28);pointer-events:none}   /* 끌 수 있다는 손잡이 */
+
+/* 커지는·작아지는 동안 시간 줄 높이 0 ↔ 84px (ui/dock.js stripIn) — 원래 칸에 없는 흰 띠가 끝에 남지 않게 */
+.dock__float.is-strip0 .dock__strip{height:0;padding-top:0;padding-bottom:0;border-top-color:transparent}

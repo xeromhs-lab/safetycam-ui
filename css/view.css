@@ -1,0 +1,148 @@
+/* =========================================================
+   view.css — 전체화면 보기 + 영상 칸 [⛶] (PC · 휴대폰 · 폴더블 공통)
+   ui/camview.js · screens/live.js · ui/dock.js
+   ========================================================= */
+
+/* ---------- 영상 칸 [⛶] : 감지 칸·일반 칸 똑같이 오른쪽 위 ---------- */
+.tile__fs,.dock__fs{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border-radius:var(--r-btn);border:1px solid rgba(255,255,255,.38);background:rgba(10,14,20,.62);color:#fff;cursor:pointer;transition:background var(--ms-hover),transform .1s}
+.tile__fs{right:8px;top:8px;width:clamp(32px,2cqw + 22px,42px);height:clamp(32px,2cqw + 22px,42px)}
+.tile__fs svg{width:58%;height:58%}
+.tile__fs:hover,.dock__fs:hover{background:rgba(0,92,252,.9);border-color:transparent}
+.tile__fs:active,.dock__fs:active{transform:scale(.94)}
+.tile__fs:focus-visible,.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.tile .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
+.tile[data-action="cam.view"]{cursor:pointer}   /* 일반 칸: 눌러도 전체화면 */
+.dock__fs{right:10px;bottom:10px;width:40px;height:40px;font-size:19px;font-weight:900}
+
+/* PC 헤더 [⛶ 돌려보기] */
+.gnb__fsp{display:inline-flex;align-items:center;gap:5px}
+.gnb__fsp svg{width:15px;height:15px}
+@media (max-width:1100px){ .gnb__fspl{display:none} .gnb__fsp{padding-left:8px;padding-right:8px} }   /* 좁은 PC: 아이콘만 */
+/* 폭 900 이하: 헤더 [⛶ 돌려보기] 숨김 — 영상 칸 [⛶]로 크게 본 뒤 ‹ ›로 돌려 봄 (v60, 따로 줄을 두지 않음) */
+@media (max-width:900px){ .gnb__fsp{display:none!important} }
+}
+
+/* ---------- 전체화면 보기 ----------
+   구조: .cv(화면 전체 검정) > .cv__frame(가로 모양 틀) > .cv__rail(영상 칸들 · 옆으로 스르륵) + .cv__ui(버튼·띠)
+   - 휴대폰을 세로로 든 채 열면(아이폰·가로 고정 안 되는 폰) 틀을 90도 돌려 가로 모양으로 꽉 채움(.is-rot) → 폰을 옆으로 눕혀서 봄
+   - 틀 안의 배치는 틀 크기로(컨테이너 단위 cqw/cqh, @container) — 돌린 틀에서도 똑같이 맞음
+   - 노치·홈 막대 여백은 틀 기준 변수(--st/--sr/--sb/--sl). 돌린 틀은 화면의 다른 쪽 여백을 씀 */
+.cv{position:fixed;inset:0;z-index:85;background:#000;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;font-family:inherit}
+.cv:fullscreen{width:100vw;height:100vh}
+.cv__frame{position:absolute;inset:0;container:cvf / size;overflow:hidden;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+/* 세로로 든 휴대폰: 틀을 시계 방향 90도 (틀 위 = 화면 오른쪽, 틀 왼쪽 = 화면 위) */
+.cv.is-rot .cv__frame{inset:auto;left:50%;top:50%;width:100dvh;height:100vw;margin-left:-50dvh;margin-top:-50vw;transform:rotate(90deg);
+  --st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+.cv__rail{position:absolute;inset:0;overflow:hidden}
+.cv__pane{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+/* 영상: 잘리지 않게 틀에 맞춤 (16:9, 남는 곳은 검정) */
+.cv__vid{position:relative;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;background:#0B0F16}
+.cv__vid>svg{position:absolute;inset:0;width:100%;height:100%}
+.cv__vid .tile__det{border-width:3px}
+.cv__vid .tile__det span{font-size:clamp(12px,1.6cqh,16px);top:-1.9em}
+.cv__ui{position:absolute;inset:0;pointer-events:none}
+.cv__ui>*{pointer-events:auto}
+
+/* 위: [✕] 이름·구역 · LIVE · 몇 번째 */
+.cv__top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:12px;
+  padding:max(12px,var(--st)) max(16px,var(--sr)) 28px max(16px,var(--sl));background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));transition:opacity var(--ms-fade)}
+.cv__x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:18px;font-weight:900;display:grid;place-items:center;cursor:pointer}
+.cv__x:hover{background:rgba(255,255,255,.18)}
+.cv__nm{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.cv__nm b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv__nm small{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv__lv{margin-left:auto;flex:none;font-size:12px;font-weight:800;background:rgba(0,0,0,.5);padding:4px 9px;border-radius:6px}
+.cv__lv::before{content:"● ";color:#22C55E}
+.cv__no{flex:none;font-size:12px;font-weight:800;opacity:.85}
+
+/* 좌우 ‹ › (끝에서 멈춤) */
+.cv__side{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.45);color:#fff;font-size:26px;font-weight:900;display:grid;place-items:center;cursor:pointer;transition:opacity var(--ms-fade)}
+.cv__side:disabled{opacity:.2;cursor:default}
+.cv__side--l{left:max(14px,var(--sl))}
+.cv__side--r{right:max(14px,var(--sr))}
+
+/* 아래: 감지 띠 + [처리하기] · 점 */
+.cv__bot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:24px max(16px,var(--sr)) max(14px,var(--sb)) max(16px,var(--sl));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
+.cv__bot>*{pointer-events:auto}
+.cv__band{display:flex;align-items:center;gap:10px;width:min(100%,760px);padding:8px 8px 8px 12px;border-radius:12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.cv__band.is-open{background:var(--st-open);color:#fff}
+.cv__band.is-doing{background:var(--st-doing);color:var(--st-doing-ink)}
+.cv__bic{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--st-open);display:grid;place-items:center;font-weight:900;font-size:14px}
+.cv__band.is-doing .cv__bic{color:#7A5A00;font-size:11px}
+.cv__btx{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv__btx small{margin-left:8px;font-weight:800;opacity:.9}
+.cv__proc{flex:none;border:0;border-radius:var(--r-btn);background:#fff;color:#111;font-weight:900;font-size:14px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.cv__proc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cv__dots{display:flex;gap:5px;align-items:center;transition:opacity var(--ms-fade)}
+.cv__dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:width var(--ms-fade),background var(--ms-fade)}
+.cv__dots i.s-open{background:#FF6B5E} .cv__dots i.s-doing{background:#F5C400}
+.cv__dots i.on{width:18px;border-radius:4px;background:#fff}
+
+/* 3초 손대지 않으면 버튼 숨김 (감지 띠는 남김) → 한 번 탭하면 다시 */
+.cv.is-idle .cv__top,.cv.is-idle .cv__side,.cv.is-idle .cv__dots,.cv.is-idle .cv__tip{opacity:0;pointer-events:none}
+.cv.is-idle .cv__bot{background:none}
+
+/* 새 감지 알림 */
+.cv__toast{position:absolute;z-index:5;left:50%;top:calc(max(12px,var(--st)) + 54px);transform:translateX(-50%);border:0;background:var(--st-open);color:#fff;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
+
+/* 아이폰 사파리 탭: 홈 화면에 추가 안내 (감지 띠가 없을 때 오른쪽 아래) */
+.cv__tip{position:absolute;z-index:3;right:max(16px,var(--sr));bottom:calc(max(14px,var(--sb)) + 4px);border:0;background:none;color:#9CC2FF;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.cv.has-ev .cv__tip{display:none}
+
+/* 틀이 낮을 때(휴대폰 가로·눕힌 화면): 위·아래 띠를 얇게 */
+@container cvf (max-height:500px){
+  .cv__top{padding-top:max(8px,var(--st));padding-bottom:20px}
+  .cv__x{width:40px;height:40px}
+  .cv__side{width:44px;height:44px;font-size:22px}
+  .cv__bot{gap:6px;padding-top:16px}
+  .cv__band{padding:6px 6px 6px 10px;font-size:13px}
+  .cv__proc{padding:8px 12px;font-size:13px}
+}
+/* 틀이 세로로 길 때(태블릿 세로 등): 영상은 가운데, 띠 글자 두 줄 */
+@container cvf (orientation:portrait){
+  .cv__btx small{display:block;margin:2px 0 0}
+  .cv__btx{white-space:normal}
+}
+
+/* ---------- 휴대폰 ---------- */
+@media (max-width:600px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .tile__fs{width:40px;height:40px;right:8px;top:8px}
+  .tile .tile__live{right:56px}
+}
+
+/* ---------- 홈 화면에 추가 안내 (ui/pwa.js) — 글자 크게, 그림으로 ---------- */
+.pg{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.pg__veil{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+.pg__head{touch-action:none}   /* 쓸어내려 닫기 */
+.pg__sheet{position:relative;width:min(100%,520px);max-height:calc(100dvh - 40px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:20px 20px 0 0;
+  padding:20px max(18px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:pgUp var(--ms-expand) var(--ease)}
+@keyframes pgUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:601px){ .pg{align-items:center} .pg__sheet{border-radius:20px} }
+.pg__head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.pg__app{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,.18);border:1px solid var(--line)}
+.pg__app img{width:100%;height:100%;display:block}
+.pg__t{font-size:19px;letter-spacing:-.02em}
+.pg__head p{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.45}
+.pg__steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pg__steps li{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.pg__steps li>i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center}
+.pg__steps b{font-size:16.5px;line-height:1.5;font-weight:800}
+.pg__steps small{display:block;margin-top:3px;color:var(--mute);font-size:14px;line-height:1.45}
+.pg__k{display:inline-grid;place-items:center;width:30px;height:30px;vertical-align:middle;border-radius:8px;background:var(--panel);border:1px solid var(--line2);color:var(--ink);margin:0 2px}
+.pg__k svg{width:19px;height:19px}
+.pg__k--blue{color:#0A7AFF}
+.pg__btn{display:inline-block;padding:1px 10px;border-radius:8px;background:#0A7AFF;color:#fff;font-weight:800;font-size:.95em}
+.pg__one{width:100%}
+.pg__or{text-align:center;color:var(--mute);font-size:13px;margin:10px 0}
+.pg__tipbox{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:12px;background:var(--pri-wash);color:var(--ink)}
+.pg__tipbox b{font-size:15px}
+.pg__tipbox small{display:block;margin-top:3px;color:var(--soft);font-size:14px;line-height:1.5}
+.pg__foot{display:flex;gap:8px;margin-top:14px}
+.pg__foot .btn{flex:1}
+/* 아이폰: 사파리 공유 버튼(화면 아래 가운데) 쪽을 가리키는 화살표 */
+.pg__arrow{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:121;transform:translateX(-50%);color:#fff;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:pgBob 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes pgBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+.pg.is-ios .pg__sheet{margin-bottom:28px;border-radius:20px}
+@media (prefers-reduced-motion:reduce){ .pg__sheet,.pg__arrow{animation:none} }

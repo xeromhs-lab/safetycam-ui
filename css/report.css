@@ -1,0 +1,170 @@
+/* =========================================================
+   report.css — 보고서 작성 마법사(wizard) + A4 문서(paper) + 인쇄
+   ========================================================= */
+
+/* ---------- 마법사: 화면 전체를 덮는 작성 화면 ---------- */
+.wiz{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+.wiz.is-on{display:flex}
+.wiz__top{display:flex;align-items:center;gap:14px;height:calc(var(--hdr-h) + var(--safe-t));padding:var(--safe-t) 18px 0;background:var(--panel);border-bottom:var(--bw) solid var(--line);flex:none}
+.wiz__steps{display:flex;gap:4px;margin:0 auto;list-style:none;padding:0}
+.wiz__steps li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:800;color:var(--mute)}
+.wiz__steps li i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85em;background:var(--panel2);border:1px solid var(--line)}
+.wiz__steps li.is-cur{color:var(--ink)} .wiz__steps li.is-cur i{background:var(--panel);color:var(--ink);border:2px solid var(--prog-done)}
+.wiz__steps li.is-done{color:var(--soft)} .wiz__steps li.is-done i{background:var(--prog-done);color:#fff;border-color:var(--prog-done)}
+.wiz__body{flex:1;overflow:auto;min-height:0}
+.wiz__foot{display:flex;align-items:center;gap:8px;padding:12px 18px;background:var(--panel);border-top:var(--bw) solid var(--line);flex:none}
+.wiz__saved{margin-right:8px;font-weight:700}
+.wiz__go{min-width:200px}
+.prev-tool{display:flex;align-items:center;gap:8px;justify-content:space-between;max-width:210mm;margin:0 auto 10px}
+
+/* 1단계: 양식 고르기 */
+.tpl-q{max-width:980px;margin:28px auto;padding:0 24px}
+.tpl-src{display:flex;gap:12px;align-items:center;padding:12px;border:var(--bw) solid var(--line);background:var(--panel);border-radius:var(--r);margin-bottom:18px}
+.tpl-src .thumb{width:120px;height:68px}
+.tpl-ask{padding:16px;border-radius:var(--r);background:var(--panel2);border:var(--bw) solid var(--line2);margin-bottom:18px}
+.tpl-ask b{display:block;margin-bottom:8px;color:var(--ink)}
+.tpl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tpl{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border:2px solid var(--line);border-radius:var(--r);background:var(--panel);position:relative}
+.tpl:hover{border-color:var(--line2)}
+.tpl.is-on{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-wash)}
+.tpl__name{font-size:1.1em;font-weight:900}
+.tpl__use{color:var(--mute);font-size:.9em}
+.tpl__rec{position:absolute;right:12px;top:12px;background:var(--pri);color:#fff;font-size:.75em;font-weight:900;padding:2px 8px;border-radius:999px}
+.tpl__fields{font-size:.82em;color:var(--soft)}
+.tpl{cursor:pointer}
+.tpl__go{align-self:flex-end;margin-top:8px}
+.tpl-ask__btns{display:flex;gap:8px;flex-wrap:wrap}
+.tpl-ask__btns .btn{flex:1 1 260px;gap:4px}
+
+/* 2·3단계: 왼쪽 = 보는 곳(A4 미리보기) / 오른쪽 = 하는 곳(입력 + 버튼 줄) — 처리 모드와 같은 "오른쪽 기둥" */
+.compose{display:grid;grid-template-columns:minmax(0,1fr) var(--form-w);gap:0;height:100%}
+.compose__prev{overflow:auto;padding:24px;background:#E9ECF1;min-width:0}
+.compose__side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:var(--bw) solid var(--line)}
+.compose__form{flex:1;min-height:0;overflow:auto;padding:18px 20px 40px}
+.compose__side .wiz__foot{border-top:var(--bw) solid var(--line);flex-wrap:wrap;row-gap:6px;justify-content:flex-end}
+.compose__side .wiz__foot>.sp{display:none}
+.compose__side .wiz__saved{flex-basis:100%;text-align:right;margin:0;font-size:.88em}
+.fsec{margin-bottom:22px}
+.fsec__t{font-weight:900;font-size:1.02em;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:8px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+.ai{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;color:#5B21B6;background:#EDE7FB;border-radius:4px;padding:1px 6px}
+.ai-btn{margin-left:auto;border:0;background:none;color:#5B21B6;font-weight:800;font-size:.82em;padding:0}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.checks label{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--ink);font-size:.95em}
+.risk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}
+.risk__help{grid-column:1/-1;font-size:var(--fs-s,13px);color:var(--mute);line-height:1.5;margin-top:-2px}
+.risk__out{border-radius:8px;padding:8px 10px;font-weight:900;text-align:center}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{border:var(--bw) dashed var(--line2);border-radius:8px;overflow:hidden;background:var(--panel2)}
+.photo__img{aspect-ratio:4/3;background:#0D1116;position:relative;display:grid;place-items:center;color:#B9C1CC;font-weight:700;font-size:.9em;text-align:center}
+.photo__img svg{position:absolute;inset:0;width:100%;height:100%}
+
+
+.frames{display:flex;gap:4px;padding:0 8px 8px}
+.frames button{flex:1;border:1px solid var(--line2);background:var(--panel);border-radius:5px;font-size:11px;font-weight:700;padding:4px 0}
+.frames button.is-on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* 3단계: 결재선 */
+.aline{display:flex;flex-direction:column;gap:8px}
+.aline__row{display:flex;align-items:center;gap:10px;padding:12px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--panel)}
+.aline__no{width:26px;height:26px;border-radius:50%;background:var(--prog-done);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.85em;flex:none}
+.aline__row.is-ext .aline__no{background:var(--soft)}
+.aline__arrow{text-align:center;color:var(--mute);font-weight:900;line-height:1}
+
+/* 4단계: 완료 */
+.done{max-width:640px;margin:48px auto;text-align:center;padding:0 24px}
+.done__ic{width:72px;height:72px;border-radius:50%;background:var(--st-done);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:36px;font-weight:900}
+.done__meta{margin:18px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:16px}
+.done__meta dt{color:var(--mute);font-weight:700}
+.done__meta dd{margin:0;font-weight:800}
+
+
+/* ---------- A4 문서 (paper) ----------
+   화면 미리보기와 PDF 출력이 같은 마크업을 씁니다. 폭 = A4 (210mm).    */
+.paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 8px 28px rgba(20,30,50,.15);padding:14mm 13mm;font-size:10pt;line-height:1.45;font-family:"Pretendard","Malgun Gothic",sans-serif}
+.paper__head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.paper__title{flex:1;text-align:center;font-size:19pt;font-weight:900;letter-spacing:.3em;padding-top:8mm}
+.paper__sign{border-collapse:collapse}
+.paper__sign th,.paper__sign td{border:1px solid #000;text-align:center;font-size:8.5pt;width:17mm}
+.paper__sign th{background:#F1F1F1;padding:2px;font-weight:700}
+.paper__sign td{vertical-align:middle;font-size:8pt}
+.paper__sign td.paper__signsp{height:13mm}          /* 손 서명 자리 */
+.paper__sign td.paper__signnm{height:5mm;font-size:7.5pt;color:#333}
+.paper__sign .vt{writing-mode:vertical-rl;width:6mm;background:#F1F1F1;font-weight:700;letter-spacing:.2em}
+
+.paper__no{display:flex;justify-content:space-between;font-size:8.5pt;margin-bottom:4px}
+.paper table.pt{width:100%;border-collapse:collapse;margin-bottom:-1px;table-layout:fixed}
+.paper table.pt.auto{table-layout:auto}
+.paper .pt th,.paper .pt td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top;font-size:9.5pt}
+.paper .pt th{background:#F1F1F1;font-weight:700;white-space:nowrap;vertical-align:middle}
+.paper .pt td.c{text-align:center}
+.paper .pt .sect{background:#E2E2E2;text-align:center;font-weight:900;letter-spacing:.1em}
+.paper .pt .pre{white-space:pre-wrap;min-height:14mm}
+.paper .chkl{display:flex;flex-wrap:wrap;gap:2px 12px}
+.paper .chkl span{white-space:nowrap}
+.paper .pimg{height:58mm;background:#0D1116;position:relative;overflow:hidden}
+.paper .pimg svg{width:100%;height:100%;display:block}
+.paper .pimg em{position:absolute;inset:0;display:grid;place-items:center;color:#9AA3AE;font-style:normal;font-size:9pt}
+.paper .pcap{text-align:center;font-size:8.5pt;padding:2px}
+.paper__foot{margin-top:6mm;font-size:8pt;color:#444;display:flex;justify-content:space-between}
+.paper .empty-v{color:#999}
+
+@media print{
+  body{overflow:visible;background:#fff}
+  body>*:not(.print-root){display:none!important}
+  .print-root{display:block!important}
+  .paper{box-shadow:none;margin:0}
+  @page{size:A4;margin:0}
+}
+@media (max-width:1100px){
+  .compose{grid-template-columns:1fr}
+  .tpl-grid{grid-template-columns:1fr}
+}
+.tpl-ask__btns b{display:inline;color:inherit;margin:0}
+.paper__brand{display:inline-flex;align-items:center;gap:8px;color:#005CFC}.paper__brand>span{color:inherit}.paper__foot .paper__brand>span{color:#555}
+
+/* ---------- 문서 보기 (ui/docview.js) — 휴대폰에서 A4 화면 가득 ---------- */
+.dv{position:fixed;inset:0;z-index:90;background:#3B4252;display:flex;flex-direction:column}
+.dv__top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--hdr);border-bottom:var(--bw) solid var(--hdr-line)}
+.dv__x{width:38px;height:38px;border:0;border-radius:10px;background:var(--panel2);font-size:18px;font-weight:900;flex:none}
+.dv__t{flex:1;min-width:0;display:flex;flex-direction:column}
+.dv__t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv__t small{color:var(--mute);font-size:.8em}
+.dv__zoom{display:flex;border:var(--bw) solid var(--line2);border-radius:10px;overflow:hidden;flex:none}
+.dv__zoom button{border:0;background:var(--panel);height:36px;min-width:36px;font-weight:900;font-size:16px}
+.dv__zoom .dv__pct{font-size:12px;min-width:50px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+/* 손가락 두 개 확대는 앱이 직접 처리 → 브라우저 화면 확대는 이 상자에서 막음 (한 손가락 스크롤은 그대로) */
+.dv__scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:8px}
+.dv__box{position:relative;margin:0 auto}
+.dv__box .paper{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;box-shadow:0 4px 18px rgba(0,0,0,.3);zoom:1!important}
+.dv__hint{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(17,24,39,.85);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:opacity var(--ms-fade);pointer-events:none}
+.dv__hint.is-gone{opacity:0}
+.dv__foot{display:flex;gap:6px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--hdr);border-top:var(--bw) solid var(--hdr-line)}
+.dv__foot .btn{min-width:0}
+body.is-docview .demo,body.is-docview .gnb__nav{display:none}
+/* 보고서 페이지 줄인 A4: 휴대폰에서만 "눌러서 크게 보기" */
+.replist__tap{position:relative;outline:0}
+.replist__zoom{display:none}
+@media (max-width:600px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .replist__tap{cursor:zoom-in}
+  .replist__zoom{display:block;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(17,24,39,.85);color:#fff;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+  .replist__tap .paper{zoom:.44}
+}
+@media print{ .dv{display:none} }
+
+/* 고르는 칸 = 칩 (풀다운 없음) */
+.pills--sm button{min-height:var(--chip-h-sm);padding:0 11px;font-size:.88em}
+.risk{display:flex!important;flex-direction:column;gap:8px;align-items:stretch!important}
+.risk .pills{justify-content:flex-start}
+.risk__row{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.risk__l{font-size:.84em;font-weight:800;color:var(--soft)}
+.risk__out{align-self:flex-start;padding:6px 14px}
+.aline__row{flex-wrap:wrap}
+.aline__pick{flex:1;min-width:0}
+
+.pimg__real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}   /* 실제로 올린 조치 사진 (v63) */
+
+/* PC 보고서 작성 미리보기: 칸이 A4 보다 좁으면 폭에 맞춰 줄임 (app.js fitPapers · v70) */
+.compose__prev.is-fit{overflow-x:hidden}
+.compose__prev.is-fit .paper{transform:scale(var(--fit,1));transform-origin:0 0;margin:0 calc((var(--fit,1) - 1) * var(--pw,794px)) calc((var(--fit,1) - 1) * var(--ph,1123px)) 0}

@@ -1,0 +1,69 @@
+/* =========================================================
+   wall.css — 관제 영상 벽 (screens/live.js)
+   화면 전체 = 영상. 칸 사이 6px. 상태는 칸 안쪽 테두리 + 아래 띠 하나로만.
+   띠·이름 글자는 칸 크기를 따라 커짐 (container query: cqw·cqh) → 1분할이면 크게, 16분할이면 작게
+   색 규칙: 빨강 = 확인 필요 / 노랑(단색) = 조치 중 / 회색 점선 = 장비 이상 (감지 상태 전용, 다른 데 안 씀)
+   ========================================================= */
+.wallv{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--bg)}
+/* 모든 쪽을 옆으로 나란히 — 넘길 때 띠만 미끄러짐 (다시 그리지 않아 번쩍임 없음) */
+.wallv__track{display:flex;height:100%;transform:translateX(calc(var(--p, 0) * -100%));transition:transform var(--ms) var(--ease);will-change:transform}
+.wallv__track>.wall{flex:0 0 100%;height:100%}
+@media (prefers-reduced-motion:reduce){ .wallv__track{transition:none} }
+.wall{flex:1;min-height:0;display:grid;gap:var(--gap);padding:var(--gap);background:var(--bg)}
+.wall[data-n="1"]{grid-template:1fr/1fr}
+.wall[data-n="4"]{grid-template:repeat(2,1fr)/repeat(2,1fr)}
+.wall[data-n="9"]{grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.wall[data-n="16"]{grid-template:repeat(4,1fr)/repeat(4,1fr)}
+
+.tile{position:relative;min-width:0;min-height:0;border-radius:6px;overflow:hidden;background:#1C232C;container-type:size;outline:0}
+.tile__vid{position:absolute;inset:0}
+.tile__vid svg{width:100%;height:100%;display:block}
+.tile--empty{background:var(--panel2);border:2px dashed var(--line)}
+/* 도킹으로 나간 칸은 비워 둠 (어디서 나왔는지 보이게) */
+.tile.is-docked-src{visibility:hidden}
+
+/* 이름표 · LIVE — 영상 위 왼쪽·오른쪽 위 */
+.tile__name{position:absolute;left:10px;top:10px;max-width:calc(100% - 90px);display:flex;align-items:baseline;gap:6px;background:rgba(10,14,20,.62);color:#fff;font-weight:800;border-radius:6px;padding:3px 9px;font-size:clamp(12px,1.1cqw + 5px,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile__name small{font-weight:600;opacity:.82;font-size:.82em}
+.tile__name i{font-style:normal;font-size:.8em;opacity:.9}
+.tile__live{position:absolute;right:10px;top:10px;color:#fff;font-weight:900;font-size:clamp(11px,.8cqw + 5px,17px);background:rgba(10,14,20,.55);border-radius:6px;padding:3px 8px}
+.tile__live::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#22C55E;margin-right:6px;vertical-align:.05em}
+
+/* 상태 테두리: 안쪽 선 (칸 크기가 바뀌지 않게). 깜빡이지 않음 */
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:0 solid transparent;z-index:2}
+.tile.st-open::after{border:var(--tile-bw) solid var(--st-open)}
+.tile.st-doing::after{border:var(--tile-bw) solid var(--st-doing)}
+.tile.st-open,.tile.st-doing{cursor:pointer}
+.tile:focus-visible{box-shadow:0 0 0 3px var(--pri)}
+
+/* 새 감지: 처음 flashSec초만 번쩍 (live.js 가 남은 횟수 --flash-n 을 줌). 움직이는 것은 이것 하나 */
+.tile.is-new::after{animation:wallFlash .8s ease-in-out var(--flash-n,6)}
+@keyframes wallFlash{50%{box-shadow:inset 0 0 0 calc(var(--tile-bw) * 3) rgba(217,45,32,.55);border-color:#FF8A80}}
+
+/* 감지 띠: 아래쪽 한 줄 — "유형 N · 유형 N · 49분째". 멀리서도 읽히게 칸 크기 따라 커짐 */
+.band{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:.6em;padding:0 .9em;height:clamp(34px,10cqh,76px);font-size:clamp(14px,1.3cqw + 7px,32px);font-weight:900;color:#fff}
+.band--open{background:var(--st-open)}
+.band--doing{background:var(--st-doing);color:var(--st-doing-ink)}
+.band__ic{flex:none;width:1.25em;height:1.25em;border-radius:50%;background:#fff;color:var(--st-open);display:grid;place-items:center;font-size:.78em}
+.band--doing .band__ic{background:var(--st-doing-ink);color:var(--st-doing)}
+.band__txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band__txt em{font-style:normal;font-weight:700;opacity:.85}
+.band__tm{flex:none;background:#fff;color:var(--st-open-ink);border-radius:999px;padding:.04em .6em;font-size:.82em;font-variant-numeric:tabular-nums}
+.band--doing .band__tm{background:rgba(255,255,255,.78);color:var(--st-doing-ink)}
+.band__go{flex:none;display:none;font-size:.74em;background:rgba(255,255,255,.2);border-radius:6px;padding:.12em .55em}
+.band--doing .band__go{background:rgba(0,0,0,.1)}
+.tile:hover .band__go,.tile:focus-visible .band__go{display:block}
+
+/* 아주 작은 칸(16분할·좁은 화면): 이름표의 구역·경과 시간 말풍선 접기 */
+@container (max-width:380px){
+  .tile__name small{display:none}
+  .band__go{display:none!important}
+  .tile__live{font-size:0;padding:5px} .tile__live::before{margin:0}
+}
+
+@media (prefers-reduced-motion:reduce){ .tile.is-new::after{animation:none;box-shadow:inset 0 0 0 calc(var(--tile-bw) * 2) rgba(217,45,32,.5)} }
+
+/* 찾아가기: 헤더 [⚠ 확인 필요]를 눌러 찾아온 칸 — 두꺼운 흰·빨강 테두리 3번 (그 뒤 정지) */
+.tile.is-locate::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;animation:locatePulse .62s ease-in-out 3}
+@keyframes locatePulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}45%{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 11px var(--st-open)}}
+@media (prefers-reduced-motion:reduce){ .tile.is-locate::before{animation:none;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 11px var(--st-open)} }

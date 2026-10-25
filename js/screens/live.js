@@ -1,0 +1,215 @@
+/* =========================================================
+   screens/live.js — 관제 (홈) = 영상 벽
+
+   대형 모니터에 켜 두는 화면. 화면 전체가 영상이고, 할 일 목록 같은 기둥은 없습니다.
+   - 분할: 1 · 4 · 9 · 16 (헤더 가운데 도구). 카메라 자리는 고정 — 감지가 와도 칸이 움직이지 않음
+   - 감지: 그 칸 아래에 띠 하나 — "쓰러짐 1 · 안전모 미착용 2 · 49분째"
+       빨강 = 확인 필요가 있음 / 노랑(단색) = 모두 조치 중(담당자 이름) / 회색 점선 = 카메라 끊김
+       글자는 칸 크기를 따라 커짐 (멀리서도 읽히게, css/wall.css)
+       새로 들어온 큰 위험만 처음 flashSec초(기본 5초) 번쩍 — 그 뒤엔 정지
+   - 띠가 있는 칸을 누르면 = 처리 도킹 (ui/dock.js). 누른 칸에서 영상이 커져 나옴
+   - 띠가 없는 칸을 두 번 누르면 = 그 카메라 1칸으로 크게 (다시 두 번 = 원래 분할)
+   - 화면 밖(다른 쪽·다른 구역) 카메라의 감지는 헤더 [⚠ 조치 필요 · 화면 밖 N] 알약
+   - 순찰: 10초마다 다음 쪽 (도킹 중에는 멈춤)
+   다시 그리기: 카메라 칸 구성이 같으면 영상은 그대로 두고 띠·테두리만 바꿈 (깜빡임·끊김 없음)
+   ========================================================= */
+SC.screens = SC.screens || {};
+SC.screens.live = (function () {
+  var S = SC.store, U = SC.util, UI = SC.ui;
+  var LAYOUTS = [1, 4, 9, 16];
+
+  /* ---------- 어떤 카메라가 보이나 ---------- */
+  /** 휴대폰은 구역 고르기 없이 늘 전체 영상 */
+  function filtered(st) {
+    return st.cameras.filter(function (c) { return st.ui.zone === 'all' || mobile() || (st.ui.zone === 'fav' ? c.fav : c.zone === st.ui.zone); });
+  }
+  /** 휴대폰(≤600px): 분할·쪽 없이 모든 카메라를 세로로 한 줄씩 (스크롤) — css/mobile.css */
+  var MQ = matchMedia(SC.util.PHONE);
+  function phone() { return MQ.matches; }
+  /** 휴대폰 전체 = 휴대폰 폭 + 폴더블 펼친 화면(손가락, 폭 900 이하). 구역 고르기 없이 늘 전체 영상 (css/mobile.css 폴더블 부분) */
+  var MQM = matchMedia('(max-width:900px)');
+  function mobile() { return phone() || (MQM.matches && document.documentElement.classList.contains('is-touch')); }
+  [MQ, MQM].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', function () { sig = ''; S.notify(); }); });
+  function per(st) { return phone() ? Math.max(1, filtered(st).length) : mobile() ? Math.min(9, st.ui.layout) : st.ui.layout; }   // 펼친 폴더블: 16분할 없음 → 9
+  function pages(st) { return Math.max(1, Math.ceil(filtered(st).length / per(st))); }
+  function visible(st) { var n = per(st), p = Math.min(st.ui.page, pages(st) - 1); return filtered(st).slice(p * n, p * n + n); }
+  function isVisible(camId) { var st = S.get(); return st.ui.route.screen === 'live' && visible(st).some(function (c) { return c.id === camId; }); }
+
+  /* ---------- 칸 아래 띠: 유형별 건수만 ---------- */
+  function groupsOf(camId) {
+    var m = {}, out = [];
+    S.sel.liveOfCamera(camId).forEach(function (e) {
+      if (!m[e.type]) { m[e.type] = { type: e.type, n: 0, open: 0, first: e.time, firstOpen: null, ack: null }; out.push(m[e.type]); }
+      var g = m[e.type]; g.n++; if (e.time < g.first) g.first = e.time;
+      if (e.status === 'open') { g.open++; if (!g.firstOpen || e.time < g.firstOpen) g.firstOpen = e.time; } else { var a = e.ackAt || e.time; if (!g.ack || a < g.ack) g.ack = a; }
+    });
+    return out.sort(function (a, b) { return a.first < b.first ? -1 : 1; });
+  }
+  function camState(c) {
+    var gs = groupsOf(c.id);
+    return !gs.length ? '' : gs.some(function (g) { return g.open; }) ? 'open' : 'doing';
+  }
+  function band(c, st) {
+    var gs = groupsOf(c.id); if (!gs.length) return '';
+    var open = gs.filter(function (g) { return g.open; }), doing = gs.filter(function (g) { return !g.open; });
+    var name = function (g, n) { return '<b>' + U.esc(S.sel.typeName(g.type)) + ' ' + n + '</b>'; };
+    if (open.length) {
+      var first = open.map(function (g) { return g.firstOpen; }).sort()[0];
+      var doingN = gs.reduce(function (k, g) { return k + g.n - g.open; }, 0);
+      return '<div class="band band--open"><span class="band__ic">!</span><span class="band__txt">' + open.map(function (g) { return name(g, g.open); }).join(' · ') +
+        (doingN ? ' <em>· 조치 중 ' + doingN + '</em>' : '') + '</span><span class="band__go">눌러서 처리 ›</span><span class="band__tm">' + U.since(first) + '</span></div>';
+    }
+    /* 조치 중 띠 = 조치 시작(처음 연 시각)부터 지난 시간. 사람 이름은 넣지 않음 (로그인이 없어 "누가"는 확실하지 않음 → 위험기록·서랍에서) */
+    var ack = doing.map(function (g) { return g.ack; }).filter(Boolean).sort()[0];
+    return '<div class="band band--doing"><span class="band__ic">▶</span><span class="band__txt">조치 중 · ' + doing.map(function (g) { return name(g, g.n); }).join(' · ') + '</span>' +
+      '<span class="band__go">눌러서 보기 ›</span>' + (ack ? '<span class="band__tm" title="처음 연 ' + ack + '부터">' + U.since(ack) + '</span>' : '') + '</div>';
+  }
+
+  /* ---------- 새 감지 번쩍임: 처음 화면에 보인 뒤 flashSec초만 ---------- */
+  function flash(c, st) {
+    var fresh = S.sel.liveOfCamera(c.id).filter(function (e) { return e.status === 'open' && S.sel.isNew(e); });
+    if (!fresh.length || !st.flashSec) return '';
+    var seen = st.ui.seen, id = fresh[fresh.length - 1].id;
+    if (!seen[id]) seen[id] = Date.now();
+    var left = st.flashSec * 1000 - (Date.now() - seen[id]);
+    if (left <= 0) return '';
+    var n = Math.max(1, Math.round(left / 800));
+    return ' style="--flash-n:' + n + '"';
+  }
+
+  /* ---------- 찾아가기: 헤더 [⚠ 조치 필요]를 누르면 그 카메라 칸으로 넘어가 3번 깜빡임 ---------- */
+  var loc = { cam: null, at: 0 };
+  var LOC_MS = 2000;
+  function locating(c) { return loc.cam === c.id && Date.now() - loc.at < LOC_MS; }
+  /** 확인 필요 카메라 — 가장 오래된 감지 순 */
+  function openCams(st) {
+    var out = [];
+    st.events.filter(function (e) { return e.status === 'open' && e.date === st.today; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })
+      .forEach(function (e) { if (out.indexOf(e.cameraId) < 0) out.push(e.cameraId); });
+    return out;
+  }
+  function openOnPage(st, pg) { var n = per(st); return filtered(st).slice(pg * n, pg * n + n).filter(function (c) { return camState(c) === 'open'; }).length; }
+
+  var FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
+  function tile(c, st) {
+    var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
+    return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
+      (act ? ' data-action="live.tile" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 감지 처리"' : ' data-action="cam.view" data-cam="' + c.id + '" tabindex="0"') +
+      '>' +
+      '<div class="tile__vid">' + UI.scene(c) + '</div>' +
+      /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
+      '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
+      '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
+      '<span class="tile__live">LIVE</span>' +
+      band(c, st) + '</div>';
+  }
+
+  /* ---------- 헤더 가운데 도구 (shell.js 가 부름) ---------- */
+  function tools(st) {
+    var zones = [['all', '전체']].concat(st.zones.map(function (z) { return [z.id, z.name]; })).concat([['fav', '★ 즐겨찾기']]);
+    var p = Math.min(st.ui.page, pages(st) - 1);
+    return '<span class="gnb__all" title="전체 영상 ' + st.cameras.length + '대">전체 영상 <b class="num">' + st.cameras.length + '</b></span>' +   /* 휴대폰만 보임 (구역 고르기 대신) */
+      '<select class="inp gnb__sel" data-change="live.zone" aria-label="구역">' + zones.map(function (z) { return '<option value="' + U.esc(z[0]) + '"' + (st.ui.zone === z[0] ? ' selected' : '') + '>' + U.esc(z[1]) + '</option>'; }).join('') + '</select>' +
+      '<div class="seg" role="group" aria-label="분할">' + LAYOUTS.map(function (n) { return '<button type="button" class="' + (per(st) === n ? 'is-on' : '') + '" data-action="live.layout" data-n="' + n + '" aria-label="' + n + '분할">' + n + '</button>'; }).join('') + '</div>' +
+      /* 넘기기는 늘 같은 자리에 (쪽이 1개면 흐리게) — 분할을 바꿔도 버튼들이 움직이지 않게 */
+      '<div class="pager">' + pbtn(st, p, -1) + '<span class="num">' + (p + 1) + ' / ' + pages(st) + '</span>' + pbtn(st, p, 1) + '</div>' +
+      '<button type="button" class="btn btn--sm' + (st.ui.patrol ? ' is-on' : '') + '" data-action="live.patrol" aria-pressed="' + st.ui.patrol + '" title="10초마다 다음 화면으로">순찰</button>' +
+      /* 전체화면 돌려보기: 감지 있는 카메라부터 한 대씩 전체화면 (휴대폰은 목록 맨 위 줄에) */
+      '<button type="button" class="btn btn--sm gnb__fsp" data-action="cam.patrol" title="전체화면 돌려보기 — 감지 있는 카메라부터" aria-label="전체화면 돌려보기">' + FS + '<span class="gnb__fspl">돌려보기</span></button>';
+  }
+
+  /** 넘기기 버튼 + 그쪽 화면의 확인 필요 카메라 수 (빨간 숫자, 버튼 모서리에 겹쳐 붙어 자리 안 바뀜) */
+  var ARW_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ARW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function pbtn(st, p, dir) {
+    /* 돌아가지 않음: 첫 쪽에서 ‹, 마지막 쪽에서 › 는 흐리게 (끝까지 가면 되돌아가기만) */
+    var n = pages(st), to = p + dir, can = to >= 0 && to < n, k = can ? openOnPage(st, to) : 0;
+    return '<button type="button" data-action="live.page" data-d="' + dir + '" aria-label="' + (dir < 0 ? '이전' : '다음') + ' 화면' + (k ? ' (확인 필요 ' + k + '곳)' : '') + '"' + (can ? '' : ' disabled') + '>' + (dir < 0 ? ARW_L + '<span class="pager__lbl">이전</span>' : '<span class="pager__lbl">다음</span>' + ARW_R) +
+      (k ? '<i class="pager__n">' + k + '</i>' : '') + '</button>';
+  }
+
+  /* ---------- 그리기 ----------
+     모든 화면(쪽)을 옆으로 나란히 그려 두고, 넘길 때는 띠(track)만 옆으로 미끄러뜨림 → 다시 그리지 않으니 번쩍임 없음.
+     분할·구역·카메라 구성이 바뀔 때만 새로 그림(짧게 서서히 나타남).
+     실제 영상 연결 시: 지금 쪽 + 넘어가는 동안의 옆 쪽만 재생, 나머지 쪽은 마지막 정지 화면 (docs/06) */
+  var sig = '', curP = -1;
+  function pageHtml(st, cams, i, n, cur, total) {
+    return '<main class="wall" data-n="' + n + '" data-pg="' + i + '" aria-label="영상 벽 ' + (i + 1) + '/' + total + '"' + (i === cur ? '' : ' inert aria-hidden="true"') + '>' +
+      cams.map(function (c) { return tile(c, st); }).join('') +
+      (cams.length < n ? new Array(n - cams.length + 1).join('<div class="tile tile--empty" aria-hidden="true"></div>') : '') + '</main>';
+  }
+  function render(root) {
+    var st = S.get(), n = per(st), all = filtered(st), total = pages(st), p = Math.min(st.ui.page, total - 1);
+    var s = n + '|' + all.map(function (c) { return c.id; }).join(',');
+    var track = root.querySelector('.wallv__track');
+    if (!track || s !== sig) {
+      var html = '';
+      for (var i = 0; i < total; i++) html += pageHtml(st, all.slice(i * n, i * n + n), i, n, p, total);
+      /* 휴대폰·폭 900 이하: 돌려보기 줄 없음(v60) — 영상 칸 [⛶]로 하나 크게 본 뒤 ‹ › / 밀기로 돌려 봄. PC 는 헤더 [⛶ 돌려보기] */
+      root.innerHTML = '<div class="wallv"><div class="wallv__track" style="--p:' + p + '">' + html + '</div></div>';
+      var v = root.querySelector('.wallv');
+      if (sig && !flipping && v.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) v.animate([{ opacity: .35 }, { opacity: 1 }], { duration: U.MOTION.fade, easing: 'ease-out' });
+      sig = s; curP = p; return;
+    }
+    /* 쪽 넘기기: 띠만 옆으로 */
+    if (p !== curP) {
+      track.style.setProperty('--p', p);
+      [].forEach.call(track.children, function (w, i) { if (i === p) { w.removeAttribute('inert'); w.removeAttribute('aria-hidden'); } else { w.setAttribute('inert', ''); w.setAttribute('aria-hidden', 'true'); } });
+      curP = p;
+    }
+    /* 같은 구성: 영상은 두고 띠·테두리·상태만 바꿈 (모든 쪽) */
+    all.forEach(function (c) {
+      var t = track.querySelector('.tile[data-cam="' + c.id + '"]'); if (!t) return;
+      var tmp = document.createElement('div'); tmp.innerHTML = tile(c, st); var nt = tmp.firstChild;
+      ['class', 'style', 'data-action', 'role', 'tabindex', 'aria-label', 'data-path'].forEach(function (a) {
+        if (nt.hasAttribute(a)) t.setAttribute(a, nt.getAttribute(a)); else t.removeAttribute(a);
+      });
+      var ob = t.querySelector('.band'), nb = nt.querySelector('.band');
+      if (ob) ob.remove(); if (nb) t.appendChild(nb);
+      t.querySelector('.tile__name').outerHTML = nt.querySelector('.tile__name').outerHTML;
+    });
+  }
+
+  function setLayout(n, page) { U.storage.set('sc.layout', n); S.ui({ layout: n, page: page || 0 }); }
+  /* v61: 분할·구역을 바꾸면 칸이 새 자리·크기로 미끄러짐 (SC.ui.flip). 감지가 들어와도 칸 자리는 그대로(원칙) — 사용자가 바꿀 때만 */
+  var flipping = false;
+  function moveTiles(fn) { flipping = true; try { UI.flip('#screen-live', fn); } finally { flipping = false; } }
+
+  SC.actions.register({
+    /** 헤더 [⚠ 조치 필요] — 가장 오래된 확인 필요 카메라로 찾아가기. 15초 안에 다시 누르면 다음 카메라.
+     *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 영상 띠가 스르륵 (render 의 track) ④ 칸이 3번 깜빡. 처리는 칸을 눌러서 */
+    'live.locate': function () {
+      var st = S.get(), cams = openCams(st); if (!cams.length) return;
+      var i = loc.cam && Date.now() - loc.at < 15000 ? (cams.indexOf(loc.cam) + 1) % cams.length : 0;
+      var cam = cams[i];
+      if (st.ui.route.screen !== 'live') SC.actions.run('nav.go', { path: 'live' });
+      st = S.get();
+      var patch = {};
+      if (!filtered(st).some(function (c) { return c.id === cam; })) { patch.zone = 'all'; st.ui.zone = 'all'; }
+      var idx = filtered(st).findIndex(function (c) { return c.id === cam; });
+      var to = Math.floor(idx / per(st));
+      patch.page = to;
+      if (st.ui.patrol) patch.patrol = false;          // 찾아간 화면에 머물도록 순찰은 멈춤
+      loc = { cam: cam, at: Date.now() };
+      S.ui(patch);
+      if (phone()) setTimeout(function () { var t = document.querySelector('.tile[data-cam="' + cam + '"]'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);   // 휴대폰: 그 칸까지 스크롤
+      setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
+    },
+    'live.tile': function (d, el) {
+      var st = S.get(), c = +d.cam, list = S.sel.liveOfCamera(c);
+      /* 확인 필요가 먼저, 그 안에서 오래된 것 먼저 */
+      var e = list.filter(function (x) { return x.status === 'open'; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[0] || list[0];
+      if (e) SC.dock.open(e.id, el);
+    },
+    'live.layout': function (d) { S.ui({ prevLayout: null }, true); moveTiles(function () { setLayout(+d.n); }); },
+    'live.zone': function (d, el) { moveTiles(function () { S.ui({ zone: d.v != null ? d.v : el.value, page: 0 }); }); },
+    'live.page': function (d) { var st = S.get(), n = pages(st), to = Math.min(st.ui.page, n - 1) + +d.d; if (to < 0 || to >= n) return; S.ui({ page: to }); },
+    'live.patrol': function () { var on = !S.get().ui.patrol; S.ui({ patrol: on }); UI.toast(on ? '순찰: 10초마다 다음 화면으로 넘깁니다. (처리 중에는 멈춤)' : '순찰을 멈췄습니다.'); }
+  });
+
+  /* 순찰 · 번쩍임 끝내기 · 경과 시간 갱신 */
+  setInterval(function () { var st = S.get(); if (st.ui.patrol && st.ui.route.screen === 'live' && !SC.dock.isOpen() && pages(st) > 1) S.ui({ page: (st.ui.page + 1) % pages(st) }); }, 10000);
+  setInterval(function () { if (S.get().ui.route.screen === 'live') S.notify(); }, 5000);
+
+  return { render: render, tools: tools, isVisible: isVisible, filtered: filtered, camState: camState };
+})();

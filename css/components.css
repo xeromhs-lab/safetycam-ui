@@ -1,0 +1,177 @@
+/* =========================================================
+   components.css — 여러 화면에서 함께 쓰는 부품
+   버튼, 배지, 스위치, 입력칸, 탭, 카드, 감지 박스, 안내 상자, 경보, 토스트, 행동 줄, 필수 칸(규칙 D)
+   ※ 영상 벽은 css/wall.css, 처리 도킹은 css/dock.css
+   ========================================================= */
+
+/* ---------- 버튼 · 칩 공통 규칙 (v61, docs/04 §3-1) ----------
+   네모 버튼 = 한 번 누르면 일이 일어남 (모서리 8px)
+     파랑 채움 .btn--pri = 그 화면의 다음 할 일 하나 · 테두리 .btn / .btn--ghost(바탕 투명) = 보조·그만두기
+     빨강 채움 .btn--danger = 되돌릴 수 없는 확정(정말 삭제 등) · 빨간 글자 .btn--del = 삭제·빼기 묻기 시작
+     크기 3단: .btn--sm(표·카드 안) / .btn / .btn--lg(화면 아래 끝내기 줄)
+   알약 칩 = 고르기·거르기 (모서리 999px, 높이 --chip-h)
+     하나 고르기 = 고른 칩 파랑 채움 + 흰 글자 (분할 버튼 .seg 도 같음) · 상태 칩만 그 상태 색으로 채움
+   공통 상태: 마우스 올림(마우스 있는 기기만) · 누름 = 살짝 눌림(0.97배) · 못 누름 = 흐리게 · 키보드 = 파랑 테두리 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--btn-h);padding:0 14px;border-radius:var(--r-btn);border:var(--bw) solid var(--line2);background:var(--panel);color:var(--ink);font-weight:700;white-space:nowrap;transition:background var(--ms-hover),border-color var(--ms-hover),color var(--ms-hover),transform .1s}
+.btn--pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn--danger{background:var(--st-open);border-color:var(--st-open);color:#fff}
+.btn--ghost{background:transparent}
+.btn--del{color:var(--st-open-ink)}
+.btn--sm{min-height:var(--btn-h-sm);padding:0 10px;font-size:.88em}
+.btn--lg{min-height:var(--btn-h-lg);padding:0 18px;font-size:1.05em}
+.btn.is-on{background:var(--pri-wash);border-color:var(--pri);color:var(--pri-dk)}   /* 켜 둔 토글 (예: 순찰 켬) */
+@media (hover:hover){
+  .btn:hover{border-color:var(--mute)}
+  .btn--pri:hover{background:var(--pri-dk);border-color:var(--pri-dk)}
+  .btn--danger:hover{background:var(--st-open-ink);border-color:var(--st-open-ink)}
+  .btn--ghost:hover{background:var(--panel2)}
+  .btn--del:hover{border-color:var(--st-open);background:var(--st-open-wash)}
+}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.seg{display:inline-flex;border:var(--bw) solid var(--line2);border-radius:var(--r-btn);overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 12px;min-height:calc(var(--btn-h) - 4px);font-weight:700;color:var(--soft)}
+.seg button+button{border-left:var(--bw) solid var(--line)}
+.seg button.is-on{background:var(--pri);color:var(--pri-ink)}
+@media (hover:hover){ .seg button:not(.is-on):hover{background:var(--panel2);color:var(--ink)} }
+/* 누름 느낌 — 모든 버튼·칩 같음 */
+.btn:active,.pills button:active,.typesum button:active,.hstat__b:active,.dock__types button:active,.tabs button:active,.set__nav button:active{transform:scale(.97)}
+.seg button:active{filter:brightness(.94)}
+@media (prefers-reduced-motion:reduce){ .btn:active,.pills button:active,.typesum button:active,.hstat__b:active,.dock__types button:active,.tabs button:active,.set__nav button:active{transform:none} }
+.new{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:4px;background:var(--new);color:#fff;vertical-align:middle;margin-left:4px}
+
+/* ---------- 배지 (상태 이름표) ---------- */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.82em;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.badge--open{background:var(--st-open-wash);color:var(--st-open-ink)}
+.badge--doing{background:var(--st-doing-wash);color:var(--st-doing-ink)}
+.badge--done{background:var(--st-done-wash);color:var(--st-done-ink)}
+.badge--false{background:var(--st-false-wash);color:var(--st-false-ink)}
+.badge--device{background:var(--st-device-wash);color:var(--st-device-ink)}
+.badge--draft{background:var(--panel2);color:var(--soft);border:1px solid var(--line)}
+.badge--review{background:var(--st-doing-wash);color:var(--st-doing-ink)}
+.badge--approved{background:var(--st-done-wash);color:var(--st-done-ink)}
+
+/* ---------- 입력 ---------- */
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.field__label{font-size:.86em;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:6px}
+.inp{min-height:var(--btn-h);padding:0 10px;border:var(--bw) solid var(--line2);border-radius:calc(var(--r) - 2px);background:var(--panel);width:100%}
+textarea.inp{padding:9px 10px;min-height:84px;resize:vertical;line-height:1.6}
+.inp.is-err{border-color:var(--st-open);box-shadow:0 0 0 3px var(--st-open-wash)}
+.chk{width:18px;height:18px;accent-color:var(--pri);flex:none}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--line2);border:0;flex:none;transition:var(--ms-hover)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:var(--ms-hover);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.is-on{background:var(--pri)} .sw.is-on::after{left:21px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{display:inline-flex;align-items:center;gap:6px;min-height:var(--chip-h);border:var(--bw) solid var(--line2);background:var(--panel);border-radius:999px;padding:0 14px;font-weight:700;color:var(--ink);transition:background var(--ms-hover),border-color var(--ms-hover),transform .1s}
+@media (hover:hover){ .pills button:not(.is-on):hover{border-color:var(--pri)} }
+.pills button.is-on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.pills button.is-zero:not(.is-on),.typesum button.is-zero:not(.is-on){color:var(--mute);background:var(--panel2);border-color:var(--line)}   /* 0건 칩: 자리는 그대로, 흐리게 (점선은 "빈칸·늘리는 도구" 전용이라 쓰지 않음) */
+
+/* ---------- 카드·탭 ---------- */
+.card{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r)}
+.card--pad{padding:16px}
+.tabs{display:flex;gap:2px;border-bottom:var(--bw) solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 16px;font-weight:800;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:calc(-1 * var(--bw));white-space:nowrap}
+.tabs button.is-on{color:var(--pri);border-bottom-color:var(--pri)}
+.empty{border:2px dashed var(--line2);border-radius:var(--r);padding:30px;text-align:center}
+.empty b{display:block;font-size:1.1em;margin-bottom:4px}
+
+.shot{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0D1116}
+.shot svg{width:100%;height:100%;display:block}
+
+
+
+/* 안내 상자: 기본 = 무채색 정보 / --warn = 지금 손봐야 하는 문제(빨강 계열 = "확인 필요"와 같은 뜻) */
+.notice{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r);background:var(--panel2);border:var(--bw) solid var(--line);color:var(--soft);font-weight:600}
+.notice--warn{background:var(--st-open-wash);border-color:transparent;border-left:4px solid var(--st-open);color:var(--st-open-ink);font-weight:700}
+.notice .btn{margin-left:auto}
+.boxrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--panel2)}
+.boxrow>.btn,.boxrow>.seg,.boxrow>select{margin-left:auto;flex:none}
+
+/* ---------- AI 감지 박스 (썸네일·보고서 사진·처리 영상) ---------- */
+.tile__det{position:absolute;border:3px solid var(--det);border-radius:3px}
+.tile__det span{position:absolute;left:-3px;top:-24px;background:var(--det);color:#fff;font-size:12px;font-weight:900;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.tile__det.is-r span{left:auto;right:-3px}
+.tile__det.is-in span{top:0}
+.tile__det--doing{border-color:var(--st-doing);border-style:dashed}
+.tile__det--doing span{background:var(--st-doing);color:var(--st-doing-ink)}
+.xcount{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;font-size:.82em;font-weight:900;vertical-align:1px}
+
+/* ---------- 위험 경보 ---------- */
+.alarm{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(200,16,46,.22);backdrop-filter:blur(2px)}
+.alarm.is-on{display:flex;animation:alarmFlash 1s infinite}
+@keyframes alarmFlash{50%{background:rgba(200,16,46,.08)}}
+.alarm__box{width:min(640px,92vw);background:#fff;color:#111;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);border:4px solid #C8102E}
+.alarm__top{background:#C8102E;color:#fff;padding:14px 20px;font-weight:900;font-size:22px;display:flex;align-items:center;gap:10px}
+.alarm__top span{margin-left:auto;font-size:14px;font-weight:700}
+.alarm__shot{position:relative;aspect-ratio:16/8;background:#0D1116}
+.alarm__shot svg{width:100%;height:100%;display:block}
+.alarm__in{padding:16px 20px}
+.alarm__what{font-size:20px;font-weight:900}
+.alarm__desc{color:#444;margin:4px 0 12px}
+.alarm__esc{background:#FFF1CC;color:#6E4300;border-radius:8px;padding:10px 12px;font-weight:700;margin-bottom:14px;font-size:14px}
+.alarm__btns{display:flex;gap:8px}
+.alarm__btns button{flex:1;min-height:56px;border-radius:10px;font-size:17px;font-weight:900;border:2px solid #C5CFDB;background:#fff;color:#111}
+.alarm__btns .ack{flex:2;background:#C8102E;border-color:#C8102E;color:#fff}
+
+/* ---------- 토스트 ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:var(--ms-fade);z-index:95;max-width:90vw;font-size:14px}
+.toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 데모 도구 (시안 전용, 운영 빌드에서 제거) ---------- */
+.demo{position:fixed;left:12px;bottom:12px;z-index:60;background:#1F2430;color:#fff;border-radius:10px;padding:8px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.wiz.is-on ~ .demo{display:none}
+.demo b{padding:0 6px;color:#C4B5FD}
+.demo button{border:0;background:#2C3341;color:#fff;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px}
+
+/* ---------- 오른쪽 아래 행동 줄 (모든 화면 공통 규칙)
+   누를 버튼은 화면 오른쪽 아래 한 곳에 모읍니다. 맨 오른쪽 = 다음에 할 일(파랑). ---------- */
+.actbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:12px 24px;background:var(--panel);border-top:var(--bw) solid var(--line);box-shadow:0 -6px 16px rgba(20,30,50,.05)}
+.actbar__msg{margin-right:auto;color:var(--mute);font-weight:700}
+.actbar__msg.is-dirty{color:var(--ink);font-weight:800}
+
+
+/* 규칙 D 공통 — 꼭 받아야 하는 값 (모든 화면 같은 모양)
+   평소:  제목 옆 [필수] 꼬리표 하나 (.req-tag). 칸 자체는 보통 모양 — 빨강은 아직 안 씀
+   비었는데 끝내려 하면: 막음 → 그 칸·묶음만 빨간 테두리+옅은 빨강(.req-box / .inp.is-err) → 살짝 흔들림(0.4초, 1번) → 한 줄 안내(.req-msg) → 그 칸으로 스크롤
+   버튼은 흐리게(disabled) 만들지 않음 — 눌러야 무엇이 빠졌는지 알려 줄 수 있으므로 */
+.req-tag{display:inline-block;font-size:11px;line-height:16px;font-weight:800;color:var(--st-open-ink);border:1px solid currentColor;border-radius:4px;padding:0 5px;background:transparent;letter-spacing:0;vertical-align:1px}
+.req-box{border:2px solid var(--st-open);background:var(--st-open-wash);border-radius:var(--r);padding:10px 12px}
+.req-box .req-msg{margin:-2px 0 8px}
+.req-msg{color:var(--st-open-ink);font-weight:800;font-size:.9em}
+.req-msg::before{content:'⚠ '}
+@keyframes reqShakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes reqShakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.shake0{animation:reqShakeA .4s ease-out} .shake1{animation:reqShakeB .4s ease-out}
+.errs-shake0 .is-err,.errs-shake0 .req-box{animation:reqShakeA .4s ease-out} .errs-shake1 .is-err,.errs-shake1 .req-box{animation:reqShakeB .4s ease-out}
+@media (prefers-reduced-motion:reduce){ .shake0,.shake1,.errs-shake0 .is-err,.errs-shake1 .is-err,.errs-shake0 .req-box,.errs-shake1 .req-box{animation:none} }
+
+
+/* ---------- 날짜 · 시간 입력칸 (PC · 휴대폰 같은 모양) ----------
+   - 아이폰 사파리는 날짜·시간 칸에 자체 최소 폭이 있어 폭 100%여도 화면 밖으로 밀려남 → 기본 모양을 끄고 폭을 칸에 맞춤
+   - 오른쪽에 달력 / 시계 아이콘을 직접 그림 (브라우저마다 다르던 아이콘을 하나로). 아이콘 자리를 누르면 브라우저의 고르기 창이 열림
+   - 비어 있어도 아이콘이 보여 "눌러서 고르는 칸"임을 알 수 있음 */
+.inp[type=date],.inp[type=time],.inp[type=month],.inp[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;position:relative;min-width:0;max-width:100%;box-sizing:border-box;padding-right:42px;text-align:left;line-height:calc(var(--btn-h) - 2px);cursor:pointer;
+  background-repeat:no-repeat;background-position:right 12px center;background-size:20px 20px}
+.inp[type=date],.inp[type=month],.inp[type=datetime-local]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234B5563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223.5%22%20y%3D%225%22%20width%3D%2217%22%20height%3D%2215.5%22%20rx%3D%222.5%22/%3E%3Cpath%20d%3D%22M3.5%2010h17M8%203v4M16%203v4%22/%3E%3C/svg%3E")}
+.inp[type=time]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%234B5563%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.5%22/%3E%3Cpath%20d%3D%22M12%207.5V12l3%202%22/%3E%3C/svg%3E")}
+.inp[type=date]::-webkit-date-and-time-value,.inp[type=time]::-webkit-date-and-time-value,.inp[type=month]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
+.inp[type=date]::-webkit-calendar-picker-indicator,.inp[type=time]::-webkit-calendar-picker-indicator,.inp[type=month]::-webkit-calendar-picker-indicator,.inp[type=datetime-local]::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;width:44px;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.inp[type=date]::-webkit-inner-spin-button,.inp[type=time]::-webkit-inner-spin-button{display:none}
+/* 파이어폭스는 자체 아이콘이 있어 그린 아이콘은 뺌 (두 개가 되지 않게) */
+@supports not selector(::-webkit-calendar-picker-indicator){ .inp[type=date],.inp[type=time],.inp[type=month],.inp[type=datetime-local]{background-image:none;padding-right:10px} }
+.inp[type=date]:disabled,.inp[type=time]:disabled{cursor:default;opacity:.6}
+
+/* ---------- 확인창 (ui/components.js UI.confirm) — 휴대폰: 아래 판 · PC: 가운데 ---------- */
+.cf{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center}
+.cf__veil{position:absolute;inset:0;background:rgba(15,23,42,.45);animation:cfFade var(--ms-fade) ease-out}
+.cf__p{position:relative;width:100%;max-width:520px;background:var(--panel);border-radius:18px 18px 0 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 32px rgba(15,23,42,.2);display:flex;flex-direction:column;gap:8px;animation:cfUp var(--ms-expand) var(--ease);touch-action:none}
+.cf__p::before{content:'';position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(15,23,42,.2)}
+.cf__t{font-size:1.15em;font-weight:900;color:var(--hdr-on-ink,var(--ink))}
+.cf.is-danger .cf__t{color:var(--st-open-ink)}
+.cf__m{margin:0;color:var(--soft);line-height:1.55}
+.cf__b{display:flex;gap:8px;margin-top:10px} .cf__b .btn{flex:1}
+@media (min-width:601px) and (pointer:fine){ .cf{align-items:center} .cf__p{width:420px;border-radius:16px;padding:22px 20px 18px;animation:cfIn var(--ms-expand) var(--ease)} .cf__p::before{display:none} }
+@keyframes cfUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes cfIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cfFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){ .cf__p,.cf__veil{animation:none} }

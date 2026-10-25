@@ -1,0 +1,101 @@
+/* =========================================================
+   base.css — 초기화, 글꼴, 앱 골격(헤더·본문)
+   ========================================================= */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+/* 아이폰 홈 화면 앱 맨 위 흐림 막기 (v74) — iOS 26+ 는 화면 맨 위 4px 지점에 폭 90% 이상·높이 10px 넘는 '고정' 판이 있어야
+   상태 막대 아래를 흐리게 처리하지 않고 그 판 색으로 채움. 글자 없이 background-clip:text 라 화면엔 아무것도 안 그림. 지우지 말 것 */
+.iosbar{display:none}
+@media (display-mode:standalone){ @supports (-webkit-touch-callout:none){
+  .iosbar{display:block;position:fixed;inset:0 0 auto;height:12px;background-color:var(--hdr);-webkit-background-clip:text;background-clip:text;color:transparent;z-index:2147483647;pointer-events:none}
+} }
+body{
+  font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:var(--fs);line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:var(--pri);text-decoration:none;font-weight:600}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--mute)}
+.sp{flex:1}
+/* PC·휴대폰에서 다르게 써야 하는 글자 ("오른쪽" ↔ "위" 등) */
+.t-m{display:none}
+[hidden]{display:none!important}
+
+/* ---------- 앱 골격 ---------- */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}   /* dvh: 휴대폰 가로·주소창 변화에도 화면 높이 그대로 (100vh 는 아이폰에서 화면보다 커져 문서가 밀림) */
+/* 손가락 화면(휴대폰·태블릿): 문서 자체는 절대 스크롤되지 않음 — 스크롤은 화면 안 상자에서만. 돌렸다 돌아왔을 때 문서가 밀린 채 남아 버튼이 먹통 되던 문제 방지 */
+html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-behavior:none}
+.app__body{flex:1;display:flex;min-height:0}
+.screen{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.scroll{flex:1;overflow:auto;min-height:0}
+.page{padding:20px 24px 48px;max-width:1480px;margin:0 auto;width:100%}
+.page-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.page-head p{margin-top:4px;color:var(--mute)}
+.h1{font-size:var(--h1);font-weight:800;letter-spacing:-.02em}
+.h2{font-size:1.15em;font-weight:800}
+.h3{font-size:1em;font-weight:800}
+
+/* ---------- 헤더 (ui/shell.js) ----------
+   왼쪽: 로고 · 메뉴(페이지)   가운데: 이 페이지 도구(관제만: 구역·분할·넘기기·순찰)
+   오른쪽: 확인 필요 알약(모든 페이지) · 카메라 상태 · 시계 · 사용자            */
+.gnb{display:flex;align-items:center;gap:6px;height:calc(var(--hdr-h) + var(--safe-t));padding:var(--safe-t) 14px 0;background:var(--hdr);color:var(--hdr-ink);border-bottom:var(--bw) solid var(--hdr-line);flex:none}
+.gnb__logo{display:flex;align-items:center;color:var(--logo-ink);flex:none;margin-right:10px}
+.gnb__logo svg{display:block}
+.gnb__nav{display:flex;align-self:stretch;gap:0}
+/* 메뉴 칸 = 모두 같은 폭·높이(헤더 끝까지). 글자 길이와 무관하게 관제도 다른 메뉴와 같은 크기.
+   숫자·점 표시는 글자 오른쪽 위에 겹쳐 붙어 칸 폭을 바꾸지 않음. 선택 = 연한 파랑 바탕 + 아래 파란 막대 + 진한 파랑 굵은 글자 */
+.gnb__nav button{position:relative;flex:none;width:var(--gnb-item);height:100%;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:0;background:none;color:var(--hdr-ink);font-weight:600;font-size:var(--gnb-fs);padding:0;white-space:nowrap;letter-spacing:-.01em}
+.gnb__nav button::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:transparent}
+.gnb__nav button:hover{color:var(--hdr-ink);background:var(--panel2)}
+.gnb__nav button.is-on{background:var(--hdr-on);color:var(--hdr-on-ink);font-weight:800}
+.gnb__nav button.is-on::after{background:var(--pri)}
+.gnb__nav button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.gnb__ico{display:flex;position:relative}
+.gnb__ico .gnb__cnt{left:auto;right:7px;top:-11px} .gnb__ico .gnb__warn{left:auto;right:-4px;top:-3px}
+.gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:none}
+.gnb__ico svg{width:19px;height:19px}
+.gnb__txt{position:relative}
+.gnb__all{display:none}
+.gnb__cnt{position:absolute;left:100%;top:-9px;margin-left:1px;min-width:19px;padding:0 5px;border-radius:10px;background:var(--st-open);color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--hdr)}
+.gnb__warn{position:absolute;left:100%;top:-3px;margin-left:2px;width:8px;height:8px;border-radius:50%;background:var(--st-open);box-shadow:0 0 0 2px var(--hdr)}
+.gnb__nav button.is-on .gnb__cnt,.gnb__nav button.is-on .gnb__warn{box-shadow:0 0 0 2px var(--hdr-on)}
+.gnb__tools{display:flex;align-items:center;gap:8px;margin-left:20px;padding-left:20px;border-left:1px solid var(--line)}   /* 메뉴 바로 옆에 고정 (오른쪽 알약 길이가 바뀌어도 안 움직임) */
+.gnb__right{margin-left:auto;padding-left:12px;min-width:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.gnb__alert{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:0;border-radius:999px;background:var(--st-open);color:#fff;font-weight:900;font-size:1.02em}
+.gnb__alert:hover{background:var(--st-open-ink)}
+.gnb__alert small{font-weight:700;opacity:.92;font-size:.86em;padding-left:8px;border-left:1px solid rgba(255,255,255,.45)}
+
+
+.gnb__clock{font-weight:900;font-size:1.3em;margin:0 2px}
+.gnb__user{display:flex;align-items:center;gap:6px;font-weight:700;border-radius:8px;padding:2px 2px 2px 4px}
+.gnb__user:hover{background:var(--panel2)}
+.gnb__who{border:0;background:transparent;font-weight:800;font-size:1em;max-width:170px;padding:4px 2px;cursor:pointer;color:var(--hdr-ink)}
+.gnb__av{width:30px;height:30px;border-radius:50%;background:var(--pri-wash);color:var(--pri-dk);display:grid;place-items:center;font-weight:900;font-size:.85em}
+.pager{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--ink)}
+/* 넘기기: 누를 수 있으면 파란 테두리·파란 화살표, 끝(못 감)이면 회색 바탕·회색 화살표 — 한눈에 구분 */
+.pager button{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:34px;min-width:36px;padding:0 9px;border:1.5px solid var(--pri);background:var(--panel);border-radius:8px;font-weight:800;color:var(--pri);font-size:.92em}
+.pager button:hover:not(:disabled){background:var(--pri);color:#fff}
+.pager button svg{width:17px;height:17px;flex:none}
+.pager>span{width:56px;text-align:center;font-size:1.02em}
+.pager button:disabled{opacity:1;border-color:var(--line);background:var(--panel2);color:#B8C0CC;cursor:not-allowed}
+.pager__n{position:absolute;top:-7px;right:-8px;min-width:17px;padding:0 4px;border-radius:9px;background:var(--st-open);color:#fff;font-style:normal;font-size:10.5px;line-height:17px;font-weight:900;box-shadow:0 0 0 2px var(--hdr);pointer-events:none}   /* "11 / 11"도 같은 폭 */
+.gnb .seg button{min-height:32px;padding:0 11px;white-space:nowrap}
+.gnb .gnb__sel{min-height:34px;width:auto;max-width:150px;font-weight:700;padding:0 8px}
+.gnb__tools>*{flex:none}
+
+/* =========================================================
+   반응형 — 기준 해상도 1920×1080 (FHD). 여기서 줄어들 때 덜 중요한 것부터 접습니다.
+   1920 기준 ▸ 1600 ▸ 1440 ▸ 1366 ▸ 1280 ▸ 1100(태블릿) 순서. 새 화면도 이 단계를 따르세요.
+   ========================================================= */
+@media (max-width:1800px){ :root{--gnb-item:100px} .pager__lbl{display:none} .pager button{padding:0 7px} .gnb__alert small{display:none} .gnb__cam .gnb__lbl{display:none} .gnb__who{max-width:120px} }
+@media (max-width:1600px){ :root{--gnb-item:92px} .gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:block} .gnb__ico{display:none} .gnb__who{max-width:96px} .gnb__tools{margin-left:10px;padding-left:10px} .gnb__alert small{display:none} }
+@media (max-width:1440px){ :root{--gnb-item:80px;--gnb-fs:15px} .gnb__nav .gnb__cnt{font-size:0;min-width:9px;width:9px;height:9px;padding:0;top:-3px;line-height:0} .gnb__clock{display:none} .gnb__who{max-width:72px} .pager button{min-width:32px;padding:0 5px} .pager>span{width:48px} .gnb__who{max-width:90px} .gnb__alert small{display:none} }
+@media (max-width:1366px){ :root{--gnb-item:74px} .gnb__clock{display:none} .gnb__tools{gap:6px;margin-left:10px;padding-left:10px} .gnb__who{max-width:72px} .gnb__right{gap:6px} .gnb .gnb__sel{max-width:110px} }
+@media (max-width:1280px){ :root{--gnb-item:68px} .gnb__tools{margin-left:6px;padding-left:6px} .pager>span{width:48px} .gnb .gnb__sel{max-width:96px} .gnb__logo{margin-right:4px} }
+@media (max-width:1100px){ .gnb{flex-wrap:wrap;height:auto;padding:calc(6px + var(--safe-t)) 10px 6px;row-gap:6px} .gnb__nav{order:3;width:100%;overflow-x:auto;height:44px;margin:0 -10px -6px;width:calc(100% + 20px);border-top:1px solid var(--hdr-line)} .gnb__nav button{flex:1 0 auto;width:auto;min-width:76px;padding:0 10px} .gnb__ico{display:flex} .gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:none} .gnb__nav .gnb__ico .gnb__cnt{font-size:11px;width:auto;min-width:19px;height:auto;padding:0 5px;line-height:18px;top:-9px} }

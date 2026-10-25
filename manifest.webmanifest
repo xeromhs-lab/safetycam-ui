@@ -1,0 +1,17 @@
+{
+  "name": "안전캠 · AI CCTV 관제",
+  "short_name": "안전캠",
+  "description": "AI CCTV 위험 감지 · 처리 · 보고서",
+  "lang": "ko",
+  "start_url": "./#/live",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F5F8",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
