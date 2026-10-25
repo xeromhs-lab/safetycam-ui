@@ -31,6 +31,9 @@ safetycam-ui/
 ├─ index.html            화면 틀(화면 6개 — 메뉴는 4개, 설정 하나가 카메라·설정·관리 세 화면 + 도킹·보고서 작성·경보 자리) + 스크립트 순서
 ├─ build.py              한 파일로 묶기 (미리보기용) + docs/08 문구표 다시 만들기
 ├─ tools/phrases_doc.js  유형별 문구 표 → docs/08 (build.py 가 부름)
+├─ tools/schema_doc.py   db/schema.sql → docs/09 테이블 정의서
+├─ tools/doc_page.py     docs/09 → 공유용 HTML 페이지
+├─ db/schema.sql         DB 표 20개 (PostgreSQL 16) ★ 정의서 원본
 ├─ assets/               로고 (안전캠 BI, 흰색판, 심볼) · 홈 화면 아이콘 icon-180/192/512 · maskable-512
 ├─ manifest.webmanifest  홈 화면에 추가 설정 (이름·아이콘·세로·테마)
 ├─ css/
@@ -131,6 +134,7 @@ safetycam-ui/
 - `docs/06_감지_묶음과_여러감지.md` — 반복 감지 묶음(띠 건수·도킹 묶음 처리), 한 영상 여러 감지
 - `docs/08_유형별_문구표.md` — 감지 유형별 관련 법조항·위험성·대책·교육·한 일 추천·일일 보고 문장 (자동 생성)
 - `docs/07_AI학습데이터.md` — 오탐 이유 필수, 장면·클립 저장, 백오피스 학습 데이터, YOLO 내보내기
+- `docs/09_서버개설요청_테이블정의.md` — 새 사이트 서버 개설 요청(서버·기존 개발 담당자 할 일, 감지 연동 규격, 비밀 정보 규칙) + 테이블 정의서 20개 (`db/schema.sql` 에서 자동 생성: `python3 tools/schema_doc.py`)
 
 
 ## 시연 도구와 가짜 데이터 — 실제 개발에서 어떻게 하나

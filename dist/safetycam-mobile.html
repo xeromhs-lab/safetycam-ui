@@ -5086,12 +5086,6 @@ SC.screens.settings = (function () {
       rows.map(function (r, i) { return '<div class="rule"><div class="rule__ic" style="background:var(--pri-wash);color:var(--pri-dk)">' + (i + 1) + '</div><div class="rule__tx"><b>' + r[0] + '</b><span>' + r[1] + '</span></div><button class="sw' + (r[2] ? ' is-on' : '') + '" type="button" data-action="ui.switch" aria-label="켜기"></button></div>'; }).join('') + '</div>';
   }
 
-  function linkPane() {
-    var rows = [['일일 보고서 → 안전톡 문서함', '매일 18:00 자동 저장', true], ['감지 사례 → 위험성평가 위험요인', '같은 유형이 3번 넘으면 위험요인 후보로 제안', true], ['위험 분석 → TBM 주제', '다음 날 TBM 일지에 오늘의 위험 장면 첨부', false], ['보고서 결재 → 안전톡 결재선', '안전톡에 설정된 결재선(내부 + 외부) 사용', true]];
-    return '<div class="card card--pad" style="display:flex;flex-direction:column;gap:12px"><b class="h2">안전톡과 연결</b><p class="muted">안전캠에서 감지·조치한 기록을 안전톡 법정 문서에 그대로 씁니다. 따로 옮겨 적을 필요가 없습니다.</p>' +
-      rows.map(function (r, i) { return '<div class="rule"><div class="rule__ic" style="background:var(--pri-wash);color:var(--pri-dk)">' + (i + 1) + '</div><div class="rule__tx"><b>' + r[0] + '</b><span>' + r[1] + '</span></div><button class="sw' + (r[2] ? ' is-on' : '') + '" type="button" data-action="ui.switch" aria-label="켜기"></button></div>'; }).join('') + '</div>';
-  }
-
   function render(root) {
     var st = S.get(), sub = st.ui.route.sub || 'people';
     var pane = { people: peoplePane, screen: screenPane, site: sitePane, link: linkPane }[sub] || peoplePane;
