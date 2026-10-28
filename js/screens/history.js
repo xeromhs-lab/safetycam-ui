@@ -161,6 +161,32 @@ SC.screens.history = (function () {
   function bars(r, t, maxV) { return '<div class="hbar"><span>' + U.esc(r) + '</span><span class="hbar__tr"><i style="width:' + (maxV ? t / maxV * 100 : 0) + '%"></i></span><b>' + t + '</b></div>'; }
   var TYPES = function (st) { return Object.keys(st.eventTypes); };
 
+  /* ---------- v76 AI가 배우는 중: 오탐 이유 입력이 실제로 오탐을 줄였다는 것을 숫자로 ----------
+     현장은 오탐 이유 입력을 귀찮은 일로 느낌 → "여러분이 알려 준 오탐으로 오탐률이 이만큼 줄었다"를 보여 줘서 입력할 이유를 줌.
+     모델은 달마다 다시 학습하므로 위 기간 고르기와 상관없이 늘 "최근 12개월 · 달별" (하루·한 주는 들쭉날쭉해 효과가 안 보임).
+     오탐률 = 오탐 ÷ 감지. 처음 달 → 지난달. 고객에게 "쓸수록 똑똑해지는 제품" 영업 자료로도 씀 (학습 보고서 PDF) */
+  function learnCard(st) {
+    var by = {}, all = 0;
+    st.statsDays.forEach(function (d) { var k = d.d.slice(0, 7), m = by[k] = by[k] || { n: 0, f: 0 }; m.n += d.n; m.f += d.fls; all += d.fls; });
+    var cur = st.today.slice(0, 7), months = Object.keys(by).filter(function (k) { return k < cur && by[k].n; }).sort().slice(-12);
+    if (months.length < 3) return '';
+    var rate = function (k) { return by[k].f / by[k].n * 100; }, rs = months.map(rate);
+    var first = rs[0], last = rs[rs.length - 1], down = last < first, dPct = down ? Math.round((first - last) / first * 100) : 0;
+    var lab = function (k) { return k.slice(0, 4) + '년 ' + +k.slice(5) + '월'; }, sh = function (k) { return k.slice(2, 4) + '.' + +k.slice(5); };
+    var mx = Math.max.apply(null, rs) * 1.15, W = 260, H = 70, n = rs.length;
+    var xy = rs.map(function (v, i) { return [(i / (n - 1) * (W - 16) + 8).toFixed(1), (H - 14 - v / mx * (H - 24)).toFixed(1)]; });
+    var head = down ? '여러분이 알려 준 오탐 <b>' + all.toLocaleString() + '건</b>으로 AI를 달마다 다시 학습해, 오탐이 <b class="learn__good">' + dPct + '% 줄었습니다</b>'
+      : '여러분이 알려 준 오탐 <b>' + all.toLocaleString() + '건</b>이 다음 학습에 쓰입니다. 쌓일수록 오탐이 줄어듭니다';
+    return '<div class="card card--pad learn"><div class="learn__tx"><b class="h3 learn__t">AI가 배우는 중</b><p>' + head + '</p>' +
+        '<div class="learn__nums"><span>' + lab(months[0]) + ' <b class="num">' + first.toFixed(1) + '%</b></span><i aria-hidden="true">→</i><span>' + lab(months[n - 1]) + ' <b class="num">' + last.toFixed(1) + '%</b></span><small class="muted">오탐률 = 오탐 ÷ 감지 · 최근 12개월</small></div>' +
+        '<div class="learn__btns"><button class="btn btn--sm" type="button" data-action="nav.go" data-path="admin/training">학습 데이터 보기 →</button><button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="이번 달 학습 보고서(오탐 감소·학습 반영 건수)를 PDF로 만듭니다. 고객 보고·영업 자료용.">학습 보고서 PDF</button></div></div>' +
+      '<figure class="learn__ch"><figcaption class="muted">오탐률 · 달별</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 12개월 오탐률">' +
+        '<line x1="0" y1="' + (H - 14) + '" x2="' + W + '" y2="' + (H - 14) + '" class="learn__base"/>' +
+        '<polyline points="' + xy.map(function (p) { return p.join(','); }).join(' ') + '" class="learn__ln"/>' +
+        '<circle cx="' + xy[n - 1][0] + '" cy="' + xy[n - 1][1] + '" r="3.5" class="learn__pt"/>' +
+        '<text x="' + xy[0][0] + '" y="' + (H - 2) + '" class="learn__ax">' + sh(months[0]) + '</text><text x="' + xy[n - 1][0] + '" y="' + (H - 2) + '" text-anchor="end" class="learn__ax">' + sh(months[n - 1]) + '</text></svg></figure></div>';
+  }
+
   /* ---------- 위험 분석: 언제·어디서 많은가 · 패턴 · AI 정확도 ---------- */
   function analysisTab(st) {
     var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to);
@@ -185,6 +211,7 @@ SC.screens.history = (function () {
     var low = acc.filter(function (a) { return a[2]; })[0];
     return periodBar(st) +
       (t.n ? '' : '<div class="empty" style="margin-bottom:14px"><b>이 기간에는 감지가 없습니다</b></div>') +
+      learnCard(st) +
       '<div class="card card--pad" style="margin-bottom:14px"><div class="toolrow" style="margin-bottom:10px"><b class="h3">언제, 어디서 위험이 많은가</b><span class="sp"></span><span class="muted">구역 × 시간대 · 감지 ' + t.n + '건 · TBM·안전교육 주제 정할 때 쓰세요</span></div>' +
         '<div class="heat" style="grid-template-columns:90px repeat(' + HRS.length + ',minmax(0,1fr))">' + hm + '</div></div>' +
       '<div class="two">' +

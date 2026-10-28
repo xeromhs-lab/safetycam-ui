@@ -368,7 +368,7 @@ SC.dock = (function () {
           return '<button type="button" class="' + (g.type === d.type ? 'is-on' : '') + '" data-action="dock.pick" data-id="' + g.ids[0] + '"><i class="dock__dotmini is-' + (g.open ? 'open' : 'doing') + '"></i>' + U.esc(S.sel.typeName(g.type)) + ' ' + g.ids.length + '</button>'; }).join('') + '</div></div>' : '') +
         (l.length > 1 ? '<div class="dock__group"><b>같은 감지 ' + l.length + '건 묶음</b> <span class="muted">' + l[0].time + ' ~ ' + l[l.length - 1].time + ' · 조치·오탐이 묶음 전체에 한 번에 적용</span></div>' : '') +
         '<div class="sec" data-flip="dai"><div class="sec__l">AI가 본 상황</div><p class="dock__ai">' + U.esc(e.summary) + '</p></div>' +
-        '<div class="dock__swap flip-grow" data-flip="dwork">' + workHtml(d, x) + '</div>';
+        '<div class="dock__swap flip-grow" data-flip="dwork">' + quickHtml(d, l) + whereHtml(c) + workHtml(d, x) + '</div>';
       /* 알림 받을 사람 없음 안내는 처리 중에 띄우지 않음 — 헤더 [설정] 빨간 점·설정 화면이 맡음 */
       foot = '<button class="btn btn--ghost" type="button" data-action="dock.false">오탐</button><button class="btn btn--pri" type="button" data-action="dock.done">조치 완료</button>';
     }
@@ -377,6 +377,25 @@ SC.dock = (function () {
   function head(e, c, tn, l) {
     return '<div class="dock__head"><h2 class="h1">' + U.esc(tn) + (l.length > 1 ? ' <span class="xcount">×' + l.length + '</span>' : '') + '</h2>' +
       '<div class="muted">' + U.esc(c.name) + ' · ' + U.esc(S.sel.zoneName(c.zone)) + ' · 감지 <b class="num">' + e.time + '</b>' + (e.date !== S.get().today ? ' (' + e.date.slice(5) + ')' : live(e) ? ' · ' + U.ago(e.time) : '') + ' · AI 확신 ' + e.conf + '%</div></div>';
+  }
+  /* v76 "어디인지" 미니 도면 — 카메라 이름만으로는 위치를 아는 사람이 담당자뿐이라, 도면 위 위치·비추는 방향을 작게.
+     도면이 없으면(설정 › 현장 정보·도면에 안 올림) 이 칸 자체를 두지 않음. 누르면 설정의 큰 도면으로 */
+  function whereHtml(c) {
+    var m = S.get().siteMap; if (!m || !m.cams[c.id]) return '';
+    return '<div class="sec dock__where"><div class="sec__l">어디인지 <span class="muted" style="font-weight:600">' + U.esc(c.name) + ' · ' + U.esc(S.sel.zoneName(c.zone)) + (c.location ? ' · ' + U.esc(c.location) : '') + '</span></div>' +
+      '<button type="button" class="dock__plan" data-action="ui.toast" data-msg="설정 › 현장 정보·도면에서 큰 도면으로 봅니다. (처리를 마친 뒤)" aria-label="도면 크게 보기">' + UI.plan(c.id) + '</button></div>';
+  }
+  /* v76 자주 하는 처리 — 반복 위반(미착용·사다리·침입·차량)은 거의 늘 같은 조치로 끝남.
+     이 현장에서 이 유형을 가장 많이 끝낸 조합(서버 집계 topActions) 을 한 번 눌러 바로 [조치 완료].
+     큰 위험(쓰러짐·화재·끼임)은 상황마다 달라 두지 않음. 한 일을 이미 고르기 시작했으면 숨김(헷갈리지 않게) */
+  /** 받침에 맞는 "로/으로" (ㄹ 받침·받침 없음 = 로) */
+  function ro(w) { var c = w.charCodeAt(w.length - 1) - 0xAC00, j = c >= 0 && c < 11172 ? c % 28 : 0; return j === 0 || j === 8 ? '로' : '으로'; }
+  function quickHtml(d, l) {
+    var st = S.get(), q = st.topActions && st.topActions[d.type], x = dr();
+    if (!q || st.grouping.repeatTypes.indexOf(d.type) < 0 || x.acts.length) return '';
+    return '<div class="sec dock__quick"><div class="sec__l">이 현장에서 자주 한 처리 <span class="muted" style="font-weight:600">' + U.esc(S.sel.typeName(d.type)) + ' ' + q.of + '건 중 ' + q.n + '건</span></div>' +
+      '<button type="button" class="btn btn--quick" data-action="dock.quick"><b>' + q.acts.map(U.esc).join(' + ') + '</b>' + ro(q.acts[q.acts.length - 1]) + ' 조치 완료' + (l.length > 1 ? ' <small>· ' + l.length + '건 묶음 전체</small>' : '') + '</button>' +
+      '<div class="muted dock__quickh">다르게 처리했다면 아래 한 일에서 고르세요</div></div>';
   }
   /** 한 일 순서: 이 유형에 맞는 것 먼저 (report/phrases.js acts) */
   function actsFor(type) { var rec = SC.report.phrases.of(type).acts || []; return rec.concat(ACTS.filter(function (a) { return rec.indexOf(a) < 0; })); }
@@ -439,6 +458,8 @@ SC.dock = (function () {
     'dock.mode': function (d) { D().mode = d.v; S.notify(); },
     'dock.act': function (d) { var a = dr().acts, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
     'dock.memo': function (d, el) { dr().memo = el.value; },
+    /** v76 자주 하는 처리: 그 조합을 한 일로 넣고 바로 [조치 완료]와 같은 흐름 */
+    'dock.quick': function () { var q = S.get().topActions[D().type]; if (!q) return; dr().acts = q.acts.slice(); A['dock.done'](); },
     'dock.photo': function () { var me = S.get().me; SC.api.requestPhoto(lead().id, me.id).then(function () { UI.toast(me.name + '님 휴대폰(' + (SC.directory.member(me.id).phone || '') + ')으로 사진 올리기 링크를 보냈습니다.'); }); },
     'dock.photoAdd': function (d, el) {
       var x = dr(), fs = [].slice.call(el.files || []);

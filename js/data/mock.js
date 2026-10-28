@@ -155,6 +155,34 @@ SC.mock = {
   /** 유형별 기본값 차이 (미착용은 작업 시간에만, 화재는 10초마다) */
   defaultRuleByType: { helmet: { when: 'work' }, vest: { when: 'work' }, fire: { every: 10 } },
 
+  /** 아무도 확인 안 할 때 윗사람 연락 (설정 › 알림 받을 사람 아래) — 확인 필요가 min분 넘게 아무도 안 열면 서버가 to 에게 문자·전화.
+   *  관제 띠에 "✉ 소장 연락" 꼬리표로 보임 (v76) */
+  escalation: { on: true, min: 3, to: 'u4' },
+
+  /** 현장 도면 (설정 › 현장 정보·도면). 실제는 올린 도면 이미지 위에 카메라를 찍은 좌표.
+   *  w·h = 도면 좌표 크기, zones = 구역 칸(도면 위 사각형), cams = { 카메라id: { x, y, dir(비추는 방향, 도 — 0=오른쪽, 90=아래) } }
+   *  처리 서랍 "어디인지" 미니 도면에 씀 (v76) */
+  siteMap: {
+    w: 300, h: 160,
+    zones: [{ id: 'A', x: 6, y: 6, w: 176, h: 148, label: 'A구역 · 골조동' }, { id: 'B', x: 188, y: 6, w: 106, h: 148, label: 'B구역 · 반입·하역장' }],
+    cams: {
+      1: { x: 30, y: 40, dir: 30 }, 2: { x: 92, y: 30, dir: 90 }, 4: { x: 160, y: 34, dir: 150 }, 5: { x: 40, y: 104, dir: -20 },
+      7: { x: 96, y: 92, dir: 0 }, 8: { x: 150, y: 128, dir: 230 }, 9: { x: 22, y: 140, dir: -60 }, 11: { x: 120, y: 60, dir: 200 },
+      12: { x: 214, y: 34, dir: 60 }, 13: { x: 272, y: 80, dir: 180 }, 14: { x: 226, y: 132, dir: -40 }
+    }
+  },
+
+  /** 이 현장에서 유형별로 가장 많이 한 처리 조합 (반복 위반 유형만). 서버가 지난 90일 조치 기록에서 셈:
+   *  GET /api/sites/{id}/top-actions → { 유형: { acts[], n(이 조합으로 끝낸 건수), of(그 유형 전체 완료 건수) } }
+   *  처리 서랍 맨 위 [○○ + ○○ 으로 조치 완료] 한 번 누르기 (v76) */
+  topActions: {
+    helmet:    { acts: ['현장 확인', '보호구 지급'], n: 41, of: 58 },
+    vest:      { acts: ['현장 확인', '보호구 지급'], n: 22, of: 31 },
+    ladder:    { acts: ['작업 중지', '작업자 교육'], n: 14, of: 23 },
+    intrusion: { acts: ['현장 확인'],               n: 19, of: 24 },
+    vehicle:   { acts: ['감시자 배치', '현장 확인'], n: 12, of: 20 }
+  },
+
   /** 알림 받을 사람 — 처음엔 비어 있음 (실제 사이트 상태와 같게) */
   recipients: [],
   recipientPool: [
@@ -187,13 +215,15 @@ SC.mock.statsDays = (function (m) {
     base *= (wd === 1 ? 1.5 : 1) * (mo >= 5 && mo <= 7 ? 1.25 : mo === 0 || mo === 1 ? .8 : 1);   // 월요일·여름 많음, 한겨울 적음
     base *= 1 - Math.min(.35, (d - new Date('2025-01-01')) / 864e5 / 650 * .35);                // 교육 효과로 조금씩 줄어듦
     var n = Math.max(0, Math.round(base + (rnd() - .5) * base));
+    /* v76: 오탐 이유가 쌓일 때마다 매달 모델을 다시 학습 → 오탐률이 달마다 조금씩 줄어듦 (1.5배 → 0.7배). 위험 분석 "AI가 배우는 중" 카드에 보임 */
+    var mi = (d.getFullYear() - 2025) * 12 + d.getMonth(), learn = Math.max(.7, 1.5 - mi * .045);
     var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var day = { d: ds, n: n, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {} };
     for (var i = 0; i < n; i++) {
       var t = pick(TYPES), cam = pickArr(CAMS[t]), h = +pick(HOUR.reduce(function (o, v, j) { if (v) o[j] = v; return o; }, {})), z = zoneOf[cam] || 'A';
       day.type[t] = (day.type[t] || 0) + 1; day.hour[h]++; day.cam[cam] = (day.cam[cam] || 0) + 1;
       (day.zh[z] = day.zh[z] || new Array(24).fill(0))[h]++;
-      if (rnd() < FALSE[t]) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; } else day.done++;
+      if (rnd() < FALSE[t] * learn) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; } else day.done++;
       day.ackSum += Math.max(1, Math.round((t === 'fire' || t === 'fall' ? 2 : 4) + rnd() * 5)); day.ackN++;
     }
     out.push(day); d.setDate(d.getDate() + 1);

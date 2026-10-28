@@ -38,6 +38,26 @@ SC.ui = (function () {
     return '<div class="tile__det tile__det--' + (status || 'open') + pos + '" style="left:' + box[0] + '%;top:' + box[1] + '%;width:' + box[2] + '%;height:' + box[3] + '%">' +
       (label ? '<span>' + U.esc(label) + '</span>' : '') + '</div>';
   }
+  /** 현장 도면 (v76) — 구역 칸 + 카메라 점. camId 를 주면 그 카메라를 빨간 점 + 비추는 방향 부채꼴로 강조.
+      처리 서랍 "어디인지"(작게)와 설정 › 현장 정보·도면(크게)이 같이 씀. 실제 개발: 올린 도면 이미지를 바탕에 깔고 같은 좌표로 점을 찍음 */
+  function plan(camId, opt) {
+    var st = SC.store.get(), m = st.siteMap; if (!m) return '';
+    opt = opt || {};
+    var cone = function (p) {
+      var r = 34, a = p.dir * Math.PI / 180, s = 32 * Math.PI / 180;
+      var x1 = p.x + r * Math.cos(a - s), y1 = p.y + r * Math.sin(a - s), x2 = p.x + r * Math.cos(a + s), y2 = p.y + r * Math.sin(a + s);
+      return '<path d="M' + p.x + ' ' + p.y + 'L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'Z" class="plan__cone"/>';
+    };
+    var zones = m.zones.map(function (z) { return '<rect x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" rx="3" class="plan__zone' + (camId && S().camera(camId) && S().camera(camId).zone === z.id ? ' is-on' : '') + '"/><text x="' + (z.x + 6) + '" y="' + (z.y + 13) + '" class="plan__zl">' + U.esc(z.label) + '</text>'; }).join('');
+    var dots = Object.keys(m.cams).map(function (id) {
+      var p = m.cams[id], me = +id === camId, c = S().camera(+id);
+      return (me ? cone(p) : '') + '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (me ? 5.5 : 3.2) + '" class="plan__cam' + (me ? ' is-me' : '') + '"><title>' + U.esc(c ? c.name : '') + '</title></circle>' +
+        (opt.labels || me ? '<text x="' + (p.x + 8) + '" y="' + (p.y + 4) + '" class="plan__cl' + (me ? ' is-me' : '') + '">' + U.esc(c ? c.name : '') + '</text>' : '');
+    }).join('');
+    return '<svg class="plan" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="현장 도면' + (camId ? ' — ' + U.esc((S().camera(camId) || {}).name || '') + ' 위치' : '') + '">' + zones + dots + '</svg>';
+  }
+  function S() { return SC.store.sel; }
+
   /** 장면 + 감지 박스 묶음 (썸네일, 보고서 사진에 사용) */
   function shot(cam, e, label) { return scene(cam) + (e ? det(e.box, label, e.status === 'doing' ? 'doing' : 'open') : ''); }
 
@@ -301,5 +321,5 @@ SC.ui = (function () {
       '<div class="set"><nav class="set__nav" aria-label="설정 메뉴">' + nav + '</nav><div class="set__pane">' + pane + '</div></div></div></div>';
   }
 
-  return { setPage: setPage, zoomer: zoomer, cond: cond, confirm: confirm, flash: flash, slideOff: slideOff, swipeDown: swipeDown, toErr: toErr, flip: flip, flipOut: flipOut, shake: shake, STATUS: STATUS, badge: badge, reportBadge: reportBadge, scene: scene, det: det, shot: shot, ICON: ICON, toast: toast };
+  return { plan: plan, setPage: setPage, zoomer: zoomer, cond: cond, confirm: confirm, flash: flash, slideOff: slideOff, swipeDown: swipeDown, toErr: toErr, flip: flip, flipOut: flipOut, shake: shake, STATUS: STATUS, badge: badge, reportBadge: reportBadge, scene: scene, det: det, shot: shot, ICON: ICON, toast: toast };
 })();

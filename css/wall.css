@@ -54,12 +54,31 @@
 .band--doing .band__go{background:rgba(0,0,0,.1)}
 .tile:hover .band__go,.tile:focus-visible .band__go{display:block}
 
+/* v76 경과 단계 — 오래 둘수록 진해짐 (깜빡이지 않음). live.js STAGES: 10분 · 30분 */
+.band--open.band--l2{background:var(--st-open-2)}
+.band--open.band--l3{background:var(--st-open-3);box-shadow:inset 0 3px 0 rgba(255,255,255,.9)}
+.tile.st-open:has(.band--l2)::after{border-color:var(--st-open-2)}
+.tile.st-open:has(.band--l3)::after{border-color:var(--st-open-3)}
+/* 윗사람 연락 꼬리표 — 설정의 시간(기본 3분)이 지나 서버가 문자·전화를 보냈음 */
+.band__esc{flex:none;display:inline-flex;align-items:center;gap:.3em;font-size:.68em;font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:.12em .5em;white-space:nowrap}
+.band__esc i{font-style:normal}
+
+/* v76 감지 순간 사진 — 띠 왼쪽 위로 튀어나오게 (띠 안에 넣으면 너무 작아 알아볼 수 없음).
+   칸 폭의 36% (최소 140px, 최대 420px) — 단, 칸이 낮으면 이름표 아래까지만 (16:9 높이가 칸 높이 − 띠 − 이름표 자리를 넘지 않게).
+   칸은 지금 실시간이라 그 장면이 지나갔을 수 있어서 "무엇이 있었나"를 열지 않고 봄 */
+.band__shot{position:absolute;left:8px;bottom:calc(100% + 6px);width:min(max(140px,36cqw),420px,calc((100cqh - clamp(34px,10cqh,76px) - 58px) * 1.7778));aspect-ratio:16/9;border-radius:6px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#1C232C;pointer-events:none}
+.band__shot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.band__shot .tile__det{border-width:2px}
+.band__shotc{position:absolute;left:0;bottom:0;font-size:clamp(10px,.7cqw + 6px,15px);font-weight:800;color:#fff;background:rgba(10,14,20,.72);padding:1px 7px;border-top-right-radius:5px;white-space:nowrap}
+
 /* 아주 작은 칸(16분할·좁은 화면): 이름표의 구역·경과 시간 말풍선 접기 */
 @container (max-width:380px){
   .tile__name small{display:none}
   .band__go{display:none!important}
+  .band__esc span{display:none}
   .tile__live{font-size:0;padding:5px} .tile__live::before{margin:0}
 }
+
 
 @media (prefers-reduced-motion:reduce){ .tile.is-new::after{animation:none;box-shadow:inset 0 0 0 calc(var(--tile-bw) * 2) rgba(217,45,32,.5)} }
 
@@ -67,3 +86,24 @@
 .tile.is-locate::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;animation:locatePulse .62s ease-in-out 3}
 @keyframes locatePulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}45%{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 11px var(--st-open)}}
 @media (prefers-reduced-motion:reduce){ .tile.is-locate::before{animation:none;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 11px var(--st-open)} }
+
+/* =========================================================
+   v76 관제실 모드 (html.is-ctrl — 관제 화면에서만, app.js)
+   대형 모니터·야간: 영상 사이 흰 틈과 밝은 머리줄이 눈부심 → 검게. 띠·이름 글자 한 단계 크게.
+   상태 색(빨강·노랑)은 그대로 — 뜻이 바뀌지 않게. 처리 서랍·다른 페이지는 밝은 그대로
+   ========================================================= */
+html.is-ctrl{--ctrl-bg:#06080C}
+html.is-ctrl .gnb{--hdr:#0B0F15;--hdr-ink:#E6EBF2;--hdr-mute:#9AA6B6;--hdr-line:#1C2430;--hdr-on:#13213B;--hdr-on-ink:#A9C8FF;--logo-ink:#E6EBF2;
+  --panel:#141A23;--panel2:#1A212C;--line:#273142;--line2:#344055;--ink:#E6EBF2;--soft:#C3CCD9;--mute:#9AA6B6;--pri-wash:#13213B;--pri-dk:#A9C8FF}
+html.is-ctrl .gnb .seg button.is-on{color:#fff}
+html.is-ctrl #screen-live{--bg:var(--ctrl-bg);--gap:3px}
+html.is-ctrl body{background:var(--ctrl-bg)}
+html.is-ctrl .tile{border-radius:2px}
+html.is-ctrl .band{height:clamp(40px,11.5cqh,88px);font-size:clamp(16px,1.5cqw + 8px,38px)}
+html.is-ctrl .band__shot{width:min(max(140px,36cqw),420px,calc((100cqh - clamp(40px,11.5cqh,88px) - 62px) * 1.7778))}
+html.is-ctrl .tile__name{font-size:clamp(13px,1.25cqw + 6px,25px)}
+html.is-ctrl .tile--empty{background:#0E131A;border-color:#1C2430}
+html.is-ctrl .gnb__ctrl.is-on{background:#E6EBF2;color:#0B0F15;border-color:#E6EBF2}
+.gnb__ctrl{display:inline-flex;align-items:center;gap:5px}
+.gnb__ctrl svg{width:15px;height:15px;flex:none}
+@media (max-width:1366px){ .gnb__ctrll{display:none} .gnb__ctrl{padding-left:8px;padding-right:8px} }   /* 좁은 PC: 아이콘만 (돌려보기와 같음) */

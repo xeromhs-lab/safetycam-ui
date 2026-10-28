@@ -175,3 +175,14 @@ textarea.inp{padding:9px 10px;min-height:84px;resize:vertical;line-height:1.6}
 @keyframes cfIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes cfFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){ .cf__p,.cf__veil{animation:none} }
+
+/* v76 현장 도면 (UI.plan) — 처리 서랍 "어디인지" · 설정 › 현장 정보·도면. 무채색 도면 + 이 카메라만 파란 점·부채꼴(= 고른 것, 색 규칙 3). 상태 색은 쓰지 않음 */
+.plan{display:block;width:100%;height:auto;background:var(--panel2);border-radius:8px}
+.plan__zone{fill:var(--panel);stroke:var(--line2);stroke-width:1.2}
+.plan__zone.is-on{fill:var(--pri-wash);stroke:var(--pri)}
+.plan__zl{font-size:9px;font-weight:800;fill:var(--mute)}
+.plan__cam{fill:#9AA3B2;stroke:var(--panel);stroke-width:1.2}
+.plan__cam.is-me{fill:var(--pri);stroke:#fff;stroke-width:2}
+.plan__cone{fill:rgba(0,92,252,.22);stroke:var(--pri);stroke-width:1}
+.plan__cl{font-size:8px;font-weight:700;fill:var(--soft)}
+.plan__cl.is-me{font-size:10px;font-weight:900;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}

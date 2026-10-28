@@ -136,6 +136,7 @@ SC.app = (function () {
   function render() {
     var st = S.get(), scr = st.ui.route.screen;
     document.body.dataset.screen = scr;
+    document.documentElement.classList.toggle('is-ctrl', !!st.ui.ctrl && scr === 'live');   // v76 관제실 모드 = 관제 화면에서만 (css/wall.css 끝)
 
     SC.shell.render(U.$('#gnb'));
 

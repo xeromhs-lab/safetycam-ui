@@ -49,6 +49,21 @@ SC.screens.live = (function () {
     var gs = groupsOf(c.id);
     return !gs.length ? '' : gs.some(function (g) { return g.open; }) ? 'open' : 'doing';
   }
+  /* v76 경과 단계: 확인 필요를 오래 둘수록 띠가 진해짐 (깜빡이지 않음 — 원칙 5).
+     0~10분 기본 빨강 / 10분~ 진한 빨강 / 30분~ 가장 진한 빨강 + 흰 안쪽 선. 단계 시각은 STAGES 한 곳 */
+  var STAGES = [30, 10];
+  function stage(min) { return min >= STAGES[0] ? 3 : min >= STAGES[1] ? 2 : 1; }
+  /** 윗사람 연락 꼬리표: 확인 필요가 escalation.min분 넘게 아무도 안 열었으면 서버가 이미 문자·전화를 보낸 상태 */
+  function escTag(st, min) {
+    var es = st.escalation; if (!es || !es.on || min < es.min) return '';
+    var m = SC.directory.member(es.to) || {}, who = m.position || m.name || '윗사람';
+    return '<span class="band__esc" title="' + es.min + '분 넘게 아무도 열지 않아 ' + U.esc(who + ' ' + (m.name || '')) + '에게 문자·전화를 보냈습니다"><i aria-hidden="true">✉</i><span>' + U.esc(who) + ' 연락</span></span>';
+  }
+  /** 감지 순간 사진 (v76): 칸은 지금 실시간이라 그 장면이 이미 지나갔을 수 있음 → 가장 오래된 확인 필요의 감지 순간을 띠 위에 크게.
+      실제 개발: <img src="snapshotUrl"> (감지 박스는 서버가 그려 둔 그림 또는 박스 좌표로 겹쳐 그림) */
+  function shotHtml(c, e) {
+    return '<span class="band__shot" aria-label="감지 순간 ' + e.time + '">' + UI.shot(c, e, '') + '<b class="band__shotc num">' + e.time + ' 감지 순간</b></span>';
+  }
   function band(c, st) {
     var gs = groupsOf(c.id); if (!gs.length) return '';
     var open = gs.filter(function (g) { return g.open; }), doing = gs.filter(function (g) { return !g.open; });
@@ -56,8 +71,10 @@ SC.screens.live = (function () {
     if (open.length) {
       var first = open.map(function (g) { return g.firstOpen; }).sort()[0];
       var doingN = gs.reduce(function (k, g) { return k + g.n - g.open; }, 0);
-      return '<div class="band band--open"><span class="band__ic">!</span><span class="band__txt">' + open.map(function (g) { return name(g, g.open); }).join(' · ') +
-        (doingN ? ' <em>· 조치 중 ' + doingN + '</em>' : '') + '</span><span class="band__go">눌러서 처리 ›</span><span class="band__tm">' + U.since(first) + '</span></div>';
+      var min = Math.max(0, U.minutesBetween(first, st.now));
+      var lead = S.sel.liveOfCamera(c.id).filter(function (e) { return e.status === 'open'; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[0];
+      return '<div class="band band--open band--l' + stage(min) + '">' + (lead ? shotHtml(c, lead) : '') + '<span class="band__ic">!</span><span class="band__txt">' + open.map(function (g) { return name(g, g.open); }).join(' · ') +
+        (doingN ? ' <em>· 조치 중 ' + doingN + '</em>' : '') + '</span><span class="band__go">눌러서 처리 ›</span>' + escTag(st, min) + '<span class="band__tm">' + U.since(first) + '</span></div>';
     }
     /* 조치 중 띠 = 조치 시작(처음 연 시각)부터 지난 시간. 사람 이름은 넣지 않음 (로그인이 없어 "누가"는 확실하지 않음 → 위험기록·서랍에서) */
     var ack = doing.map(function (g) { return g.ack; }).filter(Boolean).sort()[0];
@@ -105,6 +122,7 @@ SC.screens.live = (function () {
   }
 
   /* ---------- 헤더 가운데 도구 (shell.js 가 부름) ---------- */
+  var CTRL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';   // 반쯤 칠한 동그라미 (관제실 모드)
   function tools(st) {
     var zones = [['all', '전체']].concat(st.zones.map(function (z) { return [z.id, z.name]; })).concat([['fav', '★ 즐겨찾기']]);
     var p = Math.min(st.ui.page, pages(st) - 1);
@@ -114,6 +132,8 @@ SC.screens.live = (function () {
       /* 넘기기는 늘 같은 자리에 (쪽이 1개면 흐리게) — 분할을 바꿔도 버튼들이 움직이지 않게 */
       '<div class="pager">' + pbtn(st, p, -1) + '<span class="num">' + (p + 1) + ' / ' + pages(st) + '</span>' + pbtn(st, p, 1) + '</div>' +
       '<button type="button" class="btn btn--sm' + (st.ui.patrol ? ' is-on' : '') + '" data-action="live.patrol" aria-pressed="' + st.ui.patrol + '" title="10초마다 다음 화면으로">순찰</button>' +
+      /* v76 관제실 모드: 대형 모니터·야간용 어두운 고대비 (관제 화면만). 이 모니터(브라우저)가 기억 */
+      '<button type="button" class="btn btn--sm gnb__ctrl' + (st.ui.ctrl ? ' is-on' : '') + '" data-action="live.ctrl" aria-pressed="' + !!st.ui.ctrl + '" title="관제실 모드 — 어두운 고대비 (대형 모니터·야간)">' + CTRL + '<span class="gnb__ctrll">관제실</span></button>' +
       /* 전체화면 돌려보기: 감지 있는 카메라부터 한 대씩 전체화면 (휴대폰은 목록 맨 위 줄에) */
       '<button type="button" class="btn btn--sm gnb__fsp" data-action="cam.patrol" title="전체화면 돌려보기 — 감지 있는 카메라부터" aria-label="전체화면 돌려보기">' + FS + '<span class="gnb__fspl">돌려보기</span></button>';
   }
@@ -204,6 +224,7 @@ SC.screens.live = (function () {
     'live.layout': function (d) { S.ui({ prevLayout: null }, true); moveTiles(function () { setLayout(+d.n); }); },
     'live.zone': function (d, el) { moveTiles(function () { S.ui({ zone: d.v != null ? d.v : el.value, page: 0 }); }); },
     'live.page': function (d) { var st = S.get(), n = pages(st), to = Math.min(st.ui.page, n - 1) + +d.d; if (to < 0 || to >= n) return; S.ui({ page: to }); },
+    'live.ctrl': function () { var on = !S.get().ui.ctrl; U.storage.set('sc.ctrl', on); S.ui({ ctrl: on }); UI.toast(on ? '관제실 모드: 영상 사이·머리줄이 어두워지고 띠 글자가 커집니다. 이 모니터가 기억합니다.' : '밝은 화면으로 돌아왔습니다.'); },
     'live.patrol': function () { var on = !S.get().ui.patrol; S.ui({ patrol: on }); UI.toast(on ? '순찰: 10초마다 다음 화면으로 넘깁니다. (처리 중에는 멈춤)' : '순찰을 멈췄습니다.'); }
   });
 

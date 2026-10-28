@@ -56,7 +56,9 @@ SC.camview = (function () {
     var open = l.filter(function (e) { return e.status === 'open'; }), e = lead(c);
     var names = {}; (open.length ? open : l).forEach(function (x) { var n = S.sel.typeName(x.type); names[n] = (names[n] || 0) + 1; });
     var txt = Object.keys(names).map(function (n) { return n + ' ' + names[n]; }).join(' · ');
-    return '<div class="cv__band ' + (open.length ? 'is-open' : 'is-doing') + '"><span class="cv__bic">' + (open.length ? '!' : '▶') + '</span>' +
+    /* v76: 관제 띠와 같은 경과 단계 (10분 · 30분 넘으면 진해짐) */
+    var om = open.length ? U.minutesBetween(open.map(function (x) { return x.time; }).sort()[0], S.get().now) : 0, lv = om >= 30 ? ' is-l3' : om >= 10 ? ' is-l2' : '';
+    return '<div class="cv__band ' + (open.length ? 'is-open' + lv : 'is-doing') + '"><span class="cv__bic">' + (open.length ? '!' : '▶') + '</span>' +
       '<span class="cv__btx"><b>' + (open.length ? '확인 필요' : '조치 중') + '</b> · ' + U.esc(txt) + '<small>' + U.since(open.length ? open.map(function (x) { return x.time; }).sort()[0] : (e.ackAt || e.time)) + '</small></span>' +
       '<button type="button" class="cv__proc" data-action="cv.process">처리하기 →</button></div>';
   }

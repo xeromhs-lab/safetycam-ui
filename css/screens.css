@@ -312,3 +312,25 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 /* 보고서 목록 펼친 줄: 머리줄 버튼(휴대폰에서 다시 누르면 접힘) · 휴대폰 전용 줄인 A4 */
 .ritem__head{all:unset;display:flex;flex-direction:column;gap:3px;cursor:default}
 .ritem__prev{display:none}
+
+/* v76 설정 › 현장 정보·도면 — 큰 도면 (UI.plan) */
+.site__plan{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-width:900px}
+.site__plan .plan{border-radius:0}
+
+/* v76 위험 분석 › AI가 배우는 중 — 왼쪽 글·숫자, 오른쪽 12개월 흐름. 상태 색(초록·빨강)은 차트에 쓰지 않음(docs/04 색 규칙 1) → 무채색 차트 + 진한 글자 강조 */
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:18px;align-items:center;margin-bottom:14px;border-left:4px solid var(--prog-done)}
+.learn__t{display:block;margin-bottom:4px}
+.learn__tx p{margin:0 0 8px;line-height:1.6}
+.learn__good{color:var(--ink);font-weight:900;background:var(--tag);border-radius:4px;padding:0 4px}
+.learn__nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px}
+.learn__nums b{font-size:1.25em}
+.learn__nums i{font-style:normal;color:var(--mute)}
+.learn__btns{display:flex;flex-wrap:wrap;gap:8px}
+.learn__ch{margin:0}
+.learn__ch figcaption{font-size:.85em;margin-bottom:4px}
+.learn__ch svg{display:block;width:100%;height:auto}
+.learn__base{stroke:var(--line);stroke-width:1}
+.learn__ln{fill:none;stroke:var(--data);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.learn__pt{fill:var(--data-hi)}
+@media (max-width:760px){ .learn{grid-template-columns:minmax(0,1fr)} }
+.learn__ax{font-size:9px;fill:var(--mute)}

@@ -39,6 +39,8 @@ SC.screens.settings = (function () {
         (inst ? '' : (P && P.canInstall() ? '<button type="button" class="btn btn--pri" data-action="pwa.install">바로 설치</button>' : '<button type="button" class="btn" data-action="pwa.guide">방법 보기</button>')) + '</div>' +
       '<div class="boxrow"><span><b>처음 켤 때 분할</b><br><span class="muted" style="font-size:.9em">대형 모니터는 4분할(멀리서도 읽힘), 사무실 PC는 9분할을 권장</span></span>' +
         '<div class="seg">' + [1, 4, 9, 16].map(function (n) { return '<button type="button" class="' + (st.ui.layout === n ? 'is-on' : '') + '" data-action="set.layout" data-n="' + n + '">' + n + '분할</button>'; }).join('') + '</div></div>' +
+      '<div class="boxrow"><span><b>관제실 모드</b><br><span class="muted" style="font-size:.9em">대형 모니터·야간용 어두운 고대비. 영상 사이 흰 틈·머리줄이 검게, 띠 글자는 더 크게 (관제 화면만). 관제 머리줄 [관제실] 버튼으로도 켜고 끔</span></span>' +
+        '<button class="sw' + (st.ui.ctrl ? ' is-on' : '') + '" type="button" data-action="live.ctrl" aria-pressed="' + !!st.ui.ctrl + '" aria-label="관제실 모드 켜기"></button></div>' +
       '<div class="boxrow"><span><b>순찰 간격</b><br><span class="muted" style="font-size:.9em">관제 헤더 [순찰]을 켜면 이 간격으로 다음 화면</span></span><select class="inp" style="width:auto"><option>10초</option><option>20초</option><option>30초</option></select></div>' +
       '<div class="boxrow"><span><b>새 감지 표시</b><br><span class="muted" style="font-size:.9em">처음 ' + st.flashSec + '초 번쩍 → 이후 띠만. 시간·경보 팝업 조건은 설정 › 경보 팝업 (관리자)</span></span><button class="btn btn--sm" type="button" data-action="nav.go" data-path="admin/alerts">경보 팝업 →</button></div>' +
       '<div class="boxrow"><span><b>영상 띠에 보이는 것</b><br><span class="muted" style="font-size:.9em">유형별 건수 + 경과 시간 (확인 필요: 감지부터 / 조치 중: 처음 연 때부터). 감지 박스는 처리 도킹에서만 — 벽은 깨끗하게</span></span></div>' +
@@ -52,7 +54,11 @@ SC.screens.settings = (function () {
       '<div class="field" style="grid-column:1/-1"><label for="s-a">주소</label><input id="s-a" class="inp" placeholder="주소 검색"></div>' +
       '<div class="field"><label for="s-h">작업 시간 (감지 기본값)</label><input id="s-h" class="inp" value="' + st.site.workHours + '"></div>' +
       '<div class="field"><label for="s-o">휴무일</label><input id="s-o" class="inp" value="' + st.site.holiday + '"></div></div>' +
-      '<div class="empty" style="margin-top:16px"><b>현장 도면 올리기</b><span class="muted">도면(이미지·PDF)을 올리고 카메라 위치를 찍으면 처리 도킹에서 "어디인지" 도면으로 볼 수 있습니다.</span><br><button class="btn btn--sm" style="margin-top:10px" type="button" data-action="ui.toast" data-msg="도면 파일을 고릅니다.">파일 선택</button></div>' +
+      /* v76: 도면이 있으면 카메라 위치·방향을 그린 도면 (처리 서랍 "어디인지"와 같은 그림), 없으면 올리기 안내 */
+      (st.siteMap ? '<div style="margin-top:18px"><div class="toolrow" style="margin-bottom:8px"><b class="h3">현장 도면</b><span class="muted" style="font-size:.9em">카메라 ' + Object.keys(st.siteMap.cams).length + '대 위치 · 처리 서랍 "어디인지"에 이 그림이 작게 나옵니다</span><span class="sp"></span>' +
+          '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="도면 위에서 카메라 점을 끌어 위치를, 점 옆 손잡이를 돌려 비추는 방향을 정합니다.">카메라 위치 수정</button><button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="새 도면 파일(이미지·PDF)을 고릅니다.">도면 바꾸기</button></div>' +
+          '<div class="site__plan">' + UI.plan(null, { labels: true }) + '</div></div>'
+        : '<div class="empty" style="margin-top:16px"><b>현장 도면 올리기</b><span class="muted">도면(이미지·PDF)을 올리고 카메라 위치를 찍으면 처리 도킹에서 "어디인지" 도면으로 볼 수 있습니다.</span><br><button class="btn btn--sm" style="margin-top:10px" type="button" data-action="ui.toast" data-msg="도면 파일을 고릅니다.">파일 선택</button></div>') +
       '</div><div class="actbar" style="margin:16px -24px -48px"><span class="actbar__msg">바꾼 뒤 저장을 누르세요</span><button class="btn btn--lg btn--pri" type="button" data-action="ui.toast" data-msg="저장했습니다. (PATCH /api/sites/{id})">저장</button></div>';
   }
 

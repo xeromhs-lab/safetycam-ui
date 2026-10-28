@@ -69,6 +69,8 @@
 .cv__band{display:flex;align-items:center;gap:10px;width:min(100%,760px);padding:8px 8px 8px 12px;border-radius:12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .cv__band.is-open{background:var(--st-open);color:#fff}
 .cv__band.is-doing{background:var(--st-doing);color:var(--st-doing-ink)}
+.cv__band.is-open.is-l2{background:var(--st-open-2)}   /* v76 경과 단계 — 관제 띠와 같음 */
+.cv__band.is-open.is-l3{background:var(--st-open-3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 6px 20px rgba(0,0,0,.35)}
 .cv__bic{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--st-open);display:grid;place-items:center;font-weight:900;font-size:14px}
 .cv__band.is-doing .cv__bic{color:#7A5A00;font-size:11px}
 .cv__btx{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

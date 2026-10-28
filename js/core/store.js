@@ -26,6 +26,7 @@ SC.store = (function () {
       recipients: m.recipients, recipientPool: m.recipientPool,
       statsDays: m.statsDays,   // 지난 기록 일별 집계 (core/stats.js — GET /api/stats)
       trainingSamples: m.trainingSamples,   // 오탐 학습 자료 (백오피스 › AI 학습 데이터)
+      escalation: m.escalation, siteMap: m.siteMap, topActions: m.topActions,   // v76: 윗사람 연락 · 현장 도면 · 자주 한 처리
 
       /* 화면 상태 (서버에 저장 안 함) */
       ui: {
@@ -33,6 +34,7 @@ SC.store = (function () {
         /* 관제 (영상 벽) */
         layout: U.storage.get('sc.layout', 4),   // 1 · 4 · 9 · 16분할 (브라우저 기억)
         page: 0, zone: 'all', patrol: false,
+        ctrl: U.storage.get('sc.ctrl', false),   // 관제실 모드 (어두운 고대비, 관제 화면만) — 브라우저(모니터)마다 기억 (v76)
         prevLayout: null,                        // 1칸으로 보기 전 분할 (두 번 눌러 돌아가기)
         /* 처리 도킹 (ui/dock.js) — 열려 있을 때만 객체
            { ids[] 처리할 감지(같은 카메라·같은 유형 묶음), cam, type, mode:'moment'|'clip'|'live',
