@@ -22,7 +22,7 @@ SCREENS = [
 ]
 # 전체화면 보기 · 홈 화면 추가 안내 + 폴더블 (휴대폰 화면은 늘 폴더블까지 고려): (제목, 주소, 설명, JS, 폭, 높이)
 FOLD = [
-    ('전체화면 보기 (세로로 든 채)', 'live', '모든 영상 칸 오른쪽 위 [⛶] (일반 칸은 눌러도). 세로로 든 채 열면 영상을 90도 돌려 꽉 채움 → 폰을 옆으로 눕혀서 봄(아이폰 세로 잠금이어도 됨). 안드로이드는 가로로 자동 고정. ‹ › · 밀기 = 옆 카메라로 스르륵.', "setTimeout(function(){window.SC_FORCE_IOS=1;var b=document.querySelector('.tile.st-open .tile__fs');if(b)b.click()},500)", 390, 844),
+    ('전체화면 보기 (세로로 든 채)', 'live', '모든 영상 칸 오른쪽 위 [⛶] (일반 칸은 눌러도). 세로로 든 채 열면 영상을 똑바로 폭에 맞춰 + "폰을 가로로 돌리면 꽉 찬 화면" 안내 → 폰을 돌리면 가로 꽉 찬 화면(화면은 한 번만 돔). ‹ › · 밀기 = 옆 카메라로 스르륵.', "setTimeout(function(){window.SC_FORCE_IOS=1;var b=document.querySelector('.tile.st-open .tile__fs');if(b)b.click()},500)", 390, 844),
     ('아이폰 · 홈 화면에 추가 안내', 'live', '아이폰 사파리에서 처음 열 때 한 번. 홈 화면 아이콘으로 열면 주소창 없이 영상을 꽉 찬 화면으로 봄. 설정 › 관제 화면 [방법 보기]로 다시.', "setTimeout(function(){window.SC_FORCE_IOS=1;SC.pwa.show()},500)", 390, 844),
     ('전체화면 보기 (가로)', 'live', '가로 꽉 찬 영상 · 감지 박스 · 아래 띠 [조치하기 →] · 좌우 ‹ › / 밀기 = 다음 카메라(끝에서 멈춤) · 3초 뒤 버튼 숨김(띠는 남김) · [✕] / 뒤로 = 목록 그 자리.', "setTimeout(function(){var b=document.querySelector('.tile.st-open .tile__fs');if(b)b.click()},500)", 844, 390),
     ('폴드 접은 화면', 'live', '폭 344(갤럭시 Z 폴드 겉화면). 휴대폰 규칙 그대로 — 세로 목록, 아래 탭 바. 280(구형 폴드)까지 헤더가 겹치지 않게 줄어듦.', '', 344, 860),

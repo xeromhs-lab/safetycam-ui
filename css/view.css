@@ -23,7 +23,7 @@
 
 /* ---------- 전체화면 보기 ----------
    구조: .cv(화면 전체 검정) > .cv__frame(가로 모양 틀) > .cv__rail(영상 칸들 · 옆으로 스르륵) + .cv__ui(버튼·띠)
-   - 휴대폰을 세로로 든 채 열면(아이폰·가로 고정 안 되는 폰) 틀을 90도 돌려 가로 모양으로 꽉 채움(.is-rot) → 폰을 옆으로 눕혀서 봄
+   - (v81) 휴대폰을 세로로 든 채 열면 틀을 돌리지 않고 영상 폭 맞춤 + 가로로 돌리라는 안내 — 예전엔 틀을 90도 돌려 가로 모양으로 꽉 채움(.is-rot) → 폰을 옆으로 눕혀서 봄
    - 틀 안의 배치는 틀 크기로(컨테이너 단위 cqw/cqh, @container) — 돌린 틀에서도 똑같이 맞음
    - 노치·홈 막대 여백은 틀 기준 변수(--st/--sr/--sb/--sl). 돌린 틀은 화면의 다른 쪽 여백을 씀 */
 .cv__zoom{position:absolute;inset:0;background:#000;overflow:hidden}   /* v78 확대·축소되는 검정 판 (camview.js zoom) */
@@ -31,9 +31,8 @@
 .cv:fullscreen{width:100vw;height:100vh}
 .cv__frame{position:absolute;inset:0;container:cvf / size;overflow:hidden;
   --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
-/* 세로로 든 휴대폰: 틀을 시계 방향 90도 (틀 위 = 화면 오른쪽, 틀 왼쪽 = 화면 위) */
-.cv.is-rot .cv__frame{inset:auto;left:50%;top:50%;width:100dvh;height:100vw;margin-left:-50dvh;margin-top:-50vw;transform:rotate(90deg);
-  --st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+/* v81 세로로 든 휴대폰: 틀은 그대로(영상 폭에 맞춰 가운데), 영상 바로 아래 "폰을 가로로 돌리면 꽉 찬 화면" */
+.cv__turn{position:absolute;left:0;right:0;top:calc(50% + 28.125cqw + 16px);display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(255,255,255,.78);font-size:14px;font-weight:700;pointer-events:none}
 .cv__rail{position:absolute;inset:0;overflow:hidden}
 .cv__pane{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
 /* 영상: 잘리지 않게 틀에 맞춤 (16:9, 남는 곳은 검정) */

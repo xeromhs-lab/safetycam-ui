@@ -7,8 +7,8 @@
      - 관제 [⛶ 돌려보기] = 감지 있는 카메라부터 차례로
      - 폰을 돌리는 것만으로는 열리지 않음 (전체화면은 버튼을 눌러야만 켤 수 있음 — 브라우저 규칙)
    전체화면 켜는 방법 (mode)
-     api        PC · 안드로이드 · 아이패드: 브라우저 전체화면(requestFullscreen). 휴대폰이면 가로로 자동 고정(screen.orientation.lock)
-     standalone 홈 화면에 추가한 웹앱(아이폰 포함): 주소창이 없으므로 이 화면이 곧 전체화면. 가로 고정은 안 됨 → "가로로 돌려 주세요"
+     api        PC · 안드로이드 · 아이패드: 브라우저 전체화면(requestFullscreen). 화면 방향은 고정하지 않음(v81)
+     standalone 홈 화면에 추가한 웹앱(아이폰 포함): 주소창이 없으므로 이 화면이 곧 전체화면. 폰을 돌린 대로 보임
      ios-tab    아이폰 사파리 탭: 전체화면 기능이 없음 → 실제 영상(<video>)이면 아이폰 기본 동영상 전체화면(webkitEnterFullscreen, 영상만)
                 시안(가짜 영상)에서는 이 화면을 쓰고 "홈 화면에 추가하면 꽉 찬 화면" 안내
    화면
@@ -22,9 +22,10 @@
    ========================================================= */
 SC.camview = (function () {
   var S = SC.store, U = SC.util, UI = SC.ui;
+  var TURN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="16" rx="2"/><path d="M3 14a9 9 0 0 0 9 7"/><path d="M3 18v-4h4"/></svg>';
   var ZOOM_IN = 260, ZOOM_OUT = 220, ZOOM_DOCK = 300;   // v78 확대·축소 시간 (처리 창보다 빠르게)
   var srcEl = null, closing = false, downIdle = false, lastSwipe = 0;
-  var sliding = false, drag = null, sawLand = false, noLock = false, root = null, cam = null, order = null, hideT = 0, seen = {}, toastE = null, toastT = 0, unsub = null, sx = null, sy = null, fsOn = false;
+  var sliding = false, drag = null, sawLand = false, root = null, cam = null, order = null, hideT = 0, seen = {}, toastE = null, toastT = 0, unsub = null, sx = null, sy = null, fsOn = false;
 
   /* ---------- 어떤 방법으로 전체화면을 켜나 ---------- */
   function iOS() { return /iP(hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 600); }
@@ -76,24 +77,28 @@ SC.camview = (function () {
   function uiHtml() {
     var st = S.get(), c = S.sel.camera(cam), L = list(), i = idx();
     var dots = L.length <= 16 ? L.map(function (x) { var s = SC.screens.live.camState(x); return '<i class="' + (x.id === cam ? 'on' : '') + (s ? ' s-' + s : '') + '"></i>'; }).join('') : '';
+    var turn = portPhone() ? '<div class="cv__turn" aria-hidden="true">' + TURN + ' 폰을 가로로 돌리면 꽉 찬 화면</div>' : '';
     var tip = mode() === 'ios-tab' ? '<button type="button" class="cv__tip" data-action="pwa.fromView">주소창 없이 보려면 <b>홈 화면에 추가</b> ›</button>' : '';
     return '<div class="cv__top"><button type="button" class="cv__x" data-action="cv.close" aria-label="전체화면 닫기">✕</button>' +
         '<div class="cv__nm"><b>' + U.esc(c.name) + (c.fav ? ' ★' : '') + '</b><small>' + U.esc(S.sel.zoneName(c.zone)) + (c.location ? ' · ' + U.esc(c.location) : '') + '</small></div>' +
         '<span class="cv__lv">LIVE ' + st.now + '</span><span class="cv__no num">' + (i + 1) + ' / ' + L.length + (order ? ' · 돌려보기' : '') + '</span></div>' +
       '<button type="button" class="cv__side cv__side--l" data-action="cv.move" data-d="-1" aria-label="이전 카메라"' + (i > 0 ? '' : ' disabled') + '>‹</button>' +
       '<button type="button" class="cv__side cv__side--r" data-action="cv.move" data-d="1" aria-label="다음 카메라"' + (i < L.length - 1 ? '' : ' disabled') + '>›</button>' +
-      '<div class="cv__bot">' + band(c) + (dots ? '<div class="cv__dots">' + dots + '</div>' : '') + '</div>' + tip +
+      '<div class="cv__bot">' + band(c) + (dots ? '<div class="cv__dots">' + dots + '</div>' : '') + '</div>' + turn + tip +
       (toastE ? '<button type="button" class="cv__toast" data-action="cv.goEvent" data-id="' + toastE.id + '">! ' + U.esc(S.sel.camera(toastE.cameraId).name) + ' · ' + U.esc(S.sel.typeName(toastE.type)) + ' — 눌러서 보기</button>' : '');
   }
-  /** 세로로 든 휴대폰이면 틀을 90도 돌림: 가로 고정이 안 되는 곳(아이폰 전부 · 고정 실패 안드로이드). 안드로이드 가로 고정 중이면 안 돌림 */
-  function rotNeeded() { return !!phoneSize() && matchMedia('(orientation: portrait)').matches && (mode() !== 'api' || noLock); }
+  /** v81 세로로 든 휴대폰: 틀을 돌리지 않고 영상을 똑바로(폭에 맞춤) + "가로로 돌리면 꽉 찬 화면" 안내.
+      예전(~v80)엔 틀을 90도 돌려 옆으로 눕혀 보여줬는데, 폰을 실제로 돌리면 폰이 화면을 한 번 더 돌려
+      "눌렀을 때 한 번 + 돌렸을 때 또 한 번" 두 번 돌아가 보였음 (아이폰 홈 화면 앱·사파리, 가로 고정 실패 안드로이드).
+      이제 화면이 도는 건 사용자가 폰을 돌릴 때 한 번뿐 (동영상 앱 세로 보기와 같음) */
+  function portPhone() { return !!phoneSize() && matchMedia('(orientation: portrait)').matches; }
   function frame() { return root && root.querySelector('.cv__frame'); }
   function rail() { return root && root.querySelector('.cv__rail'); }
   function render() {
     if (!root) return;
     /* v78: 틀을 .cv__zoom 으로 한 겹 감쌈 — 전체화면이 된 요소(root)에는 브라우저가 transform 을 막아서(:fullscreen 규칙) 확대·축소는 안쪽 판에 줌 */
     if (!frame()) root.innerHTML = '<div class="cv__zoom"><div class="cv__frame"><div class="cv__rail"><div class="cv__pane" data-cam="' + cam + '">' + paneHtml(cam) + '</div></div><div class="cv__ui"></div></div></div>';
-    root.classList.toggle('is-rot', rotNeeded());
+    root.classList.toggle('is-port', portPhone());
     root.classList.toggle('has-ev', S.sel.liveOfCamera(cam).length > 0);
     if (!sliding && !drag) { var p = rail().querySelector('.cv__pane[data-cam="' + cam + '"]'); if (p) p.innerHTML = paneHtml(cam); }   // 감지 박스 갱신
     root.querySelector('.cv__ui').innerHTML = uiHtml();
@@ -131,7 +136,7 @@ SC.camview = (function () {
   function move(d) { if (!slide(d, 0) && !sliding) bump(d); wake(); }
 
   /* 손가락: 틀 기준 가로 = 돌린 틀이면 화면 세로 */
-  function pt(t) { var r = root.classList.contains('is-rot'); return { x: r ? t.clientY : t.clientX, y: r ? -t.clientX : t.clientY }; }
+  function pt(t) { return { x: t.clientX, y: t.clientY }; }
   function onTS(ev) {
     if (ev.touches.length !== 1 || sliding) { drag = null; return; }
     var p = pt(ev.touches[0]); drag = { x0: p.x, y0: p.y, t0: Date.now(), dx: 0, on: false, nb: null, nbId: null, dir: 0 };
@@ -173,14 +178,14 @@ SC.camview = (function () {
 
   /* ---------- 전체화면 켜기 · 끄기 ---------- */
   function enterFS() {
-    var m = mode(); noLock = false;
+    var m = mode();
     if (m === 'api') {
       var el = root, p = null;
       try { p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); } catch (e) {}
       Promise.resolve(p).then(function () {
         fsOn = true;
-        /* 휴대폰(안드로이드)만 가로 고정. 태블릿·PC 는 그대로 */
-        if (phoneSize()) { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () { noLock = true; render(); }); else { noLock = true; render(); } }   // 가로 고정이 안 되면 틀을 90도 돌려 가로로
+        /* v81: 가로 고정(screen.orientation.lock)은 쓰지 않음 — 고정하면 누르자마자 화면이 옆으로 돌아가고, 폰을 돌리는 것과 따로 놀아 헷갈림.
+           모든 폰이 같게: 세로면 똑바로 보기, 폰을 돌리면 가로 꽉 찬 화면 */
       }).catch(function () {});
     } else if (m === 'ios-tab') {
       /* 실제 영상이면 아이폰 기본 동영상 전체화면 (영상만). 시안은 가짜 영상이라 이 화면 그대로 */
@@ -206,14 +211,14 @@ SC.camview = (function () {
   function onRot() {
     if (!root) return;
     unshift();
-    var land = matchMedia('(orientation: landscape)').matches, m = mode();
+    var land = matchMedia('(orientation: landscape)').matches;
     if (land) sawLand = true;
-    else if (sawLand && phoneSize() && (m !== 'api' || noLock)) { close(); return; }   // 실제로 가로로 봤다가 세로로 = 다 봤음
+    else if (sawLand && phoneSize()) { close(); return; }   // 실제로 가로로 봤다가 세로로 = 다 봤음
     render();
   }
 
   /* ---------- v78 확대·축소: 누른 칸 자리 ↔ 화면 가득 ----------
-     안쪽 검정 판(.cv__zoom)을 칸 크기에서 화면 크기로 키움 (돌린 틀 is-rot 은 그 안의 틀이 따로 돌아 있어 그대로 둠).
+     안쪽 검정 판(.cv__zoom)을 칸 크기에서 화면 크기로 키움.
      열 때 바깥 root 는 투명 → 커지는 동안 뒤 영상 벽이 보임 (브라우저 전체화면이 켜지는 PC·안드로이드는 바깥이 검게 보임)
      칸이 없으면(처리 창 ⛶ · 돌려보기 · 화면 밖 카메라) 가운데서 살짝 커지며 나타남 */
   function tileRect(id) {
