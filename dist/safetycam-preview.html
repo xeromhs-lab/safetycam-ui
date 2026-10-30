@@ -3301,14 +3301,16 @@ SC.dock = (function () {
     var ar = a.getBoundingClientRect(), cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2;
     return { x: cx + (r.x - cx) / sc, y: cy + (r.y - cy) / sc, w: r.w / sc, h: r.h / sc, fade: r.fade };
   }
-  /** 넓은 화면: 서랍이 영상 오른쪽 끝에 붙은 채 함께 움직이게 — 영상 오른쪽 끝(from→to)과 같은 곡선·같은 시간 */
+  /** 서랍 움직임 (v77 — 처음 정한 방식으로 되돌림: "서랍은 화면 오른쪽 밖에서 미끄러져 들어와 영상에 붙는다")
+      넓은 화면: 열 때 = 영상이 커지기 시작하고 조금(70ms) 뒤 서랍이 오른쪽 화면 밖에서 출발, 영상이 자리 잡는 순간 정확히 맞물림(끝나는 시각 같음).
+               닫을 때 = 서랍이 먼저 오른쪽으로 빠지고(85% 시점에 화면 밖), 영상은 원래 칸으로 작아짐.
+      좁은 화면(휴대폰 세로 등) = 아래에서 올라옴 / 휴대폰 가로(side) = 오른쪽에서. 끝 위치는 v62 계산 그대로라 다 열린 뒤 튀지 않음 */
+  var DRAWER_LAG = 70;
   function drawerFrames(g, src, out) {
-    if (g.narrow) return out ? [{ transform: 'none' }, { transform: offX(g) }] : [{ transform: offX(g) }, { transform: 'none' }];
-    /* 가로: 서랍 왼쪽 끝 = 영상 오른쪽 끝 · 세로: 서랍을 영상 높이만큼만 보이게 잘라(clip) 위아래 끝도 영상과 같이 */
-    var t = Math.max(0, src.y - g.d.y), b = Math.max(0, (g.d.y + g.d.h) - (src.y + src.h));
-    var far = { transform: 'translateX(' + (src.x + src.w - g.d.x) + 'px)', clipPath: 'inset(' + t + 'px 0px ' + b + 'px 0px round 0px 6px 6px 0px)', opacity: 0 };
-    var near = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px 6px 6px 0px)', opacity: 1 };
-    return out ? [near, { offset: .7, opacity: 1 }, far] : [far, { offset: .3, opacity: 1 }, near];
+    var off = { transform: offX(g) }, on = { transform: 'none' };
+    if (g.narrow) return out ? [on, off] : [off, on];
+    var k = Math.min(.4, DRAWER_LAG / MS);
+    return out ? [on, Object.assign({ offset: .85 }, off), off] : [off, Object.assign({ offset: k }, off), on];
   }
   /* ---------------- 배치 (도킹 카드 + 시간 줄) ---------------- */
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -3373,7 +3375,7 @@ SC.dock = (function () {
     ack(ids);      // 확인 기록 (notify → 다시 그림 → 서랍 내용 채움)
     S.notify();
     var a = anim(floatEl, [Object.assign(px(src), { borderRadius: '6px', opacity: src.fade ? 0 : 1 }), Object.assign(px(g.v), { borderRadius: vRad(g), opacity: 1 })], { fill: 'forwards' });
-    anim(drawerEl, drawerFrames(g, src), { fill: 'backwards' });   // v62: 지연 없이 영상과 동시에 · 붙은 채로
+    anim(drawerEl, drawerFrames(g, src), { fill: 'backwards' });   // v77: 오른쪽 밖에서 조금 늦게 출발 → 영상과 같은 순간에 도착해 붙음
     var mine = floatEl;
     a.finished.then(function () {
       busy = false;
@@ -3438,7 +3440,7 @@ SC.dock = (function () {
     f.classList.add('is-moving', 'is-strip0'); dw.classList.add('is-leaving');   // 시간 줄은 영상과 함께 0으로 줄어듦 (끝에 흰 띠가 남던 것 수정)
     var a = anim(f, [Object.assign(px(rectOf(f)), { opacity: 1 }), Object.assign(px(back), { borderRadius: '6px', opacity: back.fade ? 0 : 1 })], { fill: 'forwards' });
     var dfr = drawerFrames(g, back, true); if (dragT && g.narrow) dfr[0] = { transform: dragT };
-    anim(dw, dfr, { fill: 'forwards' });   // v62: 영상과 같은 시간 · 붙은 채로 함께 작아짐
+    anim(dw, dfr, { fill: 'forwards' });   // v77: 서랍은 오른쪽으로 빠지고 영상은 원래 칸으로
     a.finished.then(function () {
       f.remove(); dw.remove(); busy = false; closingCam = null;
       S.notify();
