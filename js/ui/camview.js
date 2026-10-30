@@ -16,10 +16,14 @@
      - 감지 카메라: 감지 박스 + 아래 띠(빨강 확인 필요 / 노랑 조치 중) + [처리하기 →] → 전체화면을 끄고 처리 창
      - 3초 손대지 않으면 버튼 숨김(띠는 남김), 탭하면 다시. 옆으로 밀기 = 다음 카메라. PC: ← → Esc
      - 보는 중 다른 카메라에 새 감지 = 위에 빨간 알림 5초 → 누르면 그 카메라로 넘어감
-     - 나가기: [✕] · 뒤로 가기 · 시스템 전체화면 끄기(Esc·뒤로) → 원래 목록 자리 그대로
+     - 나가기: [✕] · 영상 빈 곳 다시 누르기(v78) · 뒤로 가기 · 시스템 전체화면 끄기(Esc·뒤로) → 원래 목록 자리 그대로
+       손가락 화면에서 버튼이 숨어 있을 때(3초 뒤)의 첫 탭은 버튼만 다시 보이게 하고, 닫지 않음
+     - 열 때·닫을 때 누른 칸 자리에서 커지고 그 자리로 작아짐 (v78, 0.26초 — 처리 창 0.42초보다 빠르게: 보기는 가벼운 동작)
    ========================================================= */
 SC.camview = (function () {
   var S = SC.store, U = SC.util, UI = SC.ui;
+  var ZOOM_IN = 260, ZOOM_OUT = 220;   // v78 확대·축소 시간 (처리 창보다 빠르게)
+  var srcEl = null, closing = false, downIdle = false, lastSwipe = 0;
   var sliding = false, drag = null, sawLand = false, noLock = false, root = null, cam = null, order = null, hideT = 0, seen = {}, toastE = null, toastT = 0, unsub = null, sx = null, sy = null, fsOn = false;
 
   /* ---------- 어떤 방법으로 전체화면을 켜나 ---------- */
@@ -87,7 +91,8 @@ SC.camview = (function () {
   function rail() { return root && root.querySelector('.cv__rail'); }
   function render() {
     if (!root) return;
-    if (!frame()) root.innerHTML = '<div class="cv__frame"><div class="cv__rail"><div class="cv__pane" data-cam="' + cam + '">' + paneHtml(cam) + '</div></div><div class="cv__ui"></div></div>';
+    /* v78: 틀을 .cv__zoom 으로 한 겹 감쌈 — 전체화면이 된 요소(root)에는 브라우저가 transform 을 막아서(:fullscreen 규칙) 확대·축소는 안쪽 판에 줌 */
+    if (!frame()) root.innerHTML = '<div class="cv__zoom"><div class="cv__frame"><div class="cv__rail"><div class="cv__pane" data-cam="' + cam + '">' + paneHtml(cam) + '</div></div><div class="cv__ui"></div></div></div>';
     root.classList.toggle('is-rot', rotNeeded());
     root.classList.toggle('has-ev', S.sel.liveOfCamera(cam).length > 0);
     if (!sliding && !drag) { var p = rail().querySelector('.cv__pane[data-cam="' + cam + '"]'); if (p) p.innerHTML = paneHtml(cam); }   // 감지 박스 갱신
@@ -146,6 +151,7 @@ SC.camview = (function () {
   function onTE() {
     if (!drag) return; var g = drag; if (!g.on) { drag = null; return; }
     var w = width(), fast = Math.abs(g.dx) / Math.max(1, Date.now() - g.t0) > .5, go = g.nb && (Math.abs(g.dx) > w * .18 || (fast && Math.abs(g.dx) > 30));
+    lastSwipe = Date.now();
     if (go) { slide(g.dir, g.dx); drag = null; return; }
     var cur = curPane(), dur = still() ? 0 : 260;          // 제자리로
     cur.animate([{ transform: 'translateX(' + g.dx + 'px)' }, { transform: 'translateX(0)' }], { duration: dur, easing: EASE }); cur.style.transform = '';
@@ -206,18 +212,51 @@ SC.camview = (function () {
     render();
   }
 
-  /** 열기. opts.patrol = 돌려보기(감지 카메라부터) */
-  function open(camId, opts) {
-    if (root) close(true, true);
+  /* ---------- v78 확대·축소: 누른 칸 자리 ↔ 화면 가득 ----------
+     안쪽 검정 판(.cv__zoom)을 칸 크기에서 화면 크기로 키움 (돌린 틀 is-rot 은 그 안의 틀이 따로 돌아 있어 그대로 둠).
+     열 때 바깥 root 는 투명 → 커지는 동안 뒤 영상 벽이 보임 (브라우저 전체화면이 켜지는 PC·안드로이드는 바깥이 검게 보임)
+     칸이 없으면(처리 창 ⛶ · 돌려보기 · 화면 밖 카메라) 가운데서 살짝 커지며 나타남 */
+  function tileRect(id) {
+    var t = (srcEl && srcEl.isConnected && srcEl.closest && srcEl.closest('.tile[data-cam="' + id + '"]')) || document.querySelector('.wall:not([inert]) .tile[data-cam="' + id + '"]');
+    if (!t) return null; var r = t.getBoundingClientRect(); return r.width ? r : null;
+  }
+  function zoomFrames(r) {
+    var W = innerWidth, H = innerHeight;
+    if (!r) return [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+    return [{ transform: 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + (r.width / W) + ',' + (r.height / H) + ')', borderRadius: '6px', opacity: 1 }, { transform: 'none', borderRadius: '0px', opacity: 1 }];
+  }
+  function zoom(el, r, out) {
+    if (still() || !el.animate) return Promise.resolve();
+    var f = zoomFrames(r); if (out) f.reverse();
+    el.style.transformOrigin = '0 0';
+    return el.animate(f, { duration: out ? ZOOM_OUT : ZOOM_IN, easing: EASE, fill: out ? 'forwards' : 'none' }).finished.catch(function () {});
+  }
+
+  /** 열기. opts.patrol = 돌려보기(감지 카메라부터). el = 누른 칸·버튼 (그 자리에서 커짐) */
+  function open(camId, opts, el) {
+    if (root) close(true, true, true);
+    srcEl = el || null; closing = false;
     opts = opts || {};
     order = opts.patrol ? patrolOrder() : null; sawLand = matchMedia('(orientation: landscape)').matches;
     cam = +camId || (order ? order[0] : liveList()[0].id); seen = {}; toastE = null; sliding = false; drag = null;
     S.get().events.forEach(function (e) { if (e.status === 'open') seen[e.id] = 1; });
     root = document.createElement('div'); root.className = 'cv is-' + mode(); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '전체화면 보기');
     document.body.appendChild(root); document.body.classList.add('is-camview'); if (SC.pwa) SC.pwa.theme('#000000');
+    var from = order ? null : tileRect(cam);
     render(); wake();
-    enterFS();   // 누른 그 순간(사용자 동작) 안에서 켜야 함
-    root.addEventListener('pointerdown', wake);
+    /* 화면 안에서 먼저 칸 → 화면 가득 커진 뒤 브라우저 전체화면을 켬 (먼저 켜면 바깥이 검게 덮여 커지는 모습이 안 보임).
+       전체화면은 누른 뒤 몇 초 안(사용자 동작 유효 시간)이면 켤 수 있어 0.26초 뒤라도 됨. 실패해도 이 화면은 그대로 보기 화면 */
+    var me = root;
+    zoom(root.querySelector('.cv__zoom'), from).then(function () { if (root === me && !closing) enterFS(); });
+    /* v78 영상 빈 곳을 다시 누르면 닫기. 버튼·띠·알림·안내는 제외. 손가락 화면에서 버튼이 숨어 있던 첫 탭은 버튼만 보이게 */
+    root.addEventListener('pointerdown', function (ev) { downIdle = ev.pointerType !== 'mouse' && root && root.classList.contains('is-idle'); }, true);
+    root.addEventListener('click', function (ev) {
+      if (!root || closing || sliding || Date.now() - lastSwipe < 400) return;
+      if (ev.target.closest('button,a,input,.cv__band,.cv__top,.cv__dots,.cv__toast,.cv__tip')) return;
+      if (downIdle) { downIdle = false; return; }
+      close();
+    });
+    root.addEventListener('pointerdown', function () { if (!closing) wake(); });
     root.addEventListener('touchstart', onTS, { passive: true });
     root.addEventListener('touchmove', onTM, { passive: false });
     root.addEventListener('touchend', onTE); root.addEventListener('touchcancel', onTE);
@@ -227,20 +266,28 @@ SC.camview = (function () {
     try { history.pushState({ cv: 1 }, ''); addEventListener('popstate', onPop); } catch (e) {}
   }
   function onPop() { if (root) close(true); }
-  function close(fromBack, keepHistory) {
-    if (!root) return;
+  /** instant = 움직임 없이 (다른 칸으로 바로 다시 열 때 · [처리하기 →] 로 처리 창 열 때) */
+  function close(fromBack, keepHistory, instant) {
+    if (!root || closing) return;
     clearTimeout(hideT); clearTimeout(toastT);
     if (typeof unsub === 'function') unsub(); unsub = null;
     removeEventListener('popstate', onPop); removeEventListener('keydown', onKey); removeEventListener('orientationchange', onRot); removeEventListener('resize', onRot);
     document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('webkitfullscreenchange', onFsChange);
     exitFS(); unshift(); setTimeout(unshift, 350);   // 돌아온 뒤 한 번 더 (아이폰은 돌린 뒤 늦게 자리 잡음)
-    root.remove(); root = null; order = null; document.body.classList.remove('is-camview'); if (SC.pwa) SC.pwa.theme();
     if (!fromBack && !keepHistory) try { if (history.state && history.state.cv) history.back(); } catch (e) {}
+    var el = root, back = cam;
+    var finish = function () { el.remove(); if (root === el) root = null; if (root) return; closing = false; document.body.classList.remove('is-camview'); if (SC.pwa) SC.pwa.theme(); };   // 작아지는 동안 다른 카메라를 새로 열었으면 그쪽 상태는 건드리지 않음
+    order = null;
+    if (instant || still()) { root = null; finish(); return; }
+    /* v78: 보던 카메라 칸 자리로 작아짐 (전체화면이 풀린 뒤 자리를 재야 하므로 한 박자 뒤). 그동안 누름은 받지 않음 */
+    closing = true; el.style.pointerEvents = 'none'; root = null;
+    el.style.background = 'transparent';   // 검정 판은 안쪽(.cv__zoom)만 — 작아지는 동안 뒤 영상 벽이 보이게
+    requestAnimationFrame(function () { requestAnimationFrame(function () { zoom(el.querySelector('.cv__zoom'), tileRect(back), true).then(finish); }); });
   }
 
   SC.actions.register({
     /** 영상 칸 ⛶ · 일반 칸 누르기 · 처리 창 ⛶ (PC · 휴대폰 모두) */
-    'cam.view': function (d) { if (SC.dock.isOpen()) SC.dock.close(true); open(d.cam); },
+    'cam.view': function (d, el) { var fromDock = SC.dock.isOpen(); if (fromDock) SC.dock.close(true); open(d.cam, null, fromDock ? null : el); },
     /** 관제 [⛶ 돌려보기] */
     'cam.patrol': function () { open(null, { patrol: true }); },
     'cv.close': function () { close(); },
@@ -250,7 +297,7 @@ SC.camview = (function () {
     /** 처리하기 → 전체화면을 끄고 그 카메라 처리 창 */
     'cv.process': function () {
       var c = cam, e = lead(S.sel.camera(c));
-      close(); if (e) setTimeout(function () { SC.dock.open(e.id, document.querySelector('.tile[data-cam="' + c + '"]')); }, 80);
+      close(false, false, true); if (e) setTimeout(function () { SC.dock.open(e.id, document.querySelector('.tile[data-cam="' + c + '"]')); }, 80);
     },
     /** 새 감지 알림을 누르면 → 전체화면 그대로 그 카메라로 */
     'cv.goEvent': function (d) {

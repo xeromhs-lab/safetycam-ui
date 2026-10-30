@@ -20,14 +20,14 @@
 @media (max-width:1100px){ .gnb__fspl{display:none} .gnb__fsp{padding-left:8px;padding-right:8px} }   /* 좁은 PC: 아이콘만 */
 /* 폭 900 이하: 헤더 [⛶ 돌려보기] 숨김 — 영상 칸 [⛶]로 크게 본 뒤 ‹ ›로 돌려 봄 (v60, 따로 줄을 두지 않음) */
 @media (max-width:900px){ .gnb__fsp{display:none!important} }
-}
 
 /* ---------- 전체화면 보기 ----------
    구조: .cv(화면 전체 검정) > .cv__frame(가로 모양 틀) > .cv__rail(영상 칸들 · 옆으로 스르륵) + .cv__ui(버튼·띠)
    - 휴대폰을 세로로 든 채 열면(아이폰·가로 고정 안 되는 폰) 틀을 90도 돌려 가로 모양으로 꽉 채움(.is-rot) → 폰을 옆으로 눕혀서 봄
    - 틀 안의 배치는 틀 크기로(컨테이너 단위 cqw/cqh, @container) — 돌린 틀에서도 똑같이 맞음
    - 노치·홈 막대 여백은 틀 기준 변수(--st/--sr/--sb/--sl). 돌린 틀은 화면의 다른 쪽 여백을 씀 */
-.cv{position:fixed;inset:0;z-index:85;background:#000;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;font-family:inherit}
+.cv__zoom{position:absolute;inset:0;background:#000;overflow:hidden}   /* v78 확대·축소되는 검정 판 (camview.js zoom) */
+.cv{position:fixed;inset:0;z-index:85;background:transparent;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;font-family:inherit}
 .cv:fullscreen{width:100vw;height:100vh}
 .cv__frame{position:absolute;inset:0;container:cvf / size;overflow:hidden;
   --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
