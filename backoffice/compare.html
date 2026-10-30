@@ -1,0 +1,85 @@
+<title>백오피스 지금과 개편</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 레이아웃: 위 = 화면 고르기 줄(지금 메뉴 이름 · 개편 뒤 자리 · 바뀌는 것), 아래 = 왼쪽 지금 백오피스 / 오른쪽 개편 시안을 같은 높이로 나란히.
+   좁은 화면은 [지금] [개편] 칩으로 하나씩. 두 화면은 각자 문서(iframe)라 서로의 CSS 가 섞이지 않음 */
+:root{--bg:#EEF1F5;--panel:#FFFFFF;--line:#D6DDE7;--ink:#111827;--soft:#3A4454;--mute:#5B6676;--pri:#005CFC;--pri-wash:#E6EFFF;--old:#0F2A4A;--new:#7C3AED;--new-wash:#F1EAFE;
+  --f:"Pretendard","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E131C;--panel:#161D29;--line:#28324A;--ink:#E9EEF6;--soft:#C3CBD8;--mute:#8E99AC;--pri:#5B9BFF;--pri-wash:#16264A;--old:#8DB4FF;--new:#B794F6;--new-wash:#2A1E47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E131C;--panel:#161D29;--line:#28324A;--ink:#E9EEF6;--soft:#C3CBD8;--mute:#8E99AC;--pri:#5B9BFF;--pri-wash:#16264A;--old:#8DB4FF;--new:#B794F6;--new-wash:#2A1E47;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.bar h1{font-size:16px;margin:0;white-space:nowrap}
+.pick{height:36px;min-width:0;flex:1 1 300px;max-width:520px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;font:inherit;font-weight:600}
+.nav{display:flex;gap:4px}
+.nav button,.seg button{height:36px;min-width:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0 10px}
+.nav button:hover{border-color:var(--pri)}
+.nav button:focus-visible,.seg button:focus-visible,.pick:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.seg{display:flex;gap:4px}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.desc{flex-basis:100%;display:flex;gap:8px;align-items:baseline;color:var(--soft);font-size:13px;min-width:0}
+.desc b{white-space:nowrap}
+.desc .to{color:var(--new);font-weight:700;white-space:nowrap}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.ph{display:flex;align-items:center;gap:8px;padding:7px 12px;font-weight:800;font-size:13px;border-bottom:1px solid var(--line)}
+.ph i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px}
+.p-old i{background:var(--old);color:#fff}
+.p-new i{background:var(--new);color:#fff}
+.ph small{font-weight:600;color:var(--mute);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fw{flex:1;min-height:0;position:relative;overflow:hidden}
+.fw iframe{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0}
+.only{display:none}
+@media (max-width:1000px){ .panes{grid-template-columns:minmax(0,1fr)} .only{display:flex} body.show-old .p-new, body.show-new .p-old{display:none} }
+</style>
+
+<header class="bar">
+  <h1>백오피스 지금 ↔ 개편</h1>
+  <label for="pick" style="position:absolute;left:-9999px">화면 고르기</label>
+  <select id="pick" class="pick"></select>
+  <div class="nav"><button type="button" id="prev" aria-label="이전 화면">‹</button><button type="button" id="next" aria-label="다음 화면">›</button></div>
+  <div class="seg" role="group" aria-label="보기 크기"><button type="button" data-z="1">100%</button><button type="button" data-z=".8" class="on">80%</button><button type="button" data-z=".65">65%</button></div>
+  <div class="seg only" role="group" aria-label="어느 쪽 보기"><button type="button" data-w="old" class="on">지금</button><button type="button" data-w="new">개편</button></div>
+  <div class="desc"><b id="dName"></b><span class="to" id="dTo"></span><span id="dDesc"></span></div>
+</header>
+<main class="panes">
+  <section class="pane p-old" aria-label="지금 백오피스"><div class="ph"><i>지금</i>사내 백오피스 (apps/admin) <small>실제 React 화면 · 저장소 테스트 데이터로 그림</small></div><div class="fw"><iframe id="fOld" title="지금 백오피스"></iframe></div></section>
+  <section class="pane p-new" aria-label="개편 시안"><div class="ph"><i>개편</i>안전캠 백오피스 시안 <small>예시 데이터</small></div><div class="fw"><iframe id="fNew" title="개편 백오피스 시안"></iframe></div></section>
+</main>
+
+<script>
+(function () {
+  var PAIRS = /*PAIRS*/[];
+  var CUR = /*CUR*/"";
+  var NEW = /*NEW*/"";
+  var $ = function (s) { return document.querySelector(s); };
+  var pick = $('#pick'), fo = $('#fOld'), fn = $('#fNew'), zoom = .8, idx = 0, ready = 0;
+  var NEWNAME = {}; try { } catch (e) {}
+  pick.innerHTML = PAIRS.map(function (p, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + p.n + '</option>'; }).join('');
+  function size() {
+    [fo, fn].forEach(function (f) { var w = f.parentNode.clientWidth, h = f.parentNode.clientHeight; f.style.width = (w / zoom) + 'px'; f.style.height = (h / zoom) + 'px'; f.style.transform = 'scale(' + zoom + ')'; });
+  }
+  function go(i) {
+    idx = (i + PAIRS.length) % PAIRS.length; var p = PAIRS[idx]; pick.value = idx;
+    $('#dName').textContent = p.n; $('#dTo').textContent = '→ 개편: ' + toName(p.to); $('#dDesc').textContent = p.d;
+    try { fo.contentWindow.location.hash = p.k; } catch (e) {}
+    try { fn.contentWindow.location.hash = p.to; } catch (e) {}
+    try { location.replace('#s' + idx); } catch (e) {}
+  }
+  function toName(k) { try { var m = fn.contentWindow.BO && fn.contentWindow.BO.MENU; if (m) for (var g = 0; g < m.length; g++) for (var j = 0; j < m[g][1].length; j++) if (m[g][1][j][0] === k) return m[g][0] + ' › ' + m[g][1][j][1]; } catch (e) {} return k; }
+  function loaded() { if (++ready === 2) { var h = /^#s(\d+)$/.exec(location.hash); go(h ? +h[1] : 0); } }
+  fo.addEventListener('load', loaded); fn.addEventListener('load', loaded);
+  fo.srcdoc = CUR; fn.srcdoc = NEW;
+  pick.addEventListener('change', function () { go(+pick.value); });
+  $('#prev').addEventListener('click', function () { go(idx - 1); });
+  $('#next').addEventListener('click', function () { go(idx + 1); });
+  document.querySelectorAll('[data-z]').forEach(function (b) { b.addEventListener('click', function () { zoom = +b.dataset.z; document.querySelectorAll('[data-z]').forEach(function (x) { x.classList.toggle('on', x === b); }); size(); }); });
+  document.querySelectorAll('[data-w]').forEach(function (b) { b.addEventListener('click', function () { document.body.className = 'show-' + b.dataset.w; document.querySelectorAll('[data-w]').forEach(function (x) { x.classList.toggle('on', x === b); }); size(); }); });
+  document.body.className = 'show-old';
+  addEventListener('resize', size); size();
+  addEventListener('keydown', function (e) { if (e.target === pick) return; if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); });
+})();
+</script>
