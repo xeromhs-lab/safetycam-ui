@@ -181,11 +181,43 @@ SC.screens.admin = (function () {
         '<button class="btn btn--lg btn--pri" type="button" data-action="adm.prSave"' + (dirty ? '' : ' disabled') + '>저장</button></div>';
   }
 
+  /* ---------- v82 외부 연동 (웹훅) — 기존 코드 /developers 이벤트 웹훅을 설정 화면으로 ----------
+     감지가 생기거나·조치 완료·오탐 처리될 때 다른 시스템 주소로 바로 알려 줌 (본사 안전관리 시스템, 사내 메신저 봇 등).
+     주소마다: 보낼 일 고르기 · 켜고 끄기 · [시험 보내기] · 최근 보낸 기록(성공/실패). 보내는 모양은 core/api.js 웹훅 주석 */
+  var WH_EV = [['event.created', '새 감지'], ['event.resolved', '조치 완료'], ['event.false', '오탐 처리']];
+  function whEvName(k) { return k === 'test' ? '시험' : (WH_EV.filter(function (e) { return e[0] === k; })[0] || [k, k])[1]; }
+  function webhooksPane(st) {
+    var f = A().wh, L = st.webhooks || [];
+    var form = f ? '<div class="card card--pad wh-form"><b class="h3">' + (f.id ? '연동 고치기' : '새 연동 추가') + '</b>' +
+        '<div class="formgrid" style="margin-top:10px"><div class="field"><label for="wh-n">이름</label><input id="wh-n" class="inp" data-input="adm.whSet" data-k="name" value="' + U.esc(f.name) + '" placeholder="예: 본사 안전관리 시스템"></div>' +
+        '<div class="field"><label for="wh-u">받을 주소 (https)</label><input id="wh-u" class="inp mono" data-input="adm.whSet" data-k="url" value="' + U.esc(f.url) + '" placeholder="https://"></div></div>' +
+        '<div class="field" style="margin-top:10px"><label>보낼 일</label><div class="pills">' + WH_EV.map(function (e) { return '<button type="button" class="' + (f.events.indexOf(e[0]) >= 0 ? 'is-on' : '') + '" data-action="adm.whEv" data-v="' + e[0] + '">' + e[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="muted" style="font-size:.9em;margin:10px 0 0">저장하면 서명용 비밀키가 한 번 보입니다 — 받는 쪽 개발자에게 전해 주세요. 받는 쪽은 이 키로 "안전캠이 보낸 것"인지 확인합니다.</p>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-action="adm.whCancel">취소</button><button class="btn btn--pri" type="button" data-action="adm.whSave">저장</button></div></div>' : '';
+    return '<div class="adm-head"><b class="h2">외부 연동 (웹훅)</b><span class="muted">감지·조치를 다른 시스템에 바로 알려 줍니다 · 바꾸면 바로 저장</span><span class="sp"></span>' +
+        (f ? '' : '<button class="btn btn--pri" type="button" data-action="adm.whNew">+ 연동 추가</button>') + '</div>' +
+      '<div class="notice" style="margin-bottom:14px"><span>본사 안전관리 시스템이나 사내 메신저 봇처럼 <b>다른 프로그램이 안전캠 감지를 받아 써야 할 때</b> 씁니다. 받는 쪽 개발자가 알려 준 주소를 넣으면 됩니다. 사람에게 가는 문자·전화 알림은 설정 › 알림 받을 사람에서 정합니다.</span></div>' +
+      form +
+      (L.length ? '<div class="wh-list">' + L.map(function (w) {
+        var bad = w.last[0] && w.last[0].code >= 300;
+        return '<div class="rule wh' + (w.on ? '' : ' is-off') + '"><div class="rule__row"><div class="rule__tx"><b>' + U.esc(w.name) + (bad ? ' <span class="wh__bad">최근 전송 실패</span>' : '') + '</b><span class="mono wh__url">' + U.esc(w.url) + '</span>' +
+            '<span class="wh__ev">' + w.events.map(function (e) { return '<i>' + whEvName(e) + '</i>'; }).join('') + '</span></div>' +
+            '<button class="btn btn--sm" type="button" data-action="adm.whTest" data-id="' + w.id + '"' + (w.on ? '' : ' disabled') + '>시험 보내기</button>' +
+            '<button class="btn btn--sm" type="button" data-action="adm.whEdit" data-id="' + w.id + '">고치기</button>' +
+            '<button class="btn btn--sm btn--del" type="button" data-action="adm.whDel" data-id="' + w.id + '">삭제</button>' +
+            '<button class="sw' + (w.on ? ' is-on' : '') + '" type="button" data-action="adm.whOn" data-id="' + w.id + '" aria-pressed="' + w.on + '" aria-label="' + U.esc(w.name) + ' 켜기"></button></div>' +
+          (w.last.length ? '<div class="wh__log"><span class="wh__logl">최근 보낸 기록</span>' + w.last.slice(0, 3).map(function (r) {
+            var okk = r.code < 300;
+            return '<span class="wh__r' + (okk ? '' : ' is-bad') + '"><b class="num">' + U.esc(r.at) + '</b>' + whEvName(r.ev) + '<em>' + (okk ? '✓ 받음' : '✗ 실패 ' + r.code) + ' · ' + r.ms + 'ms</em></span>'; }).join('') +
+            (bad ? '<span class="wh__hint">실패하면 1분·5분·30분 뒤 다시 보냅니다. 계속 실패하면 받는 쪽 주소·서버를 확인하세요.</span>' : '') + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : (f ? '' : '<div class="empty"><b>아직 연동이 없습니다</b><span class="muted">다른 시스템이 감지를 받아야 할 때 [+ 연동 추가]</span></div>'));
+  }
+
   function render(root) {
     var st = S.get(), sub = st.ui.route.sub || 'members';
     if (!D.can(st.me.id, 'admin')) { root.innerHTML = UI.setPage(st, '', '<div class="empty"><b>관리자만 볼 수 있습니다</b><span class="muted">왼쪽 설정 메뉴에서 다른 항목을 고르세요.</span></div>'); return; }
-    var pane = { members: membersPane, companies: companiesPane, approval: approvalPane, training: trainingPane, alerts: alertsPane }[sub] || membersPane;
-    root.innerHTML = UI.setPage(st, 'admin/' + ({ members: 1, companies: 1, approval: 1, training: 1, alerts: 1 }[sub] ? sub : 'members'), pane(st));   // 설정 틀 공통 (v73)
+    var pane = { members: membersPane, companies: companiesPane, approval: approvalPane, training: trainingPane, alerts: alertsPane, webhooks: webhooksPane }[sub] || membersPane;
+    root.innerHTML = UI.setPage(st, 'admin/' + ({ members: 1, companies: 1, approval: 1, training: 1, alerts: 1, webhooks: 1 }[sub] ? sub : 'members'), pane(st));   // 설정 틀 공통 (v73)
   }
 
   /* ================= 동작 ================= */
@@ -202,6 +234,22 @@ SC.screens.admin = (function () {
   function closePanel(then) { UI.flipOut(document.querySelector('#screen-admin .adm-panel'), pDir(), then); }
   function doCoDel(d) { SC.api.deleteCompany(d.id).then(function () { saved('업체를 삭제했습니다.'); }, function () { UI.toast('소속 사용자가 있어 삭제할 수 없습니다.'); }); }
   SC.actions.register({
+    /* v82 외부 연동 (웹훅) */
+    'adm.whNew': function () { A().wh = { name: '', url: '', events: ['event.created'] }; S.notify(); setTimeout(function () { var i = U.$('#wh-n'); if (i) i.focus(); }, 30); },
+    'adm.whEdit': function (d) { var w = S.get().webhooks.filter(function (x) { return x.id === d.id; })[0]; A().wh = { id: w.id, name: w.name, url: w.url, events: w.events.slice() }; S.notify(); },
+    'adm.whSet': function (d, el) { if (A().wh) A().wh[d.k] = el.value; },   // 글자 입력은 다시 그리지 않음 (커서 유지)
+    'adm.whCancel': function () { A().wh = null; S.notify(); },
+    'adm.whEv': function (d) { var a = A().wh.events, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
+    'adm.whSave': function () {
+      var f = A().wh; f.name = (U.$('#wh-n') || {}).value || f.name; f.url = ((U.$('#wh-u') || {}).value || f.url).trim();
+      if (!f.name.trim() || !/^https:\/\/\S+\.\S+/.test(f.url)) { UI.toast('이름과 https:// 로 시작하는 주소를 넣어 주세요.'); return; }
+      if (!f.events.length) { UI.toast('보낼 일을 하나 이상 고르세요.'); return; }
+      var isNew = !f.id; SC.api.saveWebhook(f).then(function () { A().wh = null; S.notify(); UI.toast(isNew ? '연동을 추가했습니다. 서명 비밀키: whsec_7Kq…(한 번만 보임) — 받는 쪽에 전해 주세요.' : '연동을 고쳤습니다.'); });
+    },
+    'adm.whOn': function (d) { SC.api.toggleWebhook(d.id).then(function (w) { UI.toast(w.on ? w.name + ' — 다시 보냅니다.' : w.name + ' — 보내지 않습니다.'); }); },
+    'adm.whTest': function (d) { SC.api.testWebhook(d.id).then(function (r) { UI.toast(r.code < 300 ? '시험 감지를 보냈고 받는 쪽이 받았습니다 (' + r.ms + 'ms).' : '시험 전송 실패 (응답 ' + r.code + '). 받는 쪽 주소·서버를 확인하세요.'); }); },
+    'adm.whDel': function (d) { var w = S.get().webhooks.filter(function (x) { return x.id === d.id; })[0];
+      UI.confirm({ title: w.name + ' 연동을 삭제할까요?', msg: '이 주소로 더 이상 보내지 않습니다. 다시 쓰려면 새로 추가해야 합니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.api.deleteWebhook(d.id).then(function () { UI.toast('연동을 삭제했습니다.'); }); }); },
     'adm.prOn': function () { PR().on = !PR().on; S.notify(); },
     'adm.prType': function (d) { var a = PR().types, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
     'adm.prZone': function (d) { var a = PR().zones, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },

@@ -18,7 +18,7 @@
 SC.dock = (function () {
   var S = SC.store, U = SC.util, UI = SC.ui;
   var MS = SC.util.MOTION.move, EASE = SC.util.MOTION.ease;
-  var ACTS = ['현장 확인', '작업 중지', '보호구 지급', '작업자 교육', '구급 조치', '감시자 배치', '관리자 보고'];
+  var ACTS = ['현장 확인', '작업 중지', '보호구 지급', '작업자 교육', '구급 조치', '감시자 배치', '관리자 보고', '현장 방송'];
   var FALSE_REASONS = ['사람이 아님 (물건·그림자)', '정상 작업 (용접 등)', '보호구 착용함', '기타'];
 
   var root = null, floatEl = null, drawerEl = null, busy = false, floatKey = '', closingCam = null, pendingClose = false;
@@ -199,6 +199,7 @@ SC.dock = (function () {
 
   /** 다른 감지로: 같은 카메라면 영상 위 표시만, 다른 카메라면 지금 영상은 제자리로 · 새 영상은 그 자리에서 */
   function swap(id, el) {
+    if (talk.cam && S.sel.event(id).cameraId !== talk.cam) talkEnd(true);   // 다른 카메라로 넘어가면 말하기 끝
     var e = S.sel.event(id), d = D(), ids = targetIds(id);
     var nd = { ids: ids, cam: e.cameraId, type: e.type, mode: 'moment', result: null, falseOpen: false, needAt: 0, falseAt: 0, src: d.src };
     if (e.cameraId === d.cam) { S.ui({ dock: nd }, true); ack(ids); S.notify(); return; }
@@ -235,6 +236,7 @@ SC.dock = (function () {
   function close(instant) {
     if (!isOpen()) return true;
     if (!leaveOk()) return false;
+    talkEnd(true);
     if (busy && !instant) { pendingClose = true; return false; }   // 커지는 중이면 다 커진 뒤 바로 닫음
     var d = D(), f = floatEl, dw = drawerEl, back = srcRect(d.src), g = geo(back.w / appScale()), sc0 = appScale();
     /* 쓸어내려 닫기(v63): 손가락을 따라 내려간 자리에서 그대로 이어서 닫힘 — 영상은 지금 보이는 자리를 출발점으로, 서랍은 지금 내려간 만큼에서 */
@@ -373,7 +375,7 @@ SC.dock = (function () {
           return '<button type="button" class="' + (g.type === d.type ? 'is-on' : '') + '" data-action="dock.pick" data-id="' + g.ids[0] + '"><i class="dock__dotmini is-' + (g.open ? 'open' : 'doing') + '"></i>' + U.esc(S.sel.typeName(g.type)) + ' ' + g.ids.length + '</button>'; }).join('') + '</div></div>' : '') +
         (l.length > 1 ? '<div class="dock__group"><b>같은 감지 ' + l.length + '건 묶음</b> <span class="muted">' + l[0].time + ' ~ ' + l[l.length - 1].time + ' · 조치·오탐이 묶음 전체에 한 번에 적용</span></div>' : '') +
         '<div class="sec" data-flip="dai"><div class="sec__l">AI가 본 상황</div><p class="dock__ai">' + U.esc(e.summary) + '</p></div>' +
-        '<div class="dock__swap flip-grow" data-flip="dwork">' + quickHtml(d, l) + whereHtml(c) + workHtml(d, x) + '</div>';
+        '<div class="dock__swap flip-grow" data-flip="dwork">' + quickHtml(d, l) + talkHtml(c, d) + whereHtml(c) + workHtml(d, x) + '</div>';
       /* 알림 받을 사람 없음 안내는 처리 중에 띄우지 않음 — 헤더 [설정] 빨간 점·설정 화면이 맡음 */
       foot = '<button class="btn btn--ghost" type="button" data-action="dock.false">오탐</button><button class="btn btn--pri" type="button" data-action="dock.done">조치 완료</button>';
     }
@@ -402,6 +404,34 @@ SC.dock = (function () {
       '<button type="button" class="btn btn--quick" data-action="dock.quick"><b>' + q.acts.map(U.esc).join(' + ') + '</b>' + ro(q.acts[q.acts.length - 1]) + ' 조치 완료' + (l.length > 1 ? ' <small>· ' + l.length + '건 묶음 전체</small>' : '') + '</button>' +
       '<div class="muted dock__quickh">다르게 처리했다면 아래 한 일에서 고르세요</div></div>';
   }
+  /* ---------- v82 현장에 말하기 (양방향 음성 송출 — 기존 코드 talkPanel.js 기능) ----------
+     카메라 스피커로 ① [마이크로 말하기] 누르면 시작 · 다시 누르면 끝 (누르고 있기 대신 눌러서 켜고 끄기 — 장갑 낀 손·PC 마우스 모두 쉽게)
+     ② 안내 방송 한 번 누르기 — 이 유형에 맞는 말 1개 + 공통 2개 (서버 TTS 또는 미리 녹음, 2번 반복)
+     말하거나 방송하면 한 일에 "현장 방송"이 자동으로 켜짐 → 보고서 조치 내용에 남음. 스피커 없는 카메라(c.speaker === false)는 이 칸을 두지 않음 */
+  var SAY = { helmet: '안전모를 착용해 주세요', vest: '안전조끼를 착용해 주세요', ladder: '사다리 작업은 2인 1조로 해 주세요', intrusion: '출입 금지 구역입니다. 밖으로 나가 주세요',
+    vehicle: '차량이 움직입니다. 뒤로 물러나 주세요', fall: '움직이지 마세요. 관리자가 바로 갑니다', caught: '기계를 바로 멈추세요. 관리자가 갑니다', fire: '불이 났습니다. 작업을 멈추고 대피하세요' };
+  var SAY_ALL = ['작업을 잠시 멈춰 주세요', '관리자가 곧 갑니다'];
+  var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var talk = { cam: null, sid: null, at: 0, t: 0 };
+  function talkHtml(c, d) {
+    if (c.speaker === false) return '';
+    var on = talk.cam === c.id, list = [SAY[d.type]].concat(SAY_ALL).filter(Boolean);
+    return '<div class="sec dock__talk"><div class="sec__l">현장에 말하기 <span class="muted" style="font-weight:600">' + U.esc(c.name) + ' 스피커</span></div>' +
+      '<button type="button" class="talk__mic' + (on ? ' is-on' : '') + '" data-action="dock.talk" aria-pressed="' + on + '">' + MIC +
+        '<span class="talk__l">' + (on ? '<span>말하는 중 <b class="num talk__t">' + talkTime() + '</b></span><small>다시 누르면 끝</small>' : '<span>마이크로 말하기</span><small>눌러서 시작 · 다시 눌러 끝</small>') + '</span>' +
+        (on ? '<i class="talk__lv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>' : '') + '</button>' +
+      '<div class="talk__say" role="group" aria-label="안내 방송">' + list.map(function (t) { return '<button type="button" data-action="dock.say" data-v="' + U.esc(t) + '">' + SPK + '<span>' + U.esc(t) + '</span></button>'; }).join('') + '</div></div>';
+  }
+  function talkTime() { var s = talk.cam ? Math.floor((Date.now() - talk.at) / 1000) : 0; return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function addAct(a) { var x = dr(); if (x.acts.indexOf(a) < 0) x.acts.push(a); }
+  /** 말하기 끝. quiet = 서랍이 닫히거나 다른 감지로 넘어가며 끝 (알림 없이) */
+  function talkEnd(quiet) {
+    if (!talk.cam) return;
+    var c = talk.cam, tm = talkTime(); clearInterval(talk.t); SC.api.talkStop(talk.sid); talk = { cam: null, sid: null, at: 0, t: 0 };
+    if (!quiet) { addAct('현장 방송'); S.notify(); UI.toast(S.sel.camera(c).name + ' 스피커로 말하기를 마쳤습니다 (' + tm + '). 한 일에 "현장 방송"을 넣었습니다.'); }
+  }
+
   /** 한 일 순서: 이 유형에 맞는 것 먼저 (report/phrases.js acts) */
   function actsFor(type) { var rec = SC.report.phrases.of(type).acts || []; return rec.concat(ACTS.filter(function (a) { return rec.indexOf(a) < 0; })); }
   function workHtml(d, x) {
@@ -461,6 +491,15 @@ SC.dock = (function () {
     'dock.next': function () { var id = nextId(); if (id) open(id, SC.screens.live.isVisible(S.sel.event(id).cameraId) ? U.$('.tile[data-cam="' + S.sel.event(id).cameraId + '"]') : null); },
     'dock.pick': function (d) { var id = +d.id; if (D().falseOpen && !D().result) return; if (D().ids.indexOf(id) >= 0) return; if (!leaveOk()) return; swap(id); },
     'dock.mode': function (d) { D().mode = d.v; S.notify(); },
+    'dock.talk': function () {
+      var cam = D().cam; if (talk.cam) { talkEnd(); return; }
+      /* 실제: navigator.mediaDevices.getUserMedia({ audio: true }) 로 마이크 허락 → WebRTC 로 카메라 스피커에 */
+      SC.api.talkStart(cam).then(function (r) {
+        talk = { cam: cam, sid: r.sessionId, at: Date.now(), t: setInterval(function () { var t = document.querySelector('.talk__t'); if (t) t.textContent = talkTime(); }, 250) };
+        S.notify();
+      });
+    },
+    'dock.say': function (d) { var c = S.sel.camera(D().cam); SC.api.announce(c.id, d.v).then(function () { addAct('현장 방송'); S.notify(); UI.toast(c.name + ' 스피커로 방송했습니다 — "' + d.v + '" (2번 반복)'); }); },
     'dock.act': function (d) { var a = dr().acts, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
     'dock.memo': function (d, el) { dr().memo = el.value; },
     /** v76 자주 하는 처리: 그 조합을 한 일로 넣고 바로 [조치 완료]와 같은 흐름 */

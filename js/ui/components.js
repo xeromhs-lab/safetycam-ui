@@ -306,7 +306,7 @@ SC.ui = (function () {
     ['카메라', [['cams/detail', '감지 설정'], ['cams/names', '이름·구역']]],
     ['알림·화면', [['settings/people', '알림 받을 사람'], ['settings/screen', '관제 화면']]],
     ['현장', [['settings/site', '현장 정보·도면'], ['settings/link', '안전톡 연동']]],
-    ['관리', [['admin/members', '사용자'], ['admin/companies', '업체'], ['admin/approval', '결재란'], ['admin/training', 'AI 학습 데이터'], ['admin/alerts', '경보 팝업']], 'admin']
+    ['관리', [['admin/members', '사용자'], ['admin/companies', '업체'], ['admin/approval', '결재란'], ['admin/training', 'AI 학습 데이터'], ['admin/alerts', '경보 팝업'], ['admin/webhooks', '외부 연동']], 'admin']
   ];
   function setPage(st, cur, pane) {
     var warn = { 'settings/people': !st.recipients.length };

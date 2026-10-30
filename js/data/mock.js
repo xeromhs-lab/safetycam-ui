@@ -183,6 +183,22 @@ SC.mock = {
     vehicle:   { acts: ['감시자 배치', '현장 확인'], n: 12, of: 20 }
   },
 
+  /** v82 PTZ(이동형) 카메라 프리셋 — 기존 ptz.js · 서버 PTZ 엔진의 프리셋 번호와 이름. GET /api/cameras/{id}/ptz/presets
+   *  없으면 기본 이름(정면·왼쪽·오른쪽). 1분할 관제에서만 조작 (live.js ptzHtml) */
+  ptzPresets: {
+    7: ['정면', '타워크레인 아래', '자재 야적장'], 11: ['정면', '계단실 입구', '비계 구간'],
+    12: ['반입구', '하역장', '주차장'], 13: ['정면', '하역장 뒤', '울타리'], 14: ['정면', '정문', '세륜기']
+  },
+
+  /** v82 웹훅 — 감지가 생기거나 처리될 때 다른 시스템(본사 안전관리·사내 메신저 봇 등)에 바로 알려 줌.
+   *  기존 코드 /developers(이벤트 웹훅·개발자 문서)를 설정 › 관리 › 외부 연동 화면으로. GET /api/webhooks */
+  webhooks: [
+    { id: 'w1', name: '본사 안전관리 시스템', url: 'https://safety.hq-example.co.kr/hooks/safetycam', events: ['event.created', 'event.resolved', 'event.false'], on: true,
+      last: [{ at: '10:24', ev: 'event.created', code: 200, ms: 182 }, { at: '09:58', ev: 'event.resolved', code: 200, ms: 164 }, { at: '09:42', ev: 'event.created', code: 200, ms: 201 }] },
+    { id: 'w2', name: '현장 메신저 알림 봇', url: 'https://hooks.messenger-example.com/T03/B07/xxxx', events: ['event.created'], on: false,
+      last: [{ at: '어제 17:02', ev: 'event.created', code: 500, ms: 3012 }] }
+  ],
+
   /** 알림 받을 사람 — 처음엔 비어 있음 (실제 사이트 상태와 같게) */
   recipients: [],
   recipientPool: [

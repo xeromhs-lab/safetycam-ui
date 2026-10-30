@@ -157,3 +157,23 @@ body.is-docked .demo{display:none}
 .btn--quick small{font-weight:700;opacity:.85;font-size:.9em}
 .btn--quick:hover{background:#D6E5FF}
 .dock__quickh{font-size:.86em;margin-top:6px}
+
+/* ---------- v82 현장에 말하기 (양방향 음성 · 안내 방송) ---------- */
+.talk__mic{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:var(--r-btn);border:1.5px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background var(--ms-hover),border-color var(--ms-hover)}
+.talk__mic:hover{border-color:var(--pri);background:var(--pri-wash)}
+.talk__mic>svg{flex:none;width:22px;height:22px;color:var(--pri)}
+.talk__l{display:flex;flex-direction:column;font-weight:800;line-height:1.25}
+.talk__l small{font-weight:600;color:var(--mute);font-size:.82em}
+.talk__mic.is-on{background:var(--pri);border-color:var(--pri);color:#fff}
+.talk__mic.is-on>svg{color:#fff}
+.talk__mic.is-on .talk__l small{color:rgba(255,255,255,.82)}
+.talk__lv{margin-left:auto;display:flex;align-items:center;gap:3px;height:22px}
+.talk__lv i{display:block;width:4px;height:30%;border-radius:2px;background:#fff;animation:talkLv .9s ease-in-out infinite}
+.talk__lv i:nth-child(2){animation-delay:-.6s}.talk__lv i:nth-child(3){animation-delay:-.3s}.talk__lv i:nth-child(4){animation-delay:-.75s}.talk__lv i:nth-child(5){animation-delay:-.15s}
+@keyframes talkLv{0%,100%{height:25%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){.talk__lv i{animation:none;height:60%}}
+.talk__say{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.talk__say button{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.talk__say button:hover{border-color:var(--pri);background:var(--pri-wash)}
+.talk__say button:active{transform:scale(.98)}
+.talk__say svg{flex:none;width:18px;height:18px;color:var(--pri)}

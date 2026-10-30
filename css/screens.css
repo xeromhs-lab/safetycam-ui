@@ -334,3 +334,18 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 .learn__pt{fill:var(--data-hi)}
 @media (max-width:760px){ .learn{grid-template-columns:minmax(0,1fr)} }
 .learn__ax{font-size:9px;fill:var(--mute)}
+
+/* ---------- v82 외부 연동 (웹훅) — 설정 › 관리 › 외부 연동 ---------- */
+.wh-form{margin-bottom:14px;border-color:var(--pri)}
+.wh-list{display:flex;flex-direction:column;gap:10px}
+.wh__url{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em!important}
+.wh__ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.wh__ev i{font-style:normal;font-size:.8em;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--pri-wash);color:var(--pri-dk)}
+.wh__bad{display:inline-block;margin-left:6px;font-size:.72em;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--st-open-wash,#FDECEA);color:var(--st-open)}
+.wh__log{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px 10px;border-top:1px dashed var(--line);background:var(--panel2);font-size:.88em}
+.wh__logl{color:var(--mute);font-weight:700}
+.wh__r{display:inline-flex;align-items:baseline;gap:6px;color:var(--soft)}
+.wh__r em{font-style:normal;color:var(--mute)}
+.wh__r.is-bad em{color:var(--st-open);font-weight:700}
+.wh__hint{flex-basis:100%;color:var(--mute)}
+@media (max-width:600px){ .wh .rule__row{flex-wrap:wrap} .wh .rule__tx{flex-basis:100%} }

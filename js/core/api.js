@@ -178,6 +178,37 @@ SC.api = (function () {
   function saveApprovalDefault(tid, def) { S.get().approvalDefaults[tid] = def; return ok(def); }
   function setExternalApprover(id) { S.get().externalApproverId = id; return ok(); }
 
+  /* ---------------- 카메라 스피커 · PTZ (v82) — 기존 코드 talkPanel.js · ptz.js 의 서버 기능을 그대로 부름 ---------------- */
+  /** POST /api/cameras/{id}/talk/start → { sessionId, offer }   브라우저 마이크(getUserMedia)를 WebRTC 로 카메라 스피커에 (양방향 음성)
+   *  POST /api/cameras/{id}/talk/stop  { sessionId }            말하기 끝 */
+  function talkStart(camId) { return Promise.resolve({ sessionId: 't' + camId + '-' + Date.now() }); }
+  function talkStop(sessionId) { return Promise.resolve({ sessionId: sessionId }); }
+  /** POST /api/cameras/{id}/announce  { text, repeat }   정해 둔 안내 방송(서버 TTS 또는 미리 녹음) — 마이크 없이 한 번 누르기 */
+  function announce(camId, text) { return Promise.resolve({ camId: camId, text: text }); }
+  /** POST /api/cameras/{id}/ptz  { op:'move', pan, tilt } · { op:'zoom', d } · { op:'home' } · { op:'preset', n }
+   *  PUT  /api/cameras/{id}/ptz/patrol { on }  프리셋 차례로 돌기 · PUT /api/cameras/{id}/ptz/track { on }  사람 자동 추적 (서버 PTZ 엔진) */
+  function ptz(camId, cmd) { return Promise.resolve(cmd); }
+
+  /* ---------------- 웹훅 (v82, 설정 › 관리 › 외부 연동) ----------------
+     보내는 것: POST {url}  헤더 X-SafetyCam-Signature: sha256=HMAC(비밀키, 본문)
+       본문 { type:'event.created'|'event.resolved'|'event.false', site, event:{ id, type, camera, zone, time, conf, snapshotUrl } }
+     실패하면 1분 · 5분 · 30분 뒤 다시 보냄 (3번) */
+  /** PUT /api/webhooks/{id}  { on } */
+  function toggleWebhook(id) { var w = S.get().webhooks.filter(function (x) { return x.id === id; })[0]; if (w) w.on = !w.on; return ok(w); }
+  /** POST /api/webhooks  { name, url, events[] } → { id, secret } · PUT /api/webhooks/{id} */
+  function saveWebhook(w) {
+    var L = S.get().webhooks, o = w.id && L.filter(function (x) { return x.id === w.id; })[0];
+    if (o) Object.assign(o, w); else { w.id = 'w' + Date.now(); w.on = true; w.last = []; L.push(w); }
+    return ok(o || w);
+  }
+  /** DELETE /api/webhooks/{id} */
+  function deleteWebhook(id) { var L = S.get().webhooks, i = L.findIndex(function (x) { return x.id === id; }); if (i >= 0) L.splice(i, 1); return ok(); }
+  /** POST /api/webhooks/{id}/test → { code, ms }   시험용 감지 1건을 보냄 */
+  function testWebhook(id) {
+    var w = S.get().webhooks.filter(function (x) { return x.id === id; })[0], r = { at: S.get().now, ev: 'test', code: /example\.co\.kr/.test(w.url) ? 200 : 500, ms: 150 + Math.round(Math.random() * 80) };
+    w.last.unshift(r); if (w.last.length > 5) w.last.length = 5; return ok(r);
+  }
+
   /* ---------------- 실시간 ----------------
      WebSocket  wss://{host}/ws/sites/{siteId}
      받는 메시지:
@@ -200,6 +231,8 @@ SC.api = (function () {
     updateSample: updateSample, exportSamples: exportSamples,
     saveMember: saveMember, deleteMember: deleteMember, setAdmin: setAdmin, saveCompany: saveCompany, deleteCompany: deleteCompany,
     saveApprovalDefault: saveApprovalDefault, setExternalApprover: setExternalApprover,
+    talkStart: talkStart, talkStop: talkStop, announce: announce, ptz: ptz,
+    toggleWebhook: toggleWebhook, saveWebhook: saveWebhook, deleteWebhook: deleteWebhook, testWebhook: testWebhook,
     onRealtime: onRealtime, pushEvent: pushEvent
   };
 })();

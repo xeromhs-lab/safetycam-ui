@@ -27,6 +27,7 @@ SC.store = (function () {
       statsDays: m.statsDays,   // 지난 기록 일별 집계 (core/stats.js — GET /api/stats)
       trainingSamples: m.trainingSamples,   // 오탐 학습 자료 (백오피스 › AI 학습 데이터)
       escalation: m.escalation, siteMap: m.siteMap, topActions: m.topActions,   // v76: 윗사람 연락 · 현장 도면 · 자주 한 처리
+      ptzPresets: m.ptzPresets, webhooks: m.webhooks,   // v82: PTZ 프리셋 · 웹훅
 
       /* 화면 상태 (서버에 저장 안 함) */
       ui: {

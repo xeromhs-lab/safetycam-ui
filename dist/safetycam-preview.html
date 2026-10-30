@@ -527,6 +527,39 @@ html.is-ctrl .gnb__ctrl.is-on{background:#E6EBF2;color:#0B0F15;border-color:#E6E
 .gnb__ctrl svg{width:15px;height:15px;flex:none}
 @media (max-width:1366px){ .gnb__ctrll{display:none} .gnb__ctrl{padding-left:8px;padding-right:8px} }   /* 좁은 PC: 아이콘만 (돌려보기와 같음) */
 html.is-ctrl .band__shot--doing{width:min(max(120px,28cqw),320px,calc((100cqh - clamp(40px,11.5cqh,88px) - 62px) * 1.7778))}
+
+/* ---------- v82 PTZ 조정 (이동형 카메라 · 1분할일 때만, screens/live.js ptzHtml) ----------
+   오른쪽 가운데 세로 판. 영상 위에 겹치므로 어두운 반투명 + 흰 글자. [접기] = 오른쪽 위 작은 [PTZ 조정] 알약 */
+.tile__vid>svg{transform:var(--ptz,none);transition:transform .45s var(--ease)}
+.ptz{position:absolute;z-index:4;right:14px;top:62px;max-height:calc(100% - 62px - clamp(34px,10cqh,76px) - 26px);width:228px;display:flex;flex-direction:column;gap:10px;padding:12px;
+  border-radius:12px;background:rgba(10,14,20,.78);border:1px solid rgba(255,255,255,.14);color:#fff;cursor:default;overflow:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ptz__h{display:flex;align-items:center;gap:7px;font-size:14px}
+.ptz__h>svg,.ptz-open>svg{width:17px;height:17px;flex:none;color:#9CC2FF}
+.ptz__fold{margin-left:auto;border:0;background:none;color:rgba(255,255,255,.75);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 2px}
+.ptz__fold:hover{color:#fff;text-decoration:underline}
+.ptz button{font-family:inherit}
+.ptz__pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:5px;justify-content:center}
+.ptz__pad button,.ptz__zoom button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;font-size:17px;cursor:pointer;transition:background var(--ms-hover)}
+.ptz__pad button:hover,.ptz__zoom button:hover:not(:disabled){background:var(--pri);border-color:var(--pri)}
+.ptz__pad button:active,.ptz__zoom button:active{transform:scale(.94)}
+.ptz__home{font-size:21px!important;background:rgba(255,255,255,.18)!important}
+.ptz__zoom{display:grid;grid-template-columns:52px 1fr 52px;gap:5px;align-items:center;text-align:center;font-weight:800;font-size:15px}
+.ptz__zoom button{height:40px;font-size:22px;font-weight:700}
+.ptz__zoom button:disabled{opacity:.35;cursor:default}
+.ptz__l{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:-4px}
+.ptz__pre{display:flex;flex-direction:column;gap:5px}
+.ptz__pre button{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.ptz__pre button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.16);font-size:12px}
+.ptz__pre button:hover{border-color:#9CC2FF}
+.ptz__pre button.is-on{background:var(--pri);border-color:var(--pri)}
+.ptz__pre button.is-on b{background:rgba(255,255,255,.28)}
+.ptz__sw{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.ptz__sw span{display:flex;flex-direction:column;flex:1;min-width:0;font-size:14px;line-height:1.3}
+.ptz__sw small{font-size:12px;color:rgba(255,255,255,.7)}
+.ptz-open{position:absolute;z-index:4;right:14px;top:62px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.ptz-open:hover{background:var(--pri);border-color:var(--pri)}
+.tile:has(.ptz) .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
+@container (max-height:520px){ .ptz__pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)} .ptz{gap:7px} }
 </style>
 <style>
 /* css/dock.css */
@@ -689,6 +722,26 @@ body.is-docked .demo{display:none}
 .btn--quick small{font-weight:700;opacity:.85;font-size:.9em}
 .btn--quick:hover{background:#D6E5FF}
 .dock__quickh{font-size:.86em;margin-top:6px}
+
+/* ---------- v82 현장에 말하기 (양방향 음성 · 안내 방송) ---------- */
+.talk__mic{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-radius:var(--r-btn);border:1.5px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background var(--ms-hover),border-color var(--ms-hover)}
+.talk__mic:hover{border-color:var(--pri);background:var(--pri-wash)}
+.talk__mic>svg{flex:none;width:22px;height:22px;color:var(--pri)}
+.talk__l{display:flex;flex-direction:column;font-weight:800;line-height:1.25}
+.talk__l small{font-weight:600;color:var(--mute);font-size:.82em}
+.talk__mic.is-on{background:var(--pri);border-color:var(--pri);color:#fff}
+.talk__mic.is-on>svg{color:#fff}
+.talk__mic.is-on .talk__l small{color:rgba(255,255,255,.82)}
+.talk__lv{margin-left:auto;display:flex;align-items:center;gap:3px;height:22px}
+.talk__lv i{display:block;width:4px;height:30%;border-radius:2px;background:#fff;animation:talkLv .9s ease-in-out infinite}
+.talk__lv i:nth-child(2){animation-delay:-.6s}.talk__lv i:nth-child(3){animation-delay:-.3s}.talk__lv i:nth-child(4){animation-delay:-.75s}.talk__lv i:nth-child(5){animation-delay:-.15s}
+@keyframes talkLv{0%,100%{height:25%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){.talk__lv i{animation:none;height:60%}}
+.talk__say{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.talk__say button{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.talk__say button:hover{border-color:var(--pri);background:var(--pri-wash)}
+.talk__say button:active{transform:scale(.98)}
+.talk__say svg{flex:none;width:18px;height:18px;color:var(--pri)}
 </style>
 <style>
 /* css/screens.css */
@@ -1028,6 +1081,21 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 .learn__pt{fill:var(--data-hi)}
 @media (max-width:760px){ .learn{grid-template-columns:minmax(0,1fr)} }
 .learn__ax{font-size:9px;fill:var(--mute)}
+
+/* ---------- v82 외부 연동 (웹훅) — 설정 › 관리 › 외부 연동 ---------- */
+.wh-form{margin-bottom:14px;border-color:var(--pri)}
+.wh-list{display:flex;flex-direction:column;gap:10px}
+.wh__url{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em!important}
+.wh__ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.wh__ev i{font-style:normal;font-size:.8em;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--pri-wash);color:var(--pri-dk)}
+.wh__bad{display:inline-block;margin-left:6px;font-size:.72em;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--st-open-wash,#FDECEA);color:var(--st-open)}
+.wh__log{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px 10px;border-top:1px dashed var(--line);background:var(--panel2);font-size:.88em}
+.wh__logl{color:var(--mute);font-weight:700}
+.wh__r{display:inline-flex;align-items:baseline;gap:6px;color:var(--soft)}
+.wh__r em{font-style:normal;color:var(--mute)}
+.wh__r.is-bad em{color:var(--st-open);font-weight:700}
+.wh__hint{flex-basis:100%;color:var(--mute)}
+@media (max-width:600px){ .wh .rule__row{flex-wrap:wrap} .wh .rule__tx{flex-basis:100%} }
 </style>
 <style>
 /* css/report.css */
@@ -2063,6 +2131,22 @@ SC.mock = {
     vehicle:   { acts: ['감시자 배치', '현장 확인'], n: 12, of: 20 }
   },
 
+  /** v82 PTZ(이동형) 카메라 프리셋 — 기존 ptz.js · 서버 PTZ 엔진의 프리셋 번호와 이름. GET /api/cameras/{id}/ptz/presets
+   *  없으면 기본 이름(정면·왼쪽·오른쪽). 1분할 관제에서만 조작 (live.js ptzHtml) */
+  ptzPresets: {
+    7: ['정면', '타워크레인 아래', '자재 야적장'], 11: ['정면', '계단실 입구', '비계 구간'],
+    12: ['반입구', '하역장', '주차장'], 13: ['정면', '하역장 뒤', '울타리'], 14: ['정면', '정문', '세륜기']
+  },
+
+  /** v82 웹훅 — 감지가 생기거나 처리될 때 다른 시스템(본사 안전관리·사내 메신저 봇 등)에 바로 알려 줌.
+   *  기존 코드 /developers(이벤트 웹훅·개발자 문서)를 설정 › 관리 › 외부 연동 화면으로. GET /api/webhooks */
+  webhooks: [
+    { id: 'w1', name: '본사 안전관리 시스템', url: 'https://safety.hq-example.co.kr/hooks/safetycam', events: ['event.created', 'event.resolved', 'event.false'], on: true,
+      last: [{ at: '10:24', ev: 'event.created', code: 200, ms: 182 }, { at: '09:58', ev: 'event.resolved', code: 200, ms: 164 }, { at: '09:42', ev: 'event.created', code: 200, ms: 201 }] },
+    { id: 'w2', name: '현장 메신저 알림 봇', url: 'https://hooks.messenger-example.com/T03/B07/xxxx', events: ['event.created'], on: false,
+      last: [{ at: '어제 17:02', ev: 'event.created', code: 500, ms: 3012 }] }
+  ],
+
   /** 알림 받을 사람 — 처음엔 비어 있음 (실제 사이트 상태와 같게) */
   recipients: [],
   recipientPool: [
@@ -2142,6 +2226,7 @@ SC.store = (function () {
       statsDays: m.statsDays,   // 지난 기록 일별 집계 (core/stats.js — GET /api/stats)
       trainingSamples: m.trainingSamples,   // 오탐 학습 자료 (백오피스 › AI 학습 데이터)
       escalation: m.escalation, siteMap: m.siteMap, topActions: m.topActions,   // v76: 윗사람 연락 · 현장 도면 · 자주 한 처리
+      ptzPresets: m.ptzPresets, webhooks: m.webhooks,   // v82: PTZ 프리셋 · 웹훅
 
       /* 화면 상태 (서버에 저장 안 함) */
       ui: {
@@ -2627,6 +2712,37 @@ SC.api = (function () {
   function saveApprovalDefault(tid, def) { S.get().approvalDefaults[tid] = def; return ok(def); }
   function setExternalApprover(id) { S.get().externalApproverId = id; return ok(); }
 
+  /* ---------------- 카메라 스피커 · PTZ (v82) — 기존 코드 talkPanel.js · ptz.js 의 서버 기능을 그대로 부름 ---------------- */
+  /** POST /api/cameras/{id}/talk/start → { sessionId, offer }   브라우저 마이크(getUserMedia)를 WebRTC 로 카메라 스피커에 (양방향 음성)
+   *  POST /api/cameras/{id}/talk/stop  { sessionId }            말하기 끝 */
+  function talkStart(camId) { return Promise.resolve({ sessionId: 't' + camId + '-' + Date.now() }); }
+  function talkStop(sessionId) { return Promise.resolve({ sessionId: sessionId }); }
+  /** POST /api/cameras/{id}/announce  { text, repeat }   정해 둔 안내 방송(서버 TTS 또는 미리 녹음) — 마이크 없이 한 번 누르기 */
+  function announce(camId, text) { return Promise.resolve({ camId: camId, text: text }); }
+  /** POST /api/cameras/{id}/ptz  { op:'move', pan, tilt } · { op:'zoom', d } · { op:'home' } · { op:'preset', n }
+   *  PUT  /api/cameras/{id}/ptz/patrol { on }  프리셋 차례로 돌기 · PUT /api/cameras/{id}/ptz/track { on }  사람 자동 추적 (서버 PTZ 엔진) */
+  function ptz(camId, cmd) { return Promise.resolve(cmd); }
+
+  /* ---------------- 웹훅 (v82, 설정 › 관리 › 외부 연동) ----------------
+     보내는 것: POST {url}  헤더 X-SafetyCam-Signature: sha256=HMAC(비밀키, 본문)
+       본문 { type:'event.created'|'event.resolved'|'event.false', site, event:{ id, type, camera, zone, time, conf, snapshotUrl } }
+     실패하면 1분 · 5분 · 30분 뒤 다시 보냄 (3번) */
+  /** PUT /api/webhooks/{id}  { on } */
+  function toggleWebhook(id) { var w = S.get().webhooks.filter(function (x) { return x.id === id; })[0]; if (w) w.on = !w.on; return ok(w); }
+  /** POST /api/webhooks  { name, url, events[] } → { id, secret } · PUT /api/webhooks/{id} */
+  function saveWebhook(w) {
+    var L = S.get().webhooks, o = w.id && L.filter(function (x) { return x.id === w.id; })[0];
+    if (o) Object.assign(o, w); else { w.id = 'w' + Date.now(); w.on = true; w.last = []; L.push(w); }
+    return ok(o || w);
+  }
+  /** DELETE /api/webhooks/{id} */
+  function deleteWebhook(id) { var L = S.get().webhooks, i = L.findIndex(function (x) { return x.id === id; }); if (i >= 0) L.splice(i, 1); return ok(); }
+  /** POST /api/webhooks/{id}/test → { code, ms }   시험용 감지 1건을 보냄 */
+  function testWebhook(id) {
+    var w = S.get().webhooks.filter(function (x) { return x.id === id; })[0], r = { at: S.get().now, ev: 'test', code: /example\.co\.kr/.test(w.url) ? 200 : 500, ms: 150 + Math.round(Math.random() * 80) };
+    w.last.unshift(r); if (w.last.length > 5) w.last.length = 5; return ok(r);
+  }
+
   /* ---------------- 실시간 ----------------
      WebSocket  wss://{host}/ws/sites/{siteId}
      받는 메시지:
@@ -2649,6 +2765,8 @@ SC.api = (function () {
     updateSample: updateSample, exportSamples: exportSamples,
     saveMember: saveMember, deleteMember: deleteMember, setAdmin: setAdmin, saveCompany: saveCompany, deleteCompany: deleteCompany,
     saveApprovalDefault: saveApprovalDefault, setExternalApprover: setExternalApprover,
+    talkStart: talkStart, talkStop: talkStop, announce: announce, ptz: ptz,
+    toggleWebhook: toggleWebhook, saveWebhook: saveWebhook, deleteWebhook: deleteWebhook, testWebhook: testWebhook,
     onRealtime: onRealtime, pushEvent: pushEvent
   };
 })();
@@ -3080,7 +3198,7 @@ SC.ui = (function () {
     ['카메라', [['cams/detail', '감지 설정'], ['cams/names', '이름·구역']]],
     ['알림·화면', [['settings/people', '알림 받을 사람'], ['settings/screen', '관제 화면']]],
     ['현장', [['settings/site', '현장 정보·도면'], ['settings/link', '안전톡 연동']]],
-    ['관리', [['admin/members', '사용자'], ['admin/companies', '업체'], ['admin/approval', '결재란'], ['admin/training', 'AI 학습 데이터'], ['admin/alerts', '경보 팝업']], 'admin']
+    ['관리', [['admin/members', '사용자'], ['admin/companies', '업체'], ['admin/approval', '결재란'], ['admin/training', 'AI 학습 데이터'], ['admin/alerts', '경보 팝업'], ['admin/webhooks', '외부 연동']], 'admin']
   ];
   function setPage(st, cur, pane) {
     var warn = { 'settings/people': !st.recipients.length };
@@ -3221,7 +3339,7 @@ SC.shell = (function () {
 SC.dock = (function () {
   var S = SC.store, U = SC.util, UI = SC.ui;
   var MS = SC.util.MOTION.move, EASE = SC.util.MOTION.ease;
-  var ACTS = ['현장 확인', '작업 중지', '보호구 지급', '작업자 교육', '구급 조치', '감시자 배치', '관리자 보고'];
+  var ACTS = ['현장 확인', '작업 중지', '보호구 지급', '작업자 교육', '구급 조치', '감시자 배치', '관리자 보고', '현장 방송'];
   var FALSE_REASONS = ['사람이 아님 (물건·그림자)', '정상 작업 (용접 등)', '보호구 착용함', '기타'];
 
   var root = null, floatEl = null, drawerEl = null, busy = false, floatKey = '', closingCam = null, pendingClose = false;
@@ -3402,6 +3520,7 @@ SC.dock = (function () {
 
   /** 다른 감지로: 같은 카메라면 영상 위 표시만, 다른 카메라면 지금 영상은 제자리로 · 새 영상은 그 자리에서 */
   function swap(id, el) {
+    if (talk.cam && S.sel.event(id).cameraId !== talk.cam) talkEnd(true);   // 다른 카메라로 넘어가면 말하기 끝
     var e = S.sel.event(id), d = D(), ids = targetIds(id);
     var nd = { ids: ids, cam: e.cameraId, type: e.type, mode: 'moment', result: null, falseOpen: false, needAt: 0, falseAt: 0, src: d.src };
     if (e.cameraId === d.cam) { S.ui({ dock: nd }, true); ack(ids); S.notify(); return; }
@@ -3438,6 +3557,7 @@ SC.dock = (function () {
   function close(instant) {
     if (!isOpen()) return true;
     if (!leaveOk()) return false;
+    talkEnd(true);
     if (busy && !instant) { pendingClose = true; return false; }   // 커지는 중이면 다 커진 뒤 바로 닫음
     var d = D(), f = floatEl, dw = drawerEl, back = srcRect(d.src), g = geo(back.w / appScale()), sc0 = appScale();
     /* 쓸어내려 닫기(v63): 손가락을 따라 내려간 자리에서 그대로 이어서 닫힘 — 영상은 지금 보이는 자리를 출발점으로, 서랍은 지금 내려간 만큼에서 */
@@ -3576,7 +3696,7 @@ SC.dock = (function () {
           return '<button type="button" class="' + (g.type === d.type ? 'is-on' : '') + '" data-action="dock.pick" data-id="' + g.ids[0] + '"><i class="dock__dotmini is-' + (g.open ? 'open' : 'doing') + '"></i>' + U.esc(S.sel.typeName(g.type)) + ' ' + g.ids.length + '</button>'; }).join('') + '</div></div>' : '') +
         (l.length > 1 ? '<div class="dock__group"><b>같은 감지 ' + l.length + '건 묶음</b> <span class="muted">' + l[0].time + ' ~ ' + l[l.length - 1].time + ' · 조치·오탐이 묶음 전체에 한 번에 적용</span></div>' : '') +
         '<div class="sec" data-flip="dai"><div class="sec__l">AI가 본 상황</div><p class="dock__ai">' + U.esc(e.summary) + '</p></div>' +
-        '<div class="dock__swap flip-grow" data-flip="dwork">' + quickHtml(d, l) + whereHtml(c) + workHtml(d, x) + '</div>';
+        '<div class="dock__swap flip-grow" data-flip="dwork">' + quickHtml(d, l) + talkHtml(c, d) + whereHtml(c) + workHtml(d, x) + '</div>';
       /* 알림 받을 사람 없음 안내는 처리 중에 띄우지 않음 — 헤더 [설정] 빨간 점·설정 화면이 맡음 */
       foot = '<button class="btn btn--ghost" type="button" data-action="dock.false">오탐</button><button class="btn btn--pri" type="button" data-action="dock.done">조치 완료</button>';
     }
@@ -3605,6 +3725,34 @@ SC.dock = (function () {
       '<button type="button" class="btn btn--quick" data-action="dock.quick"><b>' + q.acts.map(U.esc).join(' + ') + '</b>' + ro(q.acts[q.acts.length - 1]) + ' 조치 완료' + (l.length > 1 ? ' <small>· ' + l.length + '건 묶음 전체</small>' : '') + '</button>' +
       '<div class="muted dock__quickh">다르게 처리했다면 아래 한 일에서 고르세요</div></div>';
   }
+  /* ---------- v82 현장에 말하기 (양방향 음성 송출 — 기존 코드 talkPanel.js 기능) ----------
+     카메라 스피커로 ① [마이크로 말하기] 누르면 시작 · 다시 누르면 끝 (누르고 있기 대신 눌러서 켜고 끄기 — 장갑 낀 손·PC 마우스 모두 쉽게)
+     ② 안내 방송 한 번 누르기 — 이 유형에 맞는 말 1개 + 공통 2개 (서버 TTS 또는 미리 녹음, 2번 반복)
+     말하거나 방송하면 한 일에 "현장 방송"이 자동으로 켜짐 → 보고서 조치 내용에 남음. 스피커 없는 카메라(c.speaker === false)는 이 칸을 두지 않음 */
+  var SAY = { helmet: '안전모를 착용해 주세요', vest: '안전조끼를 착용해 주세요', ladder: '사다리 작업은 2인 1조로 해 주세요', intrusion: '출입 금지 구역입니다. 밖으로 나가 주세요',
+    vehicle: '차량이 움직입니다. 뒤로 물러나 주세요', fall: '움직이지 마세요. 관리자가 바로 갑니다', caught: '기계를 바로 멈추세요. 관리자가 갑니다', fire: '불이 났습니다. 작업을 멈추고 대피하세요' };
+  var SAY_ALL = ['작업을 잠시 멈춰 주세요', '관리자가 곧 갑니다'];
+  var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var talk = { cam: null, sid: null, at: 0, t: 0 };
+  function talkHtml(c, d) {
+    if (c.speaker === false) return '';
+    var on = talk.cam === c.id, list = [SAY[d.type]].concat(SAY_ALL).filter(Boolean);
+    return '<div class="sec dock__talk"><div class="sec__l">현장에 말하기 <span class="muted" style="font-weight:600">' + U.esc(c.name) + ' 스피커</span></div>' +
+      '<button type="button" class="talk__mic' + (on ? ' is-on' : '') + '" data-action="dock.talk" aria-pressed="' + on + '">' + MIC +
+        '<span class="talk__l">' + (on ? '<span>말하는 중 <b class="num talk__t">' + talkTime() + '</b></span><small>다시 누르면 끝</small>' : '<span>마이크로 말하기</span><small>눌러서 시작 · 다시 눌러 끝</small>') + '</span>' +
+        (on ? '<i class="talk__lv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>' : '') + '</button>' +
+      '<div class="talk__say" role="group" aria-label="안내 방송">' + list.map(function (t) { return '<button type="button" data-action="dock.say" data-v="' + U.esc(t) + '">' + SPK + '<span>' + U.esc(t) + '</span></button>'; }).join('') + '</div></div>';
+  }
+  function talkTime() { var s = talk.cam ? Math.floor((Date.now() - talk.at) / 1000) : 0; return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function addAct(a) { var x = dr(); if (x.acts.indexOf(a) < 0) x.acts.push(a); }
+  /** 말하기 끝. quiet = 서랍이 닫히거나 다른 감지로 넘어가며 끝 (알림 없이) */
+  function talkEnd(quiet) {
+    if (!talk.cam) return;
+    var c = talk.cam, tm = talkTime(); clearInterval(talk.t); SC.api.talkStop(talk.sid); talk = { cam: null, sid: null, at: 0, t: 0 };
+    if (!quiet) { addAct('현장 방송'); S.notify(); UI.toast(S.sel.camera(c).name + ' 스피커로 말하기를 마쳤습니다 (' + tm + '). 한 일에 "현장 방송"을 넣었습니다.'); }
+  }
+
   /** 한 일 순서: 이 유형에 맞는 것 먼저 (report/phrases.js acts) */
   function actsFor(type) { var rec = SC.report.phrases.of(type).acts || []; return rec.concat(ACTS.filter(function (a) { return rec.indexOf(a) < 0; })); }
   function workHtml(d, x) {
@@ -3664,6 +3812,15 @@ SC.dock = (function () {
     'dock.next': function () { var id = nextId(); if (id) open(id, SC.screens.live.isVisible(S.sel.event(id).cameraId) ? U.$('.tile[data-cam="' + S.sel.event(id).cameraId + '"]') : null); },
     'dock.pick': function (d) { var id = +d.id; if (D().falseOpen && !D().result) return; if (D().ids.indexOf(id) >= 0) return; if (!leaveOk()) return; swap(id); },
     'dock.mode': function (d) { D().mode = d.v; S.notify(); },
+    'dock.talk': function () {
+      var cam = D().cam; if (talk.cam) { talkEnd(); return; }
+      /* 실제: navigator.mediaDevices.getUserMedia({ audio: true }) 로 마이크 허락 → WebRTC 로 카메라 스피커에 */
+      SC.api.talkStart(cam).then(function (r) {
+        talk = { cam: cam, sid: r.sessionId, at: Date.now(), t: setInterval(function () { var t = document.querySelector('.talk__t'); if (t) t.textContent = talkTime(); }, 250) };
+        S.notify();
+      });
+    },
+    'dock.say': function (d) { var c = S.sel.camera(D().cam); SC.api.announce(c.id, d.v).then(function () { addAct('현장 방송'); S.notify(); UI.toast(c.name + ' 스피커로 방송했습니다 — "' + d.v + '" (2번 반복)'); }); },
     'dock.act': function (d) { var a = dr().acts, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
     'dock.memo': function (d, el) { dr().memo = el.value; },
     /** v76 자주 하는 처리: 그 조합을 한 일로 넣고 바로 [조치 완료]와 같은 흐름 */
@@ -4463,6 +4620,32 @@ SC.screens.live = (function () {
   }
   function openOnPage(st, pg) { var n = per(st); return filtered(st).slice(pg * n, pg * n + n).filter(function (c) { return camState(c) === 'open'; }).length; }
 
+  /* ---------- v82 PTZ 조정 (이동형 카메라 · 1분할일 때만) ----------
+     기존 코드 ptz.js · 서버 PTZ 엔진 기능을 화면에 둠. 여러 칸(4·9·16분할)에서는 칸이 작아 조작이 어렵고 실수로 돌리기 쉬워 두지 않음.
+     방향(▲▼◀▶ · 가운데 = 처음 자리) · 확대(− +) · 저장한 자리(프리셋) · 순찰(저장한 자리 차례로) · 자동 추적(사람 따라가기)
+     손으로 돌리면 순찰·자동 추적은 꺼짐 (실제 PTZ 와 같음). [접기]로 작게 — 이 모니터가 기억 */
+  var PZ = {};   // 카메라id → { x, y, z, preset, patrol, track } (실제는 서버가 지금 자리를 알려 줌)
+  var ptzFold = U.storage.get('sc.ptzFold', false);
+  function pz(id) { return PZ[id] || (PZ[id] = { x: 0, y: 0, z: 1, preset: 0, patrol: false, track: false }); }
+  function ptzOn(c, st) { return c.kind === '이동형' && per(st) === 1 && !mobile(); }
+  function ptzView(c) { var p = pz(c.id); return '--ptz:scale(' + (p.z + .3) + ') translate(' + (-p.x * 10) + '%,' + (-p.y * 10) + '%)'; }   // 시안: 그림을 옮겨 돌린 것처럼 (실제는 카메라가 움직임)
+  var PTZ_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2.5l2.5 3h-5zM12 21.5l-2.5-3h5zM2.5 12l3-2.5v5zM21.5 12l-3 2.5v-5z" fill="currentColor"/></svg>';
+  function ptzHtml(c, st) {
+    if (!ptzOn(c, st)) return '';
+    if (ptzFold) return '<button type="button" class="ptz-open" data-action="ptz.fold" aria-label="PTZ 조정 열기">' + PTZ_IC + 'PTZ 조정</button>';
+    var p = pz(c.id), names = (st.ptzPresets && st.ptzPresets[c.id]) || ['정면', '왼쪽', '오른쪽'];
+    var b = function (x, y, lbl, txt) { return '<button type="button" data-action="ptz.move" data-x="' + x + '" data-y="' + y + '" aria-label="' + lbl + '">' + txt + '</button>'; };
+    return '<div class="ptz" data-action="ptz.noop" role="group" aria-label="' + U.esc(c.name) + ' PTZ 조정">' +
+      '<div class="ptz__h">' + PTZ_IC + '<b>PTZ 조정</b><button type="button" class="ptz__fold" data-action="ptz.fold">접기</button></div>' +
+      '<div class="ptz__pad">' + '<i></i>' + b(0, -1, '위로', '▲') + '<i></i>' + b(-1, 0, '왼쪽으로', '◀') +
+        '<button type="button" class="ptz__home" data-action="ptz.home" aria-label="처음 자리로" title="처음 자리로">⌂</button>' + b(1, 0, '오른쪽으로', '▶') + '<i></i>' + b(0, 1, '아래로', '▼') + '<i></i></div>' +
+      '<div class="ptz__zoom"><button type="button" data-action="ptz.zoom" data-d="-1" aria-label="축소"' + (p.z <= 1 ? ' disabled' : '') + '>−</button><span class="num">' + p.z.toFixed(1) + '배</span><button type="button" data-action="ptz.zoom" data-d="1" aria-label="확대"' + (p.z >= 4 ? ' disabled' : '') + '>+</button></div>' +
+      '<div class="ptz__l">저장한 자리</div><div class="ptz__pre">' + names.map(function (n, i) { return '<button type="button" class="' + (p.preset === i + 1 ? 'is-on' : '') + '" data-action="ptz.preset" data-n="' + (i + 1) + '"><b class="num">' + (i + 1) + '</b>' + U.esc(n) + '</button>'; }).join('') + '</div>' +
+      '<div class="ptz__sw"><span><b>순찰</b><small>저장한 자리를 20초씩 차례로</small></span><button type="button" class="sw' + (p.patrol ? ' is-on' : '') + '" data-action="ptz.patrol" aria-pressed="' + p.patrol + '" aria-label="순찰"></button></div>' +
+      '<div class="ptz__sw"><span><b>자동 추적</b><small>' + (p.track ? '사람을 따라 움직이는 중' : '사람이 나타나면 따라감') + '</small></span><button type="button" class="sw' + (p.track ? ' is-on' : '') + '" data-action="ptz.track" aria-pressed="' + p.track + '" aria-label="자동 추적"></button></div>' +
+    '</div>';
+  }
+
   var FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
   function tile(c, st) {
     var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
@@ -4470,7 +4653,7 @@ SC.screens.live = (function () {
       /* v78: 영상 부분을 누르면 감지가 있든 없든 똑같이 전체화면 보기 (처리는 띠·사진을 눌러서). 그냥 보려다 확인으로 기록되는 일이 없게 */
       ' data-action="cam.view" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 크게 보기"' +
       '>' +
-      '<div class="tile__vid">' + UI.scene(c) + '</div>' +
+      '<div class="tile__vid"' + (ptzOn(c, st) ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' + ptzHtml(c, st) +
       /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
       '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
       '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
@@ -4545,6 +4728,10 @@ SC.screens.live = (function () {
       var ob = t.querySelector('.band'), nb = nt.querySelector('.band');
       if (ob) ob.remove(); if (nb) t.appendChild(nb);
       t.querySelector('.tile__name').outerHTML = nt.querySelector('.tile__name').outerHTML;
+      /* v82 PTZ 판·영상 자리 */
+      var op = t.querySelector('.ptz,.ptz-open'), np = nt.querySelector('.ptz,.ptz-open');
+      if (op) op.remove(); if (np) t.insertBefore(np, t.querySelector('.tile__fs'));
+      var ov = t.querySelector('.tile__vid'), nv = nt.querySelector('.tile__vid'); if (ov && nv) ov.setAttribute('style', nv.getAttribute('style') || '');
     });
   }
 
@@ -4583,6 +4770,17 @@ SC.screens.live = (function () {
     'live.zone': function (d, el) { moveTiles(function () { S.ui({ zone: d.v != null ? d.v : el.value, page: 0 }); }); },
     'live.page': function (d) { var st = S.get(), n = pages(st), to = Math.min(st.ui.page, n - 1) + +d.d; if (to < 0 || to >= n) return; S.ui({ page: to }); },
     'live.ctrl': function () { var on = !S.get().ui.ctrl; U.storage.set('sc.ctrl', on); S.ui({ ctrl: on }); UI.toast(on ? '관제실 모드: 영상 사이·머리줄이 어두워지고 띠 글자가 커집니다. 이 모니터가 기억합니다.' : '밝은 화면으로 돌아왔습니다.'); },
+    /* v82 PTZ (1분할 · 이동형) */
+    'ptz.noop': function () {},
+    'ptz.fold': function () { ptzFold = !ptzFold; U.storage.set('sc.ptzFold', ptzFold); S.notify(); },
+    'ptz.move': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c), was = p.patrol || p.track;
+      p.x = Math.max(-1, Math.min(1, p.x + d.x * .25)); p.y = Math.max(-1, Math.min(1, p.y + d.y * .25)); p.preset = 0; p.patrol = p.track = false;
+      SC.api.ptz(c, { op: 'move', pan: +d.x, tilt: +d.y }); S.notify(); if (was) UI.toast('손으로 돌려서 순찰·자동 추적을 껐습니다.'); },
+    'ptz.home': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c); p.x = p.y = 0; p.z = 1; p.preset = 1; SC.api.ptz(c, { op: 'home' }); S.notify(); },
+    'ptz.zoom': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c); p.z = Math.max(1, Math.min(4, p.z + d.d * .5)); SC.api.ptz(c, { op: 'zoom', d: +d.d }); S.notify(); },
+    'ptz.preset': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c), n = +d.n; p.preset = n; p.x = [0, 0, -.75, .75][n] || 0; p.y = [0, 0, .25, .25][n] || 0; p.z = n === 1 ? 1 : 1.5; p.track = false; SC.api.ptz(c, { op: 'preset', n: n }); S.notify(); },
+    'ptz.patrol': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c); p.patrol = !p.patrol; if (p.patrol) p.track = false; SC.api.ptz(c, { op: 'patrol', on: p.patrol }); S.notify(); UI.toast(p.patrol ? '순찰: 저장한 자리를 20초씩 차례로 돕니다.' : 'PTZ 순찰을 멈췄습니다.'); },
+    'ptz.track': function (d, el) { var c = +el.closest('.tile').dataset.cam, p = pz(c); p.track = !p.track; if (p.track) p.patrol = false; SC.api.ptz(c, { op: 'track', on: p.track }); S.notify(); UI.toast(p.track ? '자동 추적: 사람이 나타나면 카메라가 따라 움직입니다.' : '자동 추적을 껐습니다.'); },
     'live.patrol': function () { var on = !S.get().ui.patrol; S.ui({ patrol: on }); UI.toast(on ? '순찰: 10초마다 다음 화면으로 넘깁니다. (처리 중에는 멈춤)' : '순찰을 멈췄습니다.'); }
   });
 
@@ -5547,11 +5745,43 @@ SC.screens.admin = (function () {
         '<button class="btn btn--lg btn--pri" type="button" data-action="adm.prSave"' + (dirty ? '' : ' disabled') + '>저장</button></div>';
   }
 
+  /* ---------- v82 외부 연동 (웹훅) — 기존 코드 /developers 이벤트 웹훅을 설정 화면으로 ----------
+     감지가 생기거나·조치 완료·오탐 처리될 때 다른 시스템 주소로 바로 알려 줌 (본사 안전관리 시스템, 사내 메신저 봇 등).
+     주소마다: 보낼 일 고르기 · 켜고 끄기 · [시험 보내기] · 최근 보낸 기록(성공/실패). 보내는 모양은 core/api.js 웹훅 주석 */
+  var WH_EV = [['event.created', '새 감지'], ['event.resolved', '조치 완료'], ['event.false', '오탐 처리']];
+  function whEvName(k) { return k === 'test' ? '시험' : (WH_EV.filter(function (e) { return e[0] === k; })[0] || [k, k])[1]; }
+  function webhooksPane(st) {
+    var f = A().wh, L = st.webhooks || [];
+    var form = f ? '<div class="card card--pad wh-form"><b class="h3">' + (f.id ? '연동 고치기' : '새 연동 추가') + '</b>' +
+        '<div class="formgrid" style="margin-top:10px"><div class="field"><label for="wh-n">이름</label><input id="wh-n" class="inp" data-input="adm.whSet" data-k="name" value="' + U.esc(f.name) + '" placeholder="예: 본사 안전관리 시스템"></div>' +
+        '<div class="field"><label for="wh-u">받을 주소 (https)</label><input id="wh-u" class="inp mono" data-input="adm.whSet" data-k="url" value="' + U.esc(f.url) + '" placeholder="https://"></div></div>' +
+        '<div class="field" style="margin-top:10px"><label>보낼 일</label><div class="pills">' + WH_EV.map(function (e) { return '<button type="button" class="' + (f.events.indexOf(e[0]) >= 0 ? 'is-on' : '') + '" data-action="adm.whEv" data-v="' + e[0] + '">' + e[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="muted" style="font-size:.9em;margin:10px 0 0">저장하면 서명용 비밀키가 한 번 보입니다 — 받는 쪽 개발자에게 전해 주세요. 받는 쪽은 이 키로 "안전캠이 보낸 것"인지 확인합니다.</p>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-action="adm.whCancel">취소</button><button class="btn btn--pri" type="button" data-action="adm.whSave">저장</button></div></div>' : '';
+    return '<div class="adm-head"><b class="h2">외부 연동 (웹훅)</b><span class="muted">감지·조치를 다른 시스템에 바로 알려 줍니다 · 바꾸면 바로 저장</span><span class="sp"></span>' +
+        (f ? '' : '<button class="btn btn--pri" type="button" data-action="adm.whNew">+ 연동 추가</button>') + '</div>' +
+      '<div class="notice" style="margin-bottom:14px"><span>본사 안전관리 시스템이나 사내 메신저 봇처럼 <b>다른 프로그램이 안전캠 감지를 받아 써야 할 때</b> 씁니다. 받는 쪽 개발자가 알려 준 주소를 넣으면 됩니다. 사람에게 가는 문자·전화 알림은 설정 › 알림 받을 사람에서 정합니다.</span></div>' +
+      form +
+      (L.length ? '<div class="wh-list">' + L.map(function (w) {
+        var bad = w.last[0] && w.last[0].code >= 300;
+        return '<div class="rule wh' + (w.on ? '' : ' is-off') + '"><div class="rule__row"><div class="rule__tx"><b>' + U.esc(w.name) + (bad ? ' <span class="wh__bad">최근 전송 실패</span>' : '') + '</b><span class="mono wh__url">' + U.esc(w.url) + '</span>' +
+            '<span class="wh__ev">' + w.events.map(function (e) { return '<i>' + whEvName(e) + '</i>'; }).join('') + '</span></div>' +
+            '<button class="btn btn--sm" type="button" data-action="adm.whTest" data-id="' + w.id + '"' + (w.on ? '' : ' disabled') + '>시험 보내기</button>' +
+            '<button class="btn btn--sm" type="button" data-action="adm.whEdit" data-id="' + w.id + '">고치기</button>' +
+            '<button class="btn btn--sm btn--del" type="button" data-action="adm.whDel" data-id="' + w.id + '">삭제</button>' +
+            '<button class="sw' + (w.on ? ' is-on' : '') + '" type="button" data-action="adm.whOn" data-id="' + w.id + '" aria-pressed="' + w.on + '" aria-label="' + U.esc(w.name) + ' 켜기"></button></div>' +
+          (w.last.length ? '<div class="wh__log"><span class="wh__logl">최근 보낸 기록</span>' + w.last.slice(0, 3).map(function (r) {
+            var okk = r.code < 300;
+            return '<span class="wh__r' + (okk ? '' : ' is-bad') + '"><b class="num">' + U.esc(r.at) + '</b>' + whEvName(r.ev) + '<em>' + (okk ? '✓ 받음' : '✗ 실패 ' + r.code) + ' · ' + r.ms + 'ms</em></span>'; }).join('') +
+            (bad ? '<span class="wh__hint">실패하면 1분·5분·30분 뒤 다시 보냅니다. 계속 실패하면 받는 쪽 주소·서버를 확인하세요.</span>' : '') + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : (f ? '' : '<div class="empty"><b>아직 연동이 없습니다</b><span class="muted">다른 시스템이 감지를 받아야 할 때 [+ 연동 추가]</span></div>'));
+  }
+
   function render(root) {
     var st = S.get(), sub = st.ui.route.sub || 'members';
     if (!D.can(st.me.id, 'admin')) { root.innerHTML = UI.setPage(st, '', '<div class="empty"><b>관리자만 볼 수 있습니다</b><span class="muted">왼쪽 설정 메뉴에서 다른 항목을 고르세요.</span></div>'); return; }
-    var pane = { members: membersPane, companies: companiesPane, approval: approvalPane, training: trainingPane, alerts: alertsPane }[sub] || membersPane;
-    root.innerHTML = UI.setPage(st, 'admin/' + ({ members: 1, companies: 1, approval: 1, training: 1, alerts: 1 }[sub] ? sub : 'members'), pane(st));   // 설정 틀 공통 (v73)
+    var pane = { members: membersPane, companies: companiesPane, approval: approvalPane, training: trainingPane, alerts: alertsPane, webhooks: webhooksPane }[sub] || membersPane;
+    root.innerHTML = UI.setPage(st, 'admin/' + ({ members: 1, companies: 1, approval: 1, training: 1, alerts: 1, webhooks: 1 }[sub] ? sub : 'members'), pane(st));   // 설정 틀 공통 (v73)
   }
 
   /* ================= 동작 ================= */
@@ -5568,6 +5798,22 @@ SC.screens.admin = (function () {
   function closePanel(then) { UI.flipOut(document.querySelector('#screen-admin .adm-panel'), pDir(), then); }
   function doCoDel(d) { SC.api.deleteCompany(d.id).then(function () { saved('업체를 삭제했습니다.'); }, function () { UI.toast('소속 사용자가 있어 삭제할 수 없습니다.'); }); }
   SC.actions.register({
+    /* v82 외부 연동 (웹훅) */
+    'adm.whNew': function () { A().wh = { name: '', url: '', events: ['event.created'] }; S.notify(); setTimeout(function () { var i = U.$('#wh-n'); if (i) i.focus(); }, 30); },
+    'adm.whEdit': function (d) { var w = S.get().webhooks.filter(function (x) { return x.id === d.id; })[0]; A().wh = { id: w.id, name: w.name, url: w.url, events: w.events.slice() }; S.notify(); },
+    'adm.whSet': function (d, el) { if (A().wh) A().wh[d.k] = el.value; },   // 글자 입력은 다시 그리지 않음 (커서 유지)
+    'adm.whCancel': function () { A().wh = null; S.notify(); },
+    'adm.whEv': function (d) { var a = A().wh.events, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
+    'adm.whSave': function () {
+      var f = A().wh; f.name = (U.$('#wh-n') || {}).value || f.name; f.url = ((U.$('#wh-u') || {}).value || f.url).trim();
+      if (!f.name.trim() || !/^https:\/\/\S+\.\S+/.test(f.url)) { UI.toast('이름과 https:// 로 시작하는 주소를 넣어 주세요.'); return; }
+      if (!f.events.length) { UI.toast('보낼 일을 하나 이상 고르세요.'); return; }
+      var isNew = !f.id; SC.api.saveWebhook(f).then(function () { A().wh = null; S.notify(); UI.toast(isNew ? '연동을 추가했습니다. 서명 비밀키: whsec_7Kq…(한 번만 보임) — 받는 쪽에 전해 주세요.' : '연동을 고쳤습니다.'); });
+    },
+    'adm.whOn': function (d) { SC.api.toggleWebhook(d.id).then(function (w) { UI.toast(w.on ? w.name + ' — 다시 보냅니다.' : w.name + ' — 보내지 않습니다.'); }); },
+    'adm.whTest': function (d) { SC.api.testWebhook(d.id).then(function (r) { UI.toast(r.code < 300 ? '시험 감지를 보냈고 받는 쪽이 받았습니다 (' + r.ms + 'ms).' : '시험 전송 실패 (응답 ' + r.code + '). 받는 쪽 주소·서버를 확인하세요.'); }); },
+    'adm.whDel': function (d) { var w = S.get().webhooks.filter(function (x) { return x.id === d.id; })[0];
+      UI.confirm({ title: w.name + ' 연동을 삭제할까요?', msg: '이 주소로 더 이상 보내지 않습니다. 다시 쓰려면 새로 추가해야 합니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.api.deleteWebhook(d.id).then(function () { UI.toast('연동을 삭제했습니다.'); }); }); },
     'adm.prOn': function () { PR().on = !PR().on; S.notify(); },
     'adm.prType': function (d) { var a = PR().types, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
     'adm.prZone': function (d) { var a = PR().zones, i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); S.notify(); },
