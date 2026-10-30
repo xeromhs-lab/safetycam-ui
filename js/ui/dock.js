@@ -164,8 +164,10 @@ SC.dock = (function () {
   function anim(el, frames, opt) { return el.animate(frames, Object.assign({ duration: reduced() ? 1 : MS, easing: EASE }, opt)); }
 
   /* ---------------- 열기 · 바꾸기 · 닫기 ---------------- */
-  function open(id, el) {
+  /** opt.fromFull = 전체화면 [조치하기 →]에서 옴: 영상 칸은 바로 제자리(전체화면이 그 자리로 작아지며 덮개처럼 내려앉음), 서랍만 미끄러져 들어옴 */
+  function open(id, el, opt) {
     if (busy) return;
+    var ff = !!(opt && opt.fromFull);
     var e = S.sel.event(id); if (!e) return;
     if (isOpen()) { if (D().ids.indexOf(id) >= 0) return; if (!leaveOk()) return; swap(id, el); return; }
     busy = true; SC.actions.hold(MS + 80);
@@ -181,8 +183,9 @@ SC.dock = (function () {
     document.body.classList.add('is-docked');
     ack(ids);      // 확인 기록 (notify → 다시 그림 → 서랍 내용 채움)
     S.notify();
-    var a = anim(floatEl, [Object.assign(px(src), { borderRadius: '6px', opacity: src.fade ? 0 : 1 }), Object.assign(px(g.v), { borderRadius: vRad(g), opacity: 1 })], { fill: 'forwards' });
+    var a = anim(floatEl, [Object.assign(px(src), { borderRadius: '6px', opacity: src.fade ? 0 : 1 }), Object.assign(px(g.v), { borderRadius: vRad(g), opacity: 1 })], { fill: 'forwards', duration: ff ? 1 : (reduced() ? 1 : MS) });
     anim(drawerEl, drawerFrames(g, src), { fill: 'backwards' });   // v77: 오른쪽 밖에서 조금 늦게 출발 → 영상과 같은 순간에 도착해 붙음
+    if (ff) a.finish();                             // 전체화면에서 옴: 영상 칸은 바로 최종 자리 (그 자리 좌표를 전체화면 축소가 씀)
     var mine = floatEl;
     a.finished.then(function () {
       busy = false;

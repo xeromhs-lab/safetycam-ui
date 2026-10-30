@@ -13,7 +13,7 @@
                 시안(가짜 영상)에서는 이 화면을 쓰고 "홈 화면에 추가하면 꽉 찬 화면" 안내
    화면
      - 검정 바탕 + 영상(잘리지 않게 화면에 맞춤). 위: [✕] 이름·구역 · LIVE · 몇 번째. 좌우 ‹ › (끝에서 멈춤), 아래 점
-     - 감지 카메라: 감지 박스 + 아래 띠(빨강 확인 필요 / 노랑 조치 중) + [처리하기 →] → 전체화면을 끄고 처리 창
+     - 감지 카메라: 감지 박스 + 아래 띠(빨강 확인 필요 / 노랑 조치 중) + [조치하기 →] → 전체화면이 조치 창 영상 칸 자리로 작아지며 조치 창
      - 3초 손대지 않으면 버튼 숨김(띠는 남김), 탭하면 다시. 옆으로 밀기 = 다음 카메라. PC: ← → Esc
      - 보는 중 다른 카메라에 새 감지 = 위에 빨간 알림 5초 → 누르면 그 카메라로 넘어감
      - 나가기: [✕] · 영상 빈 곳 다시 누르기(v78) · 뒤로 가기 · 시스템 전체화면 끄기(Esc·뒤로) → 원래 목록 자리 그대로
@@ -22,7 +22,7 @@
    ========================================================= */
 SC.camview = (function () {
   var S = SC.store, U = SC.util, UI = SC.ui;
-  var ZOOM_IN = 260, ZOOM_OUT = 220;   // v78 확대·축소 시간 (처리 창보다 빠르게)
+  var ZOOM_IN = 260, ZOOM_OUT = 220, ZOOM_DOCK = 300;   // v78 확대·축소 시간 (처리 창보다 빠르게)
   var srcEl = null, closing = false, downIdle = false, lastSwipe = 0;
   var sliding = false, drag = null, sawLand = false, noLock = false, root = null, cam = null, order = null, hideT = 0, seen = {}, toastE = null, toastT = 0, unsub = null, sx = null, sy = null, fsOn = false;
 
@@ -64,7 +64,7 @@ SC.camview = (function () {
     var om = open.length ? U.minutesBetween(open.map(function (x) { return x.time; }).sort()[0], S.get().now) : 0, lv = om >= 30 ? ' is-l3' : om >= 10 ? ' is-l2' : '';
     return '<div class="cv__band ' + (open.length ? 'is-open' + lv : 'is-doing') + '"><span class="cv__bic">' + (open.length ? '!' : '▶') + '</span>' +
       '<span class="cv__btx"><b>' + (open.length ? '확인 필요' : '조치 중') + '</b> · ' + U.esc(txt) + '<small>' + U.since(open.length ? open.map(function (x) { return x.time; }).sort()[0] : (e.ackAt || e.time)) + '</small></span>' +
-      '<button type="button" class="cv__proc" data-action="cv.process">처리하기 →</button></div>';
+      '<button type="button" class="cv__proc" data-action="cv.process">조치하기 →</button></div>';
   }
   /** 영상 칸 하나 (감지 박스 포함) */
   function paneHtml(id) {
@@ -225,11 +225,11 @@ SC.camview = (function () {
     if (!r) return [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }];
     return [{ transform: 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + (r.width / W) + ',' + (r.height / H) + ')', borderRadius: '6px', opacity: 1 }, { transform: 'none', borderRadius: '0px', opacity: 1 }];
   }
-  function zoom(el, r, out) {
+  function zoom(el, r, out, ms) {
     if (still() || !el.animate) return Promise.resolve();
     var f = zoomFrames(r); if (out) f.reverse();
     el.style.transformOrigin = '0 0';
-    return el.animate(f, { duration: out ? ZOOM_OUT : ZOOM_IN, easing: EASE, fill: out ? 'forwards' : 'none' }).finished.catch(function () {});
+    return el.animate(f, { duration: ms || (out ? ZOOM_OUT : ZOOM_IN), easing: EASE, fill: out ? 'forwards' : 'none' }).finished.catch(function () {});
   }
 
   /** 열기. opts.patrol = 돌려보기(감지 카메라부터). el = 누른 칸·버튼 (그 자리에서 커짐) */
@@ -266,8 +266,9 @@ SC.camview = (function () {
     try { history.pushState({ cv: 1 }, ''); addEventListener('popstate', onPop); } catch (e) {}
   }
   function onPop() { if (root) close(true); }
-  /** instant = 움직임 없이 (다른 칸으로 바로 다시 열 때 · [처리하기 →] 로 처리 창 열 때) */
-  function close(fromBack, keepHistory, instant) {
+  /** instant = 움직임 없이 (다른 칸으로 바로 다시 열 때).
+      toDock = [조치하기 →]: 전체화면이 조치 창의 영상 칸 자리로 작아짐 — toDock() 이 조치 창을 열고 그 영상 칸 위치를 돌려줌 */
+  function close(fromBack, keepHistory, instant, toDock) {
     if (!root || closing) return;
     clearTimeout(hideT); clearTimeout(toastT);
     if (typeof unsub === 'function') unsub(); unsub = null;
@@ -278,11 +279,14 @@ SC.camview = (function () {
     var el = root, back = cam;
     var finish = function () { el.remove(); if (root === el) root = null; if (root) return; closing = false; document.body.classList.remove('is-camview'); if (SC.pwa) SC.pwa.theme(); };   // 작아지는 동안 다른 카메라를 새로 열었으면 그쪽 상태는 건드리지 않음
     order = null;
-    if (instant || still()) { root = null; finish(); return; }
+    if (instant || still()) { root = null; finish(); if (toDock) setTimeout(toDock, 80); return; }
     /* v78: 보던 카메라 칸 자리로 작아짐 (전체화면이 풀린 뒤 자리를 재야 하므로 한 박자 뒤). 그동안 누름은 받지 않음 */
     closing = true; el.style.pointerEvents = 'none'; root = null;
     el.style.background = 'transparent';   // 검정 판은 안쪽(.cv__zoom)만 — 작아지는 동안 뒤 영상 벽이 보이게
-    requestAnimationFrame(function () { requestAnimationFrame(function () { zoom(el.querySelector('.cv__zoom'), tileRect(back), true).then(finish); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var r = toDock ? toDock() : tileRect(back);
+      zoom(el.querySelector('.cv__zoom'), r, true, toDock && r ? ZOOM_DOCK : 0).then(finish);
+    }); });
   }
 
   SC.actions.register({
@@ -294,10 +298,15 @@ SC.camview = (function () {
     /** 아이폰 사파리: 홈 화면에 추가 안내 (전체화면을 닫고) */
     'pwa.fromView': function () { close(); setTimeout(function () { SC.pwa && SC.pwa.show(); }, 60); },
     'cv.move': function (d) { move(+d.d); },
-    /** 처리하기 → 전체화면을 끄고 그 카메라 처리 창 */
+    /** [조치하기 →] → 전체화면을 끄고 그 카메라 조치 창. v80: 전체화면이 조치 창의 영상 칸 자리로 작아지며 내려앉음 (서랍은 오른쪽에서 들어옴) */
     'cv.process': function () {
       var c = cam, e = lead(S.sel.camera(c));
-      close(false, false, true); if (e) setTimeout(function () { SC.dock.open(e.id, document.querySelector('.tile[data-cam="' + c + '"]')); }, 80);
+      if (!e) { close(false, false, true); return; }
+      close(false, false, false, function () {
+        SC.dock.open(e.id, document.querySelector('.tile[data-cam="' + c + '"]'), { fromFull: true });
+        var v = document.querySelector('#dock .dock__float'); var r = v && v.getBoundingClientRect();
+        return r && r.width ? r : null;
+      });
     },
     /** 새 감지 알림을 누르면 → 전체화면 그대로 그 카메라로 */
     'cv.goEvent': function (d) {

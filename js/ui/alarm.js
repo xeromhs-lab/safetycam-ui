@@ -26,7 +26,7 @@ SC.alarm = (function () {
       '<div class="alarm__desc">' + U.esc(e.summary) + '</div>' +
       '<div class="alarm__esc">⏱ <b id="alarmLeft">3:00</b> 안에 아무도 열어 보지 않으면 <b>현장소장</b>에게 문자와 전화가 갑니다</div>' +
       '<div class="alarm__btns"><button type="button" data-action="alarm.live" data-cam="' + c.id + '">영상 크게</button>' +
-      '<button class="ack" type="button" data-action="alarm.ack" data-id="' + id + '">처리하기 →</button></div></div></div>';
+      '<button class="ack" type="button" data-action="alarm.ack" data-id="' + id + '">조치하기 →</button></div></div></div>';
     clearInterval(timer);
     timer = setInterval(function () {
       left = Math.max(0, left - 1);
@@ -72,7 +72,7 @@ SC.alarm = (function () {
   });
 
   SC.actions.register({
-    /** 경보 [처리하기 →] = 경보 사진 자리에서 처리 도킹이 커져 나옴 = 확인(자동 기록) → 윗사람 연락 멈춤 */
+    /** 경보 [조치하기 →] = 경보 사진 자리에서 처리 도킹이 커져 나옴 = 확인(자동 기록) → 윗사람 연락 멈춤 */
     'alarm.ack': function (d) {
       var shot = U.$('.alarm__shot'), r = shot && shot.getBoundingClientRect();
       var ghost = document.createElement('div');            // 경보가 사라진 뒤에도 "나온 자리"를 알 수 있게 잠깐 남기는 빈 자리
