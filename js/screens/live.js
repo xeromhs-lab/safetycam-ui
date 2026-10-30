@@ -61,9 +61,11 @@ SC.screens.live = (function () {
   }
   /** 감지 순간 사진 (v76): 칸은 지금 실시간이라 그 장면이 이미 지나갔을 수 있음 → 가장 오래된 확인 필요의 감지 순간을 띠 위에 크게.
       실제 개발: <img src="snapshotUrl"> (감지 박스는 서버가 그려 둔 그림 또는 박스 좌표로 겹쳐 그림) */
-  function shotHtml(c, e) {
-    return '<span class="band__shot" aria-label="감지 순간 ' + e.time + '">' + UI.shot(c, e, '') + '<b class="band__shotc num">' + e.time + ' 감지 순간</b></span>';
+  function shotHtml(c, e, doing) {
+    return '<span class="band__shot' + (doing ? ' band__shot--doing' : '') + '" aria-label="감지 순간 ' + e.time + '">' + UI.shot(c, e, '') + '<b class="band__shotc num">' + e.time + ' 감지 순간</b></span>';
   }
+  /** v78 누르는 자리 나누기: 띠·감지 순간 사진 = 처리 창(= 확인 기록), 영상 = 크게 보기(전체화면, 확인 기록 없음) */
+  function hit(c) { return ' data-action="live.tile" data-cam="' + c.id + '" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 감지 처리"'; }
   function band(c, st) {
     var gs = groupsOf(c.id); if (!gs.length) return '';
     var open = gs.filter(function (g) { return g.open; }), doing = gs.filter(function (g) { return !g.open; });
@@ -73,12 +75,14 @@ SC.screens.live = (function () {
       var doingN = gs.reduce(function (k, g) { return k + g.n - g.open; }, 0);
       var min = Math.max(0, U.minutesBetween(first, st.now));
       var lead = S.sel.liveOfCamera(c.id).filter(function (e) { return e.status === 'open'; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[0];
-      return '<div class="band band--open band--l' + stage(min) + '">' + (lead ? shotHtml(c, lead) : '') + '<span class="band__ic">!</span><span class="band__txt">' + open.map(function (g) { return name(g, g.open); }).join(' · ') +
+      return '<div class="band band--open band--l' + stage(min) + '"' + hit(c) + '>' + (lead ? shotHtml(c, lead) : '') + '<span class="band__ic">!</span><span class="band__txt">' + open.map(function (g) { return name(g, g.open); }).join(' · ') +
         (doingN ? ' <em>· 조치 중 ' + doingN + '</em>' : '') + '</span><span class="band__go">눌러서 처리 ›</span>' + escTag(st, min) + '<span class="band__tm">' + U.since(first) + '</span></div>';
     }
     /* 조치 중 띠 = 조치 시작(처음 연 시각)부터 지난 시간. 사람 이름은 넣지 않음 (로그인이 없어 "누가"는 확실하지 않음 → 위험기록·서랍에서) */
     var ack = doing.map(function (g) { return g.ack; }).filter(Boolean).sort()[0];
-    return '<div class="band band--doing"><span class="band__ic">▶</span><span class="band__txt">조치 중 · ' + doing.map(function (g) { return name(g, g.n); }).join(' · ') + '</span>' +
+    /* v78: 조치 중에도 감지 순간 사진 — 경미한 건은 열어 본 뒤 그대로 두는 일이 많아 노란 띠가 오래 남음. 무엇 때문인지 열지 않고 알게 (노란 테두리, 조금 작게) */
+    var dl = S.sel.liveOfCamera(c.id).slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; })[0];
+    return '<div class="band band--doing"' + hit(c) + '>' + (dl ? shotHtml(c, dl, true) : '') + '<span class="band__ic">▶</span><span class="band__txt">조치 중 · ' + doing.map(function (g) { return name(g, g.n); }).join(' · ') + '</span>' +
       '<span class="band__go">눌러서 보기 ›</span>' + (ack ? '<span class="band__tm" title="처음 연 ' + ack + '부터">' + U.since(ack) + '</span>' : '') + '</div>';
   }
 
@@ -111,13 +115,15 @@ SC.screens.live = (function () {
   function tile(c, st) {
     var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
     return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
-      (act ? ' data-action="live.tile" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 감지 처리"' : ' data-action="cam.view" data-cam="' + c.id + '" tabindex="0"') +
+      /* v78: 영상 부분을 누르면 감지가 있든 없든 똑같이 전체화면 보기 (처리는 띠·사진을 눌러서). 그냥 보려다 확인으로 기록되는 일이 없게 */
+      ' data-action="cam.view" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 크게 보기"' +
       '>' +
       '<div class="tile__vid">' + UI.scene(c) + '</div>' +
       /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
       '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
       '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
       '<span class="tile__live">LIVE</span>' +
+      '<span class="tile__hint" aria-hidden="true">' + FS + '눌러서 크게 보기</span>' +
       band(c, st) + '</div>';
   }
 

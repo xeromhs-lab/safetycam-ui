@@ -11,7 +11,7 @@
 .tile__fs:active,.dock__fs:active{transform:scale(.94)}
 .tile__fs:focus-visible,.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .tile .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
-.tile[data-action="cam.view"]{cursor:pointer}   /* 일반 칸: 눌러도 전체화면 */
+.tile[data-action="cam.view"]{cursor:zoom-in}   /* 영상 부분 = 전체화면 보기 (v78: 감지 칸도 같음 — 처리는 띠·사진) */
 .dock__fs{right:10px;bottom:10px;width:40px;height:40px;font-size:19px;font-weight:900}
 
 /* PC 헤더 [⛶ 돌려보기] */
