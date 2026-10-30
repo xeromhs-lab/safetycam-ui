@@ -192,7 +192,8 @@ SC.api = (function () {
   /* ---------------- 웹훅 (v82, 설정 › 관리 › 외부 연동) ----------------
      보내는 것: POST {url}  헤더 X-SafetyCam-Signature: sha256=HMAC(비밀키, 본문)
        본문 { type:'event.created'|'event.resolved'|'event.false', site, event:{ id, type, camera, zone, time, conf, snapshotUrl } }
-     실패하면 1분 · 5분 · 30분 뒤 다시 보냄 (3번) */
+     한 번만 보내고 다시 보내지 않음(기존 백오피스 이벤트 웹훅과 같음). 연속 실패가 임계치에 닿으면 자동 중지 → 받는 쪽이 살아나면 자동 재개.
+     같은 데이터를 백오피스 › 운영 설정 › 이벤트 웹훅에서도 봄 (고객이 만든 구독은 "고객"으로 표시) */
   /** PUT /api/webhooks/{id}  { on } */
   function toggleWebhook(id) { var w = S.get().webhooks.filter(function (x) { return x.id === id; })[0]; if (w) w.on = !w.on; return ok(w); }
   /** POST /api/webhooks  { name, url, events[] } → { id, secret } · PUT /api/webhooks/{id} */

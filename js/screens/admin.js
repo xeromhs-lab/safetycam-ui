@@ -209,7 +209,7 @@ SC.screens.admin = (function () {
           (w.last.length ? '<div class="wh__log"><span class="wh__logl">최근 보낸 기록</span>' + w.last.slice(0, 3).map(function (r) {
             var okk = r.code < 300;
             return '<span class="wh__r' + (okk ? '' : ' is-bad') + '"><b class="num">' + U.esc(r.at) + '</b>' + whEvName(r.ev) + '<em>' + (okk ? '✓ 받음' : '✗ 실패 ' + r.code) + ' · ' + r.ms + 'ms</em></span>'; }).join('') +
-            (bad ? '<span class="wh__hint">실패하면 1분·5분·30분 뒤 다시 보냅니다. 계속 실패하면 받는 쪽 주소·서버를 확인하세요.</span>' : '') + '</div>' : '') + '</div>';
+            (bad ? '<span class="wh__hint">실패한 감지는 다시 보내지 않습니다. 연속으로 실패하면 자동으로 멈추고, 받는 쪽이 살아나면 저절로 다시 보냅니다. 받는 쪽 주소·서버를 확인하세요.</span>' : '') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : (f ? '' : '<div class="empty"><b>아직 연동이 없습니다</b><span class="muted">다른 시스템이 감지를 받아야 할 때 [+ 연동 추가]</span></div>'));
   }
 
