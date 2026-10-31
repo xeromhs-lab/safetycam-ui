@@ -48,7 +48,7 @@
 | authorId, createdAt | | |
 
 ### 사용자·조직 → `docs/05`
-Member · Company · ApprovalDefault (로그인·등급 없음, 관리자 1명). 화면은 `SC.directory`로만 읽습니다. 자세히는 `docs/05`.
+Member · Company · ApprovalDefault (로그인은 고객사 공용 계정 1개, 명단의 사람은 로그인 안 함 — v84). 화면은 `SC.directory`로만 읽습니다. 자세히는 `docs/05`.
 
 ### 묶음 → `docs/06`
 반복 감지는 Incident(묶음) + Event(감지) 구조 권장.

@@ -140,7 +140,8 @@ SC.api = (function () {
   function removeRecipient(userId) { var st = S.get(); st.recipients = st.recipients.filter(function (r) { return r.userId !== userId; }); return ok(); }
 
 
-  /* ---------------- 관리: 사용자 (관리자 1명이 등록·고치기·삭제, 로그인 없음) ---------------- */
+  /* ---------------- 관리: 사용자 = 사업장 멤버 명단 (로그인은 고객사 공용 계정 1개, 명단의 사람은 로그인 안 함) ----------------
+     실제: POST /api/biz/info/selectMemberList · saveMember · deleteMember (기존 서버 그대로, 계정에 사업장 관리 M 권한 필요) */
 
   /** POST /api/members (새로) · PUT /api/members/{id}
    *  body: { name, phone, email, companyId, position } */
@@ -153,19 +154,14 @@ SC.api = (function () {
   }
   /** DELETE /api/members/{id}
    *  목록·고르기에서 빠짐. 지난 감지 기록·보고서·서명의 이름은 남김(서버는 deleted 표시만 — 지우지 않음).
-   *  알림 받을 사람에서도 빠짐. 관리자는 지울 수 없음(먼저 다른 사람을 관리자로) */
+   *  알림 받을 사람에서도 빠짐 (기존 서버는 명단에서 완전 삭제 — 지난 기록은 그때 이름을 함께 저장해 두어 남음) */
   function deleteMember(id) {
     var st = S.get(), m = st.members.filter(function (x) { return x.id === id; })[0];
-    if (!m || m.admin) return Promise.reject(new Error('admin'));
+    if (!m) return Promise.reject(new Error('none'));
     m.deleted = true;
     st.recipients = st.recipients.filter(function (r) { return r.userId !== id; });
     if (st.me.id === id) S.setMe(null);
     return ok(m);
-  }
-  /** PUT /api/site/admin { memberId } — 관리자 넘기기 (관리자는 늘 한 명) */
-  function setAdmin(id) {
-    S.get().members.forEach(function (m) { m.admin = m.id === id; });
-    return ok();
   }
   /** POST /api/companies · PUT /api/companies/{id} · DELETE /api/companies/{id}   { name, kind } */
   function saveCompany(c) { var st = S.get(); if (!c.id) { c.id = U.uid('c'); st.companies.push(c); } else Object.assign(st.companies.filter(function (x) { return x.id === c.id; })[0], c); return ok(c); }
@@ -230,7 +226,7 @@ SC.api = (function () {
     saveReport: saveReport, finishReport: finishReport, reportPdf: reportPdf,
     toggleRule: toggleRule, saveRule: saveRule, addRecipient: addRecipient, removeRecipient: removeRecipient, savePopupRules: savePopupRules, saveCameras: saveCameras,
     updateSample: updateSample, exportSamples: exportSamples,
-    saveMember: saveMember, deleteMember: deleteMember, setAdmin: setAdmin, saveCompany: saveCompany, deleteCompany: deleteCompany,
+    saveMember: saveMember, deleteMember: deleteMember, saveCompany: saveCompany, deleteCompany: deleteCompany,
     saveApprovalDefault: saveApprovalDefault, setExternalApprover: setExternalApprover,
     talkStart: talkStart, talkStop: talkStop, announce: announce, ptz: ptz,
     toggleWebhook: toggleWebhook, saveWebhook: saveWebhook, deleteWebhook: deleteWebhook, testWebhook: testWebhook,

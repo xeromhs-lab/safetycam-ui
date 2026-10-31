@@ -3,7 +3,7 @@
 
    지금 정책 (2026-10): 로그인 없음 · 사용자 등급 없음
    - 실제 쓰는 사람은 5명 안팎 (안전관리자 · 현장소장 · 감리 등)
-   - 관리자 1명이 관리 › 사용자에서 등록 · 고치기 · 삭제
+   - 설정 › 관리 › 사용자(사람 명단)에서 등록 · 고치기 · 삭제. 로그인은 고객사 공용 계정 1개 (v84: 관리자 넘기기 없앰)
    - 사용자은 모두 같은 일을 할 수 있음. 다른 점은 "관리자" 한 명만 [관리] 메뉴를 봄
    - 로그인 대신 헤더의 [사용자 ▾]에서 "지금 이 화면을 쓰는 사람"을 고름 (브라우저가 기억)
      → 위험기록의 "누가 확인·조치했나"에 이 사람이 남음
@@ -39,12 +39,11 @@ SC.directory = (function () {
     }).map(normalize);
   }
 
-  /** 할 수 있나? — 지금은 'admin'(관리 메뉴)만 구분, 나머지는 사용자이면 모두 가능 */
+  /** 할 수 있나? — v84: 사람별 구분 없음. 로그인은 고객사 공용 계정 1개라 관리 메뉴도 계정 권한(사업장 관리 M)이 정함.
+      명단의 사람은 "기록에 남는 이름"일 뿐 권한이 없음 (관리자 넘기기 없앰) */
   function can(memberId, ability) {
-    var m = byId(st().members, memberId); if (!m || m.deleted) return false;
-    return ability === 'admin' ? !!m.admin : true;
+    var m = byId(st().members, memberId); return !!m && !m.deleted;
   }
-  function admin() { return normalize(st().members.filter(function (m) { return m.admin && !m.deleted; })[0]); }
 
   /* ---------- 다른 기능에서 쓰는 후보 목록 ---------- */
   /** 처리 도킹 담당자 후보: 사용자 전부 (지금 쓰는 사람이 맨 앞) */
@@ -61,7 +60,7 @@ SC.directory = (function () {
   function companies() { return st().companies; }
 
   return {
-    member: member, members: members, can: can, admin: admin,
+    member: member, members: members, can: can,
     assignees: assignees, approvers: approvers, externalApprover: externalApprover,
     companies: companies, companyNames: companyNames, normalize: normalize
   };

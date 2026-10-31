@@ -13,7 +13,7 @@ SC.shell = (function () {
     { id: 'history',  label: '위험기록',  path: 'history/list' },   // 메뉴 이름은 4글자 이내 (docs/04)
     { id: 'reports',  label: '보고서',    path: 'reports/docs' },
     /* v73: 카메라 · 설정 · 관리를 '설정' 하나로 (메뉴 4개). 누르면 가장 자주 손대는 감지 설정부터.
-       안쪽 묶음(카메라 / 알림·화면 / 현장 / 관리=관리자만)은 SC.ui.setPage 의 왼쪽 목록(휴대폰은 칩 줄) */
+       안쪽 묶음(카메라 / 알림·화면 / 현장 / 관리=공용 계정 권한)은 SC.ui.setPage 의 왼쪽 목록(휴대폰은 칩 줄) */
     { id: 'settings', label: '설정',      path: 'cams/detail', also: ['cams', 'admin'] }
   ];
   function isOn(m, scr) { return scr === m.id || (m.also || []).indexOf(scr) >= 0; }
@@ -66,10 +66,9 @@ SC.shell = (function () {
       SC.router.go(d.path);
     },
     'ui.toast': function (d) { SC.ui.toast(d.msg); },
-    /** 지금 쓰는 사람 바꾸기 (브라우저가 기억). 관리자가 아니면 관리 메뉴에서 나감 */
+    /** 지금 쓰는 사람 바꾸기 (브라우저가 기억) — 로그인이 아니라 명단에서 이름 고르기, 기록에 이 이름이 남음 */
     'me.pick': function (d, el) {
       S.setMe(el.value);
-      if (S.get().ui.route.screen === 'admin' && !SC.directory.can(el.value, 'admin')) SC.router.go('cams/detail');   // 관리자가 아니면 설정 첫 화면으로
       S.notify(); SC.ui.toast(S.get().me.name + '님으로 사용합니다. 위험기록에 이 이름이 남습니다.');
     }
   });

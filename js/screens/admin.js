@@ -1,10 +1,9 @@
 /* =========================================================
-   screens/admin.js — 관리 (관리자 1명만 보는 메뉴)
+   screens/admin.js — 관리 (v84: 공용 계정이면 누구나 — 관리자 넘기기 없앰)
    members(사용자) · companies(업체) · approval(결재란 기본값) · training(AI 학습 데이터) · alerts(경보 팝업)
 
    지금 정책: 로그인 없음 · 사용자 등급 없음 (docs/05)
-   - 관리자 1명이 사용자을 등록 · 고치기 · 삭제. 문자 초대·가입 절차 없음 — 등록하면 바로 목록에 나옴
-   - 관리자는 늘 한 명. [이 사람을 관리자로]로 넘김
+   - 사람 명단(사업장 멤버)을 등록 · 고치기 · 삭제. 명단의 사람은 로그인하지 않음 — 기록에 남는 이름. 등록하면 바로 목록에 나옴
    - 삭제해도 지난 기록·보고서·서명의 이름은 남음 (api.deleteMember)
    ★ 사용자은 SC.directory 로만 읽고, SC.api 로만 바꿉니다.
    ========================================================= */
@@ -20,19 +19,18 @@ SC.screens.admin = (function () {
 
   /* ================= 사용자 ================= */
   function membersPane(st) {
-    var f = A(), list = D.members(f), all = D.members(), adm = D.admin();
+    var f = A(), list = D.members(f), all = D.members();
     var editing = f.editId ? memberForm(st) : '';
-    return '<div class="adm-head"><div class="adm-stats"><b>사용자 ' + all.length + '명</b><span>관리자 ' + U.esc(adm ? adm.name : '-') + '</span></div>' +
+    return '<div class="adm-head"><div class="adm-stats"><b>사용자 ' + all.length + '명</b></div>' +
         '<span class="sp"></span>' + (editing ? '' : '<button class="btn btn--pri" type="button" data-action="adm.new">+ 사용자 등록</button>') + '</div>' +
       '<div class="notice" style="margin-bottom:14px"><span>등록하면 바로 담당자 · 결재자 · 알림 받을 사람 목록에 나옵니다. 로그인·초대 문자는 없습니다. 이 화면을 쓰는 사람은 헤더 오른쪽 <span class="t-pc"><b>[이름 ▾]</b></span><span class="t-m"><b>이름 동그라미</b></span>에서 고릅니다.</span></div>' +
       (all.length > 8 ? '<div class="filters"><div class="field" style="flex:1;min-width:200px"><label for="am-q">검색</label><input id="am-q" class="inp" placeholder="이름 · 전화 · 직책 (입력 후 Enter)" value="' + U.esc(f.q) + '" data-change="adm.filter" data-k="q"></div></div>' : '') +
       /* 집중 규칙 E: 편집 칸이 열려 있으면 표는 잠금(다른 사람으로 바꾸려면 [취소]/[저장] 먼저) */
-      '<div class="adm' + (editing ? ' adm--edit' : '') + '"><div class="card tblw' + (editing ? ' is-locked' : '') + '"' + (editing ? ' title="편집을 마치거나 취소한 뒤 다른 사용자을 고를 수 있습니다"' : '') + '><table class="tbl"><thead><tr><th>이름</th><th>직책</th><th>소속</th><th>휴대폰</th><th>이메일</th><th></th></tr></thead><tbody>' +
+      '<div class="adm' + (editing ? ' adm--edit' : '') + '"><div class="card tblw' + (editing ? ' is-locked' : '') + '"' + (editing ? ' title="편집을 마치거나 취소한 뒤 다른 사용자을 고를 수 있습니다"' : '') + '><table class="tbl"><thead><tr><th>이름</th><th>직책</th><th>소속</th><th>휴대폰</th><th>이메일</th></tr></thead><tbody>' +
         (list.length ? list.map(function (m) {
           return '<tr class="' + (f.editId === m.id ? 'is-sel' : '') + '"' + (editing ? '' : ' data-action="adm.edit" data-id="' + m.id + '" tabindex="0"') + '><td><b>' + U.esc(m.name) + '</b>' + (m.id === st.me.id ? ' <span class="muted">(지금 사용 중)</span>' : '') + '</td>' +
-            '<td>' + U.esc(m.position || '-') + '</td><td>' + U.esc(m.companyName || '-') + '</td><td class="num">' + U.esc(m.phone) + '</td><td>' + U.esc(m.email || '-') + '</td>' +
-            '<td>' + (m.admin ? '<span class="perm perm--admin">관리자</span>' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:30px">사용자이 없습니다.</td></tr>') +
+            '<td>' + U.esc(m.position || '-') + '</td><td>' + U.esc(m.companyName || '-') + '</td><td class="num">' + U.esc(m.phone) + '</td><td>' + U.esc(m.email || '-') + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:30px">사용자가 없습니다.</td></tr>') +
       '</tbody></table></div>' + editing + '</div>';
   }
 
@@ -40,7 +38,7 @@ SC.screens.admin = (function () {
   function memberForm(st) {
     var f = A(), m = f.draft, isNew = f.editId === 'new', err = f.errs || [];
     var bad = function (k) { return err.indexOf(k) >= 0 ? ' is-err' : ''; };
-    return '<aside class="adm-panel" data-flip="admp" data-flip-in="' + pDir() + '" aria-label="사용자 편집"><div class="adm-panel__h"><b class="h2">' + (isNew ? '사용자 등록' : U.esc(m.name)) + '</b>' + (m.admin ? ' <span class="perm perm--admin">관리자</span>' : '') +
+    return '<aside class="adm-panel" data-flip="admp" data-flip-in="' + pDir() + '" aria-label="사용자 편집"><div class="adm-panel__h"><b class="h2">' + (isNew ? '사용자 등록' : U.esc(m.name)) + '</b>' +
         '<button class="x" type="button" data-action="adm.cancel" aria-label="닫기">×</button></div>' +
       '<div class="adm-panel__b' + (err.length ? ' errs-shake' + (f.errAt % 2) : '') + '">' +
         '<div class="field"><label for="mf-name">이름 <span class="req-tag">필수</span></label><input id="mf-name" class="inp' + bad('name') + '" value="' + U.esc(m.name || '') + '" data-input="adm.field" data-k="name"></div>' +
@@ -50,9 +48,7 @@ SC.screens.admin = (function () {
         '<div class="field"><label for="mf-position">직책</label><input id="mf-position" class="inp" value="' + U.esc(m.position || '') + '" data-input="adm.field" data-k="position" placeholder="예: 현장소장"></div></div>' +
         (err.length ? '<div class="req-msg">이름과 휴대폰은 꼭 넣어 주세요 (알림 문자를 받는 번호)</div>' : '') +
         '<p class="muted" style="font-size:.88em;margin:0">직책은 보고서 결재란·위험기록에 이름과 함께 보입니다.</p>' +
-        (isNew ? '' : (m.admin ? '<div class="boxrow"><span><b>관리자</b><br><span class="muted" style="font-size:.88em">설정의 관리 묶음(사용자·업체·결재란 등)은 이 사람만 봅니다. 다른 사람에게 넘기려면 그 사람을 열고 [관리자로]를 누르세요</span></span></div>'
-          : '<div class="boxrow"><span><b>이 사람을 관리자로</b><br><span class="muted" style="font-size:.88em">관리자는 한 명입니다. 넘기면 ' + U.esc((D.admin() || {}).name || '') + '님은 일반 사용자이 됩니다</span></span><button class="btn btn--sm" type="button" data-action="adm.makeAdmin" data-id="' + m.id + '">관리자로</button></div>' +
-            '<div class="boxrow"><span><b>삭제</b><br><span class="muted" style="font-size:.88em">목록에서 빠지고 알림도 멈춥니다. 지난 위험기록·보고서의 이름은 남습니다</span></span>' +
+        (isNew ? '' : ('<div class="boxrow"><span><b>삭제</b><br><span class="muted" style="font-size:.88em">목록에서 빠지고 알림도 멈춥니다. 지난 위험기록·보고서의 이름은 남습니다</span></span>' +
               '<button class="btn btn--sm btn--del" type="button" data-action="adm.deleteAsk" data-id="' + m.id + '">삭제</button></div>')) +
       '</div>' +
       '<div class="adm-panel__f"><span class="sp"></span><button class="btn btn--lg btn--ghost" type="button" data-action="adm.cancel">취소</button>' +
@@ -215,7 +211,6 @@ SC.screens.admin = (function () {
 
   function render(root) {
     var st = S.get(), sub = st.ui.route.sub || 'members';
-    if (!D.can(st.me.id, 'admin')) { root.innerHTML = UI.setPage(st, '', '<div class="empty"><b>관리자만 볼 수 있습니다</b><span class="muted">왼쪽 설정 메뉴에서 다른 항목을 고르세요.</span></div>'); return; }
     var pane = { members: membersPane, companies: companiesPane, approval: approvalPane, training: trainingPane, alerts: alertsPane, webhooks: webhooksPane }[sub] || membersPane;
     root.innerHTML = UI.setPage(st, 'admin/' + ({ members: 1, companies: 1, approval: 1, training: 1, alerts: 1, webhooks: 1 }[sub] ? sub : 'members'), pane(st));   // 설정 틀 공통 (v73)
   }
@@ -286,7 +281,6 @@ SC.screens.admin = (function () {
       m.name = m.name.trim(); m.phone = m.phone.trim();
       SC.api.saveMember(m).then(function (r) { closePanel(function () { A().editId = null; A().draft = null; A().errs = []; S.notify(); UI.flash('#screen-admin tr[data-id="' + r.id + '"]'); }); saved(isNew ? r.name + '님을 등록했습니다. 담당자·결재자 목록에 바로 나옵니다.' : '저장했습니다.'); });
     },
-    'adm.makeAdmin': function (d) { SC.api.setAdmin(d.id).then(function () { A().draft.admin = true; S.notify(); saved(S.sel.user(d.id).name + '님이 관리자가 되었습니다.'); }); },
     /* 삭제: 공통 확인창(빨간 제목·빨간 버튼) — 예전 줄 안 [정말 삭제] 두 번 누르기 대신 */
     'adm.deleteAsk': function (d) {
       var n = S.sel.user(d.id).name;

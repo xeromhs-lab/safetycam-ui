@@ -56,10 +56,10 @@ SC.store = (function () {
     };
   }
 
-  /** 지금 쓰는 사람 정하기: 고른 적 있으면 그 사람, 없거나 삭제됐으면 관리자 */
+  /** 지금 쓰는 사람 정하기: 고른 적 있으면 그 사람, 없거나 삭제됐으면 명단 첫 사람 */
   function setMe(id) {
     var list = state.members.filter(function (x) { return !x.deleted; });
-    var m = list.filter(function (x) { return x.id === id; })[0] || list.filter(function (x) { return x.admin; })[0] || list[0];
+    var m = list.filter(function (x) { return x.id === id; })[0] || list[0];
     state.me = { id: m.id, name: m.name, role: m.position || '' };
     U.storage.set('sc.me', m.id);
   }

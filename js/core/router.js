@@ -11,7 +11,7 @@
      #/settings/screen          설정 › 관제 화면
      #/settings/site            설정 › 현장 정보·도면
      #/settings/link            설정 › 안전톡 연동
-     #/admin/{members,org,sites,roles,approval,training,alerts,link}   관리 (관리자만)
+     #/admin/{members,org,sites,roles,approval,training,alerts,link}   관리 (공용 계정 권한)
    주소가 없는 것: 감지 처리 도킹(store.ui.dock, 어느 페이지 위에서나 열림) · 보고서 작성(store.ui.wizard) · 경보
    옛 주소(#/inbox, #/records/…, #/work/…)는 새 자리로 바꿔 줌
    ========================================================= */

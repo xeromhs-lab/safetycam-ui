@@ -317,7 +317,7 @@ SC.ui = (function () {
       }).join('') + '</div>';
     }).join('');
     return '<div class="scroll"><div class="page">' +
-      '<div class="page-head"><div><h1 class="h1">설정</h1><p>카메라 감지 · 알림 받을 사람 · 관제 화면 · 현장 정보' + (SC.directory.can(st.me.id, 'admin') ? ' · 관리(관리자)' : '') + '를 정합니다. 한 번 맞춰 두면 자주 바꾸지 않는 것들입니다.</p></div></div>' +
+      '<div class="page-head"><div><h1 class="h1">설정</h1><p>카메라 감지 · 알림 받을 사람 · 관제 화면 · 현장 정보' + ' · 관리' + '를 정합니다. 한 번 맞춰 두면 자주 바꾸지 않는 것들입니다.</p></div></div>' +
       '<div class="set"><nav class="set__nav" aria-label="설정 메뉴">' + nav + '</nav><div class="set__pane">' + pane + '</div></div></div></div>';
   }
 

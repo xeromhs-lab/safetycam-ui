@@ -51,7 +51,7 @@ SC.mock = {
   ],
 
   /* ======================================================
-     사용자 (관리 › 사용자에서 관리자 1명이 등록·고치기·삭제)
+     사용자 (관리 › 사용자 = 사람 명단, 공용 계정이면 누구나 등록·고치기·삭제)
      지금 정책: 로그인 없음 · 등급 없음 · 실제 쓰는 사람 5명 안팎 (docs/05)
      ★ 화면은 이 배열을 직접 읽지 않고 반드시 SC.directory 를 거칩니다.
      ====================================================== */
@@ -64,9 +64,9 @@ SC.mock = {
     { id: 'c4', name: '감리단',   kind: 'supervisor' }
   ],
 
-  /** 사용자 { id, name, phone, email, companyId, position(직책), admin(관리자 1명), deleted(삭제 — 지난 기록 이름 유지용) } */
+  /** 사용자 { id, name, phone, email, companyId, position(직책), deleted(삭제 — 지난 기록 이름 유지용) } */
   members: [
-    { id: 'u1', name: '테스트01', phone: '010-1111-0001', email: 'test01@example.com', companyId: 'c1', position: '안전관리자', admin: true },
+    { id: 'u1', name: '테스트01', phone: '010-1111-0001', email: 'test01@example.com', companyId: 'c1', position: '안전관리자' },
     { id: 'u4', name: '박OO',     phone: '010-1111-0004', email: '',                   companyId: 'c1', position: '현장소장' },
     { id: 'u6', name: '정OO',     phone: '010-1111-0006', email: '',                   companyId: 'c1', position: '공무 담당' },
     { id: 'u5', name: '최OO',     phone: '010-4444-0005', email: 'choi@example.com',   companyId: 'c4', position: '감리원' },
