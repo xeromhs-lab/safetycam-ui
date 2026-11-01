@@ -180,6 +180,7 @@ SC.camview = (function () {
   function enterFS() {
     var m = mode();
     if (m === 'api') {
+      if (fsEl()) return;   // v86 관제실 모드로 이미 꽉 찬 화면 → 그대로 씀 (닫을 때도 건드리지 않음, fsOn = false)
       var el = root, p = null;
       try { p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); } catch (e) {}
       Promise.resolve(p).then(function () {
@@ -195,14 +196,14 @@ SC.camview = (function () {
   }
   function exitFS() {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-    if (fsEl()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+    if (fsEl() && fsEl() !== document.documentElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }   // v86 보기 창이 켠 꽉 찬 화면만 끔 (관제실 모드 = 문서 전체 꽉 찬 화면은 그대로)
     fsOn = false;
   }
   function onFsChange() { if (root && fsOn && !fsEl()) { fsOn = false; close(); } }   // 시스템에서 전체화면을 끄면(뒤로·Esc) 보기도 닫음
   function onKey(ev) {
     if (!root) return;
     if (ev.key === 'ArrowRight') { move(1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { move(-1); ev.preventDefault(); }
-    else if (ev.key === 'Escape' && !fsEl()) { close(); }
+    else if (ev.key === 'Escape' && (!fsEl() || fsEl() === document.documentElement)) { close(); }   // v86 관제실 꽉 찬 화면 위에서 열린 보기도 Esc 로 닫힘
   }
   /** 문서가 밀려 있으면 0 으로 (아이폰: 돌렸다 돌아오면 문서가 밀린 채 남아 누르는 자리가 어긋남) */
   function unshift() { try { if (scrollX || scrollY) scrollTo(0, 0); var se = document.scrollingElement; if (se && (se.scrollTop || se.scrollLeft)) { se.scrollTop = 0; se.scrollLeft = 0; } } catch (e) {} }

@@ -165,7 +165,7 @@ SC.screens.live = (function () {
       '<div class="pager">' + pbtn(st, p, -1) + '<span class="num">' + (p + 1) + ' / ' + pages(st) + '</span>' + pbtn(st, p, 1) + '</div>' +
       '<button type="button" class="btn btn--sm' + (st.ui.patrol ? ' is-on' : '') + '" data-action="live.patrol" aria-pressed="' + st.ui.patrol + '" title="10초마다 다음 화면으로">순찰</button>' +
       /* v76 관제실 모드: 대형 모니터·야간용 어두운 고대비 (관제 화면만). 이 모니터(브라우저)가 기억 */
-      '<button type="button" class="btn btn--sm gnb__ctrl' + (st.ui.ctrl ? ' is-on' : '') + '" data-action="live.ctrl" aria-pressed="' + !!st.ui.ctrl + '" title="관제실 모드 — 어두운 고대비 (대형 모니터·야간)">' + CTRL + '<span class="gnb__ctrll">관제실</span></button>' +
+      '<button type="button" class="btn btn--sm gnb__ctrl' + (st.ui.ctrl ? ' is-on' : '') + '" data-action="live.ctrl" aria-pressed="' + !!st.ui.ctrl + '" title="관제실 모드 — 꽉 찬 화면 + 어두운 고대비 (대형 모니터·야간)">' + CTRL + '<span class="gnb__ctrll">관제실</span></button>' +
       /* 전체화면 돌려보기: 감지 있는 카메라부터 한 대씩 전체화면 (휴대폰은 목록 맨 위 줄에) */
       '<button type="button" class="btn btn--sm gnb__fsp" data-action="cam.patrol" title="전체화면 돌려보기 — 감지 있는 카메라부터" aria-label="전체화면 돌려보기">' + FS + '<span class="gnb__fspl">돌려보기</span></button>';
   }
@@ -250,6 +250,35 @@ SC.screens.live = (function () {
     setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
   }
 
+  /* ---------- v86 관제실 모드 = 어둡게 + 꽉 찬 화면 (브라우저 주소창·탭까지 가림) ----------
+     - [관제실]을 켜면 문서 전체를 꽉 찬 화면으로 (머리줄·분할·알약은 그대로 보임). 끄면 원래대로
+     - Esc 등으로 꽉 찬 화면에서 나오면 관제실 모드도 같이 꺼짐 — 스위치 하나 = 상태 하나
+     - 새로 고침·다시 켬: 브라우저 규칙상 꽉 찬 화면은 사람이 눌러야 켜짐 → 어두운 화면으로 열고, 화면을 처음 누를 때 꽉 찬 화면
+     - 아이폰(사파리)은 문서 꽉 찬 화면이 없어 어둡게만. 영상 전체화면 보기(ui/camview.js)는 이미 꽉 찬 화면이면 그대로 씀 */
+  var ctrlFs = false;
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function fsOK() { var d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+  function ctrlFsEnter() {
+    if (!fsOK() || fsEl()) return;
+    var d = document.documentElement, p = null; ctrlFs = true;
+    try { p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen(); } catch (e) { ctrlFs = false; }
+    Promise.resolve(p).catch(function () { ctrlFs = false; });
+  }
+  function ctrlFsExit() {
+    var was = ctrlFs; ctrlFs = false;
+    if (was && fsEl() === document.documentElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+  }
+  function onCtrlFs() {
+    if (!ctrlFs || fsEl()) return;
+    ctrlFs = false;
+    if (SC.camview && SC.camview.isOpen()) SC.camview.close();   // Esc 는 브라우저가 먼저 가져감 → 열려 있던 영상 보기도 같이 닫음
+    if (S.get().ui.ctrl) { U.storage.set('sc.ctrl', false); S.ui({ ctrl: false }); UI.toast('꽉 찬 화면에서 나와 관제실 모드를 껐습니다.'); }
+  }
+  document.addEventListener('fullscreenchange', onCtrlFs); document.addEventListener('webkitfullscreenchange', onCtrlFs);
+  /* 관제실을 켜 둔 채 다시 열었으면: 처음 누를 때 꽉 찬 화면 (누른 동작은 그대로 진행) */
+  document.addEventListener('pointerdown', function () { var st = S.get(); if (st && st.ui.ctrl && st.ui.route.screen === 'live' && !fsEl() && !mobile()) ctrlFsEnter(); }, true);
+  setTimeout(function () { var st = S.get(); if (st && st.ui.ctrl && st.ui.route.screen === 'live' && fsOK() && !fsEl() && !mobile()) UI.toast('관제실 모드: 화면을 한 번 누르면 꽉 찬 화면이 됩니다.'); }, 1200);
+
   SC.actions.register({
     /** 헤더 [⚠ 조치 필요] — 가장 오래된 확인 필요 카메라로 찾아가기. 15초 안에 다시 누르면 다음 카메라.
      *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 영상 띠가 스르륵 (render 의 track) ④ 칸이 3번 깜빡. 처리는 칸을 눌러서 */
@@ -267,7 +296,11 @@ SC.screens.live = (function () {
     'live.layout': function (d) { S.ui({ prevLayout: null }, true); moveTiles(function () { setLayout(+d.n); }); },
     'live.zone': function (d, el) { moveTiles(function () { S.ui({ zone: d.v != null ? d.v : el.value, page: 0 }); }); },
     'live.page': function (d) { var st = S.get(), n = pages(st), to = Math.min(st.ui.page, n - 1) + +d.d; if (to < 0 || to >= n) return; S.ui({ page: to }); },
-    'live.ctrl': function () { var on = !S.get().ui.ctrl; U.storage.set('sc.ctrl', on); S.ui({ ctrl: on }); UI.toast(on ? '관제실 모드: 영상 사이·머리줄이 어두워지고 띠 글자가 커집니다. 이 모니터가 기억합니다.' : '밝은 화면으로 돌아왔습니다.'); },
+    'live.ctrl': function () {
+      var on = !S.get().ui.ctrl; U.storage.set('sc.ctrl', on); S.ui({ ctrl: on });
+      if (on) ctrlFsEnter(); else ctrlFsExit();
+      UI.toast(on ? '관제실 모드: 화면을 꽉 채우고 어둡게 바꿉니다. 끄려면 [관제실]을 다시 누르거나 Esc. 이 모니터가 기억합니다.' : '밝은 화면으로 돌아왔습니다.');
+    },
     /* v82 PTZ (1분할 · 이동형) */
     'ptz.noop': function () {},
     'ptz.fold': function () { ptzFold = !ptzFold; U.storage.set('sc.ptzFold', ptzFold); S.notify(); },
