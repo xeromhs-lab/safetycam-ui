@@ -53,6 +53,7 @@ SC.shell = (function () {
         '<label class="gnb__user" title="지금 이 화면을 쓰는 사람 (위험기록에 이 이름이 남습니다)"><span class="gnb__av">' + U.esc(st.me.name[0]) + '</span>' +
           '<select class="gnb__who" data-change="me.pick" aria-label="지금 쓰는 사람">' + SC.directory.members().map(function (m) {
             return '<option value="' + m.id + '"' + (m.id === st.me.id ? ' selected' : '') + '>' + U.esc(m.name) + (m.position ? ' · ' + U.esc(m.position) : '') + '</option>'; }).join('') + '</select></label>' +
+        '<span class="gnb__corp" title="만든 회사 (주)아와소프트">' + SC.brand.company(15) + '</span>' +   // v89 회사 로고 = 헤더 맨 오른쪽 (누르기 없음)
       '</div>';
     if (oldNav) { var nn = root.querySelector('.gnb__nav'); oldNav.innerHTML = nn.innerHTML; nn.replaceWith(oldNav); }
   }
