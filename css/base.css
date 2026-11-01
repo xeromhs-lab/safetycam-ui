@@ -65,8 +65,8 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
 .gnb__cnt{position:absolute;left:100%;top:-9px;margin-left:1px;min-width:19px;padding:0 5px;border-radius:10px;background:var(--st-open);color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--hdr)}
 .gnb__warn{position:absolute;left:100%;top:-3px;margin-left:2px;width:8px;height:8px;border-radius:50%;background:var(--st-open);box-shadow:0 0 0 2px var(--hdr)}
 .gnb__nav button.is-on .gnb__cnt,.gnb__nav button.is-on .gnb__warn{box-shadow:0 0 0 2px var(--hdr-on)}
-.gnb__tools{display:flex;align-items:center;gap:8px;margin-left:14px;padding-left:14px;border-left:1px solid var(--line)}   /* 메뉴 바로 옆에 고정 (오른쪽 알약 길이가 바뀌어도 안 움직임) */
-.gnb__right{margin-left:auto;padding-left:8px;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.gnb__tools{display:flex;align-items:center;gap:8px;margin-left:20px;padding-left:20px;border-left:1px solid var(--line)}   /* 메뉴 바로 옆에 고정 (오른쪽 알약 길이가 바뀌어도 안 움직임) */
+.gnb__right{margin-left:auto;padding-left:12px;min-width:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .gnb__alert{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:0;border-radius:999px;background:var(--st-open);color:#fff;font-weight:900;font-size:1.02em}
 .gnb__alert:hover{background:var(--st-open-ink)}
 .gnb__alert small{font-weight:700;opacity:.92;font-size:.86em;padding-left:8px;border-left:1px solid rgba(255,255,255,.45)}
@@ -75,7 +75,7 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
 .gnb__clock{font-weight:900;font-size:1.3em;margin:0 2px}
 .gnb__user{display:flex;align-items:center;gap:6px;font-weight:700;border-radius:8px;padding:2px 2px 2px 4px}
 .gnb__user:hover{background:var(--panel2)}
-.gnb__who{border:0;background:transparent;font-weight:800;font-size:1em;max-width:150px;padding:4px 2px;cursor:pointer;color:var(--hdr-ink)}
+.gnb__who{border:0;background:transparent;font-weight:800;font-size:1em;max-width:170px;padding:4px 2px;cursor:pointer;color:var(--hdr-ink)}
 .gnb__av{width:30px;height:30px;border-radius:50%;background:var(--pri-wash);color:var(--pri-dk);display:grid;place-items:center;font-weight:900;font-size:.85em}
 .pager{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--ink)}
 /* 넘기기: 누를 수 있으면 파란 테두리·파란 화살표, 끝(못 감)이면 회색 바탕·회색 화살표 — 한눈에 구분 */
@@ -93,12 +93,17 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
    반응형 — 기준 해상도 1920×1080 (FHD). 여기서 줄어들 때 덜 중요한 것부터 접습니다.
    1920 기준 ▸ 1600 ▸ 1440 ▸ 1366 ▸ 1280 ▸ 1100(태블릿) 순서. 새 화면도 이 단계를 따르세요.
    ========================================================= */
-/* v89: 자리가 모자라면 사람 이름 칸이 먼저 줄어듦(말줄임) — 로고·알림·시계는 그대로 */
-@media (min-width:1880px){ .gnb__right>*{flex:none} .gnb__right>.gnb__user{flex:0 1 auto;min-width:0} .gnb__user .gnb__who{min-width:48px;text-overflow:ellipsis;overflow:hidden} }   /* 로고가 보이는 폭에서만 */
-/* v89 만든 회사 로고 (주)아와소프트 — 헤더 맨 오른쪽, 사용자 이름 오른쪽에 얇은 선으로 나눔. 누르기 없음 */
-.gnb__corp{flex:none;display:flex;align-items:center;margin-left:0;padding-left:8px;border-left:1px solid var(--hdr-line)}
-.gnb__corp img{display:block;height:15px;width:auto}
-@media (max-width:1879px){ .gnb__corp{display:none} }   /* 1920 대형 모니터에서만 — 그보다 좁으면(노트북·윈도 배율 125%·휴대폰) 사람 이름 칸이 너무 줄어 숨김 */
+/* v90 회사 로고 (주)아와소프트 — 헤더가 아니라 화면마다 빈자리에 (ui/brand.js mark). 누르기 없음, 원본 색 */
+.corp-mark{display:flex;align-items:center;pointer-events:none;user-select:none}
+.corp-mark img{display:block;width:auto}
+.corp-mark--page{margin-left:auto;align-self:flex-start;padding-top:4px}          /* 위험기록·설정: 제목 줄 오른쪽 위 = 헤더 사람 이름 아래 빈자리 */
+.corp-mark--page img{height:24px}
+.corp-mark--rep{justify-content:flex-end;margin-top:22px;padding:0 4px 8px}       /* 보고서: 오른쪽 목록 맨 아래 오른쪽 */
+.corp-mark--rep img{height:22px}
+.corp-mark--live{justify-content:center;padding:12px 14px 14px;border-top:1px solid var(--line)}   /* 관제: 카메라 목록 맨 아래 */
+.corp-mark--live img{height:20px}
+html.is-ctrl .corp-mark--live img{filter:brightness(0) invert(1);opacity:.6}   /* 관제실(검은 목록): 흰색 한 가지 */
+@media (max-width:600px){ .corp-mark--page{display:none} }   /* 휴대폰: 제목 줄이 좁아 숨김 (보고서 아래는 그대로) */
 html.is-ctrl .gnb__corp img{filter:brightness(0) invert(1);opacity:.7}   /* 관제실(검은 헤더): 남색 글자가 안 보여 흰색 한 가지로 */
 @media (max-width:1800px){ :root{--gnb-item:100px} .pager__lbl{display:none} .pager button{padding:0 7px} .gnb__alert small{display:none} .gnb__cam .gnb__lbl{display:none} .gnb__who{max-width:120px} }
 @media (max-width:1600px){ :root{--gnb-item:92px} .gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:block} .gnb__ico{display:none} .gnb__who{max-width:96px} .gnb__tools{margin-left:10px;padding-left:10px} .gnb__alert small{display:none} }

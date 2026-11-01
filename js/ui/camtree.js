@@ -2,7 +2,7 @@
    ui/camtree.js — 관제 왼쪽 카메라 목록 (v85, A안)
 
    현장은 카메라가 많지 않아 평소엔 영상 벽만 보이게 두고, 필요할 때만 여는 목록.
-   - 스위치: 관제 도구 줄 맨 앞 [▤ 목록] 버튼 (v89: 회사 로고 자리 때문에 글자를 '목록'으로, 마우스를 올리면 '카메라 목록 열기') (구역 고르기 [전체 ▾] 바로 왼쪽, 순찰·관제실과 같은 모양) — v87
+   - 스위치: 관제 도구 줄 맨 앞 [카메라 목록] 버튼 (구역 고르기 [전체 ▾] 바로 왼쪽, 순찰·관제실과 같은 모양) — v87
        v85 는 로고 앞이었으나 관제에서만 생겨 로고·메뉴가 화면마다 밀림 → 관제 전용 버튼은 관제 도구 줄에 (메뉴 자리 고정)
    - 기본 = 닫힘. 열면 0.42초(--ms)에 스르륵 나오고 영상 벽이 그만큼 줄어듦 (.app__body 가로 배치라 자동)
    - 한 번 열어 두면 이 모니터가 기억 (관제실 모드처럼 sc.tree)
@@ -28,7 +28,7 @@ SC.camtree = (function () {
 
   /** 관제 도구 줄 맨 앞 스위치 (screens/live.js tools 가 넣음). 좁은 PC(≤1366)는 아이콘만 — 관제실·돌려보기와 같음 */
   function switchHtml() {
-    return '<button type="button" class="btn btn--sm gnb__tree' + (on ? ' is-on' : '') + '" data-action="tree.toggle" aria-pressed="' + on + '" aria-controls="ctree" title="' + label() + '">' + IC + '<span class="gnb__treel">목록</span></button>';
+    return '<button type="button" class="btn btn--sm gnb__tree' + (on ? ' is-on' : '') + '" data-action="tree.toggle" aria-pressed="' + on + '" aria-controls="ctree" title="' + label() + '">' + IC + '<span class="gnb__treel">카메라 목록</span></button>';
   }
 
   function match(c) { return !q || (c.name + ' ' + S.sel.zoneName(c.zone)).toLowerCase().indexOf(q.toLowerCase()) >= 0; }
@@ -66,7 +66,7 @@ SC.camtree = (function () {
       '<div class="ctree__hd">' + IC + '<b>카메라 목록</b><small>' + st.cameras.length + '대</small><button type="button" class="ctree__x" data-action="tree.toggle" aria-label="카메라 목록 닫기" title="닫기">' + BACK + '</button></div>' +
       '<input class="ctree__q" type="search" data-input="tree.q" placeholder="카메라 이름 찾기" aria-label="카메라 이름 찾기" value="' + U.esc(q) + '">' +
       '<div class="ctree__body">' + h + '</div>' +
-      '<div class="ctree__ft"><span><i class="ctree__lg-see"></i>지금 화면에 보이는 카메라</span><span><i class="ctree__lg st-open"></i>확인 필요</span><span><i class="ctree__lg st-doing"></i>조치 중</span></div></div>';
+      '<div class="ctree__ft"><span><i class="ctree__lg-see"></i>지금 화면에 보이는 카메라</span><span><i class="ctree__lg st-open"></i>확인 필요</span><span><i class="ctree__lg st-doing"></i>조치 중</span></div>' + SC.brand.mark('live') + '</div>';
   }
 
   /** app.js render 마다 불림. 같은 내용이면 손대지 않음 (스크롤·찾기 칸 글자 유지) */

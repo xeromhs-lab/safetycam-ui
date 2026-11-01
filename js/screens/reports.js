@@ -82,7 +82,7 @@ SC.screens.reports = (function () {
         '<div class="rlist" data-flip="list">' + (list.length ? groups.map(function (m) {
           return '<div class="rlist__m">' + m.slice(0, 4) + '년 ' + (+m.slice(5)) + '월 <span>' + gm[m].length + '건</span></div>' + gm[m].map(function (r) { return item(r, cur, title); }).join('');
         }).join('') : '<p class="muted" style="padding:10px 2px">조건에 맞는 보고서가 없습니다.</p>') + '</div>' +
-      '</div></div>';
+      SC.brand.mark('rep') + '</div></div>';   // v90 회사 로고 = 오른쪽 목록 맨 아래
   }
   /* 휴대폰 찾기 (v71 · 감지 목록과 같은 공통 모듈 UI.cond): 상태 칩 한 줄 + [깔때기 조건 N] → 기간·양식은 "조회 조건" 판.
      바꾼 조건은 작은 태그(✕). 위 줄은 목록을 내려도 붙어 있음. PC 는 위 rfind 그대로 */

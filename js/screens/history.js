@@ -270,7 +270,7 @@ SC.screens.history = (function () {
   function render(root) {
     var st = S.get(), sub = ['analysis', 'stats'].indexOf(st.ui.route.sub) >= 0 ? st.ui.route.sub : 'list';
     root.innerHTML = '<div class="scroll"><div class="page">' +
-      '<div class="page-head"><div><h1 class="h1">위험기록</h1><p>감지된 일을 찾아보고, 남은 일을 그 자리에서 처리하고, 여러 건을 보고서로 묶습니다.</p></div></div>' +
+      '<div class="page-head"><div><h1 class="h1">위험기록</h1><p>감지된 일을 찾아보고, 남은 일을 그 자리에서 처리하고, 여러 건을 보고서로 묶습니다.</p></div>' + SC.brand.mark('page') + '</div>' +
       '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (sub === t[0]) + '" class="' + (sub === t[0] ? 'is-on' : '') + '" data-action="nav.go" data-path="history/' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (sub === 'analysis' ? analysisTab(st) : sub === 'stats' ? statsTab(st) : listTab(st)) + '</div></div>';
     syncSheet();   // 조회 조건 판: 새로 그리지 않고 안쪽만 맞춤
