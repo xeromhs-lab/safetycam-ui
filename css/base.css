@@ -75,7 +75,7 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
 .gnb__clock{font-weight:900;font-size:1.3em;margin:0 2px}
 .gnb__user{display:flex;align-items:center;gap:6px;font-weight:700;border-radius:8px;padding:2px 2px 2px 4px}
 .gnb__user:hover{background:var(--panel2)}
-.gnb__who{border:0;background:transparent;font-weight:800;font-size:1em;max-width:170px;padding:4px 2px;cursor:pointer;color:var(--hdr-ink)}
+.gnb__who{border:0;background:transparent;font-weight:800;font-size:1em;max-width:160px;padding:4px 2px;cursor:pointer;color:var(--hdr-ink)}
 .gnb__av{width:30px;height:30px;border-radius:50%;background:var(--pri-wash);color:var(--pri-dk);display:grid;place-items:center;font-weight:900;font-size:.85em}
 .pager{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--ink)}
 /* 넘기기: 누를 수 있으면 파란 테두리·파란 화살표, 끝(못 감)이면 회색 바탕·회색 화살표 — 한눈에 구분 */
@@ -93,6 +93,12 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
    반응형 — 기준 해상도 1920×1080 (FHD). 여기서 줄어들 때 덜 중요한 것부터 접습니다.
    1920 기준 ▸ 1600 ▸ 1440 ▸ 1366 ▸ 1280 ▸ 1100(태블릿) 순서. 새 화면도 이 단계를 따르세요.
    ========================================================= */
+/* v92 관제 화면 헤더 맨 오른쪽 회사 로고 (관제는 영상이 꽉 차 빈자리가 헤더뿐). 1900 이상에서만, 자리가 모자라면 사람 이름이 먼저 말줄임 */
+.gnb__corp{flex:none;display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--hdr-line);pointer-events:none}
+.gnb__corp img{display:block;height:16px;width:auto}
+html.is-ctrl .gnb__corp img{filter:brightness(0) invert(1);opacity:.7}
+@media (min-width:1900px){ .gnb__right>*{flex:none} .gnb__right>.gnb__user{flex:0 1 auto;min-width:0} .gnb__user .gnb__who{min-width:48px;text-overflow:ellipsis;overflow:hidden} }
+@media (max-width:1899px){ .gnb__corp{display:none} .gnb__who{max-width:128px} }   /* 로고는 1920 대형 모니터(관제 기준)에서만 */
 /* v90 회사 로고 (주)아와소프트 — 헤더가 아니라 화면마다 빈자리에 (ui/brand.js mark). 누르기 없음, 원본 색 */
 .corp-mark{display:flex;align-items:center;pointer-events:none;user-select:none}
 .corp-mark img{display:block;width:auto}
@@ -104,7 +110,6 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
 .corp-mark--live img{height:20px}
 html.is-ctrl .corp-mark--live img{filter:brightness(0) invert(1);opacity:.6}   /* 관제실(검은 목록): 흰색 한 가지 */
 @media (max-width:600px){ .corp-mark--page{display:none} }   /* 휴대폰: 제목 줄이 좁아 숨김 (보고서 아래는 그대로) */
-html.is-ctrl .gnb__corp img{filter:brightness(0) invert(1);opacity:.7}   /* 관제실(검은 헤더): 남색 글자가 안 보여 흰색 한 가지로 */
 @media (max-width:1800px){ :root{--gnb-item:100px} .pager__lbl{display:none} .pager button{padding:0 7px} .gnb__alert small{display:none} .gnb__cam .gnb__lbl{display:none} .gnb__who{max-width:120px} }
 @media (max-width:1600px){ :root{--gnb-item:92px} .gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:block} .gnb__ico{display:none} .gnb__who{max-width:96px} .gnb__tools{margin-left:10px;padding-left:10px} .gnb__alert small{display:none} }
 @media (max-width:1440px){ :root{--gnb-item:80px;--gnb-fs:15px} .gnb__nav .gnb__cnt{font-size:0;min-width:9px;width:9px;height:9px;padding:0;top:-3px;line-height:0} .gnb__clock{display:none} .gnb__who{max-width:72px} .pager button{min-width:32px;padding:0 5px} .pager>span{width:48px} .gnb__who{max-width:90px} .gnb__alert small{display:none} }
