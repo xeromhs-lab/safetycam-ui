@@ -34,7 +34,7 @@ SC.shell = (function () {
     var tools = SC.screens[scr] && SC.screens[scr].tools ? SC.screens[scr].tools(st) : '';
     /* 휴대폰 탭 바: 다시 그려도 탭 바 상자 자체는 그대로 둠(안의 버튼만 바꿈) — 누르고 있던 움직임이 끊기지 않게 */
     var oldNav = root.querySelector('.gnb__nav');
-    root.innerHTML = (SC.camtree ? SC.camtree.switchHtml(st) : '') +   // v85 카메라 목록 스위치 (관제에서만, 로고 앞)
+    root.innerHTML =
       '<a class="gnb__logo" href="#/live" aria-label="안전캠 홈">' + SC.brand.logo(34) + '</a>' +
       '<nav class="gnb__nav" aria-label="주 메뉴">' + MENU.map(function (m) {
         var on = isOn(m, scr);

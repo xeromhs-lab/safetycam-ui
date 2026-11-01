@@ -158,7 +158,8 @@ SC.screens.live = (function () {
   function tools(st) {
     var zones = [['all', '전체']].concat(st.zones.map(function (z) { return [z.id, z.name]; })).concat([['fav', '★ 즐겨찾기']]);
     var p = Math.min(st.ui.page, pages(st) - 1);
-    return '<span class="gnb__all" title="전체 영상 ' + st.cameras.length + '대">전체 영상 <b class="num">' + st.cameras.length + '</b></span>' +   /* 휴대폰만 보임 (구역 고르기 대신) */
+    return (SC.camtree ? SC.camtree.switchHtml(st) : '') +   /* v87 카메라 목록 스위치 = 관제 도구 줄 맨 앞 (메뉴 자리 고정) */
+      '<span class="gnb__all" title="전체 영상 ' + st.cameras.length + '대">전체 영상 <b class="num">' + st.cameras.length + '</b></span>' +   /* 휴대폰만 보임 (구역 고르기 대신) */
       '<select class="inp gnb__sel" data-change="live.zone" aria-label="구역">' + zones.map(function (z) { return '<option value="' + U.esc(z[0]) + '"' + (st.ui.zone === z[0] ? ' selected' : '') + '>' + U.esc(z[1]) + '</option>'; }).join('') + '</select>' +
       '<div class="seg" role="group" aria-label="분할">' + LAYOUTS.map(function (n) { return '<button type="button" class="' + (per(st) === n ? 'is-on' : '') + '" data-action="live.layout" data-n="' + n + '" aria-label="' + n + '분할">' + n + '</button>'; }).join('') + '</div>' +
       /* 넘기기는 늘 같은 자리에 (쪽이 1개면 흐리게) — 분할을 바꿔도 버튼들이 움직이지 않게 */
