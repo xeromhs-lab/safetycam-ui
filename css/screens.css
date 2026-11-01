@@ -28,6 +28,7 @@
 .thumb svg{width:100%;height:100%;display:block}
 .replist{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
 .replist__doc{min-width:0;overflow:auto}
+.replist__new{display:flex;justify-content:flex-start}   /* v93 [+ 새 보고서] = 오른쪽 기둥 맨 위 왼쪽 (바로 아래 '써야 할 보고서' 카드 왼쪽 끝에 맞춤) */
 .replist__side{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - var(--hdr-h) - 32px);overflow:auto;padding:3px}
 .rlist{display:flex;flex-direction:column;gap:6px}
 .ritem{display:flex;flex-direction:column;gap:3px;text-align:left;border:var(--bw) solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 12px;width:100%;color:inherit}

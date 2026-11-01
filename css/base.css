@@ -99,17 +99,15 @@ html.is-touch,html.is-touch body,body.is-camview{overflow:hidden;overscroll-beha
 html.is-ctrl .gnb__corp img{filter:brightness(0) invert(1);opacity:.7}
 @media (min-width:1900px){ .gnb__right>*{flex:none} .gnb__right>.gnb__user{flex:0 1 auto;min-width:0} .gnb__user .gnb__who{min-width:48px;text-overflow:ellipsis;overflow:hidden} }
 @media (max-width:1899px){ .gnb__corp{display:none} .gnb__who{max-width:128px} }   /* 로고는 1920 대형 모니터(관제 기준)에서만 */
-/* v90 회사 로고 (주)아와소프트 — 헤더가 아니라 화면마다 빈자리에 (ui/brand.js mark). 누르기 없음, 원본 색 */
+/* v90·v93 회사 로고 (주)아와소프트 — 화면마다 빈자리에 (ui/brand.js mark). 누르기 없음, 원본 색, 크기는 모두 관제 헤더와 같은 16px (v93) */
 .corp-mark{display:flex;align-items:center;pointer-events:none;user-select:none}
 .corp-mark img{display:block;width:auto}
-.corp-mark--page{margin-left:auto;align-self:flex-start;padding-top:4px}          /* 위험기록·설정: 제목 줄 오른쪽 위 = 헤더 사람 이름 아래 빈자리 */
-.corp-mark--page img{height:24px}
-.corp-mark--rep{justify-content:flex-end;margin-top:22px;padding:0 4px 8px}       /* 보고서: 오른쪽 목록 맨 아래 오른쪽 */
-.corp-mark--rep img{height:22px}
+.corp-mark--page{margin-left:auto;align-self:flex-start;padding-top:4px}          /* 위험기록·보고서·설정: 제목 줄 오른쪽 위 = 헤더 사람 이름 아래 빈자리 */
+.corp-mark--page img{height:16px}
 .corp-mark--live{justify-content:center;padding:12px 14px 14px;border-top:1px solid var(--line)}   /* 관제: 카메라 목록 맨 아래 */
-.corp-mark--live img{height:20px}
+.corp-mark--live img{height:16px}
 html.is-ctrl .corp-mark--live img{filter:brightness(0) invert(1);opacity:.6}   /* 관제실(검은 목록): 흰색 한 가지 */
-@media (max-width:600px){ .corp-mark--page{display:none} }   /* 휴대폰: 제목 줄이 좁아 숨김 (보고서 아래는 그대로) */
+@media (max-width:600px){ .corp-mark--page{display:none} }   /* 휴대폰: 제목 줄이 좁아 숨김 (보고서는 [+ 새 보고서] 버튼이 그 자리) */
 @media (max-width:1800px){ :root{--gnb-item:100px} .pager__lbl{display:none} .pager button{padding:0 7px} .gnb__alert small{display:none} .gnb__cam .gnb__lbl{display:none} .gnb__who{max-width:120px} }
 @media (max-width:1600px){ :root{--gnb-item:92px} .gnb__txt .gnb__cnt,.gnb__txt .gnb__warn{display:block} .gnb__ico{display:none} .gnb__who{max-width:96px} .gnb__tools{margin-left:10px;padding-left:10px} .gnb__alert small{display:none} }
 @media (max-width:1440px){ :root{--gnb-item:80px;--gnb-fs:15px} .gnb__nav .gnb__cnt{font-size:0;min-width:9px;width:9px;height:9px;padding:0;top:-3px;line-height:0} .gnb__clock{display:none} .gnb__who{max-width:72px} .pager button{min-width:32px;padding:0 5px} .pager>span{width:48px} .gnb__who{max-width:90px} .gnb__alert small{display:none} }

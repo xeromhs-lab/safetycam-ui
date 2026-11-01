@@ -49,6 +49,7 @@ SC.screens.reports = (function () {
     if (/^\d{4}-\d{2}$/.test(v || '')) { var y = +v.slice(0, 4), m = +v.slice(5); return [v + '-01', f(new Date(y, m, 0))]; }
     return null;
   }
+  var NEWBTN = '<button class="btn btn--pri" type="button" data-action="report.new">+ 새 보고서</button>';
   function reportsTab(st) {
     var fs = st.ui.repSt || '', per = st.ui.repPer || '', tpl = st.ui.repTpl || '';
     var title = function (r) { return r.data.title || SC.report.templates[r.templateId].name; };
@@ -69,10 +70,10 @@ SC.screens.reports = (function () {
     list.forEach(function (r) { var m = r.createdAt.slice(0, 7); if (!gm[m]) { gm[m] = []; groups.push(m); } gm[m].push(r); });
     return '<div class="replist">' +
       '<div class="replist__doc">' + (cur ? '<div class="replist__tap" role="button" tabindex="0" data-action="rep.view" data-id="' + cur.id + '" aria-label="문서 크게 보기">' + SC.report.paper(cur) + '<span class="replist__zoom">🔍 눌러서 크게 보기</span></div>' : '<div class="empty"><b>' + (st.reports.length ? '조건에 맞는 보고서가 없습니다' : '아직 보고서가 없습니다') + '</b><span class="muted">' + (st.reports.length ? '<span class="t-pc">오른쪽</span><span class="t-m">위</span> 상태·기간·양식을 [전체]로 바꿔 보세요.' : '<span class="t-pc">오른쪽 위</span><span class="t-m">맨 위</span> "써야 할 보고서"에서 [작성]을 누르세요.') + '</span></div>') + '</div>' +
-      '<div class="replist__side">' + todoCard(st) +
+      '<div class="replist__side">' + (phone() ? '' : '<div class="replist__new">' + NEWBTN + '</div>') + todoCard(st) +
         (phone() ? phoneFind(st, fs, per, tpl, cnt, list.length) :
         /* 찾기 (v61): 글자 검색 없음(제목이 자동으로 정해져 고르기만으로 충분) · 끌어내림 없음 · 모두 칩.
-           한 줄 = 이름(작게) + 칩(넘치면 옆으로 밀기). [+ 새 보고서]는 화면 제목 줄 오른쪽(관리 [+ 사용자 등록]과 같은 자리). 각 줄 "전체"가 그 조건 지우기 */
+           한 줄 = 이름(작게) + 칩(넘치면 옆으로 밀기). [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽(v93 — 제목 줄 오른쪽은 회사 로고 자리, 휴대폰은 제목 줄 그대로). 각 줄 "전체"가 그 조건 지우기 */
         '<div class="rfind" data-flip="find" role="group" aria-label="보고서 거르기">' +
           '<div class="rfind__row"><span class="rfind__l">상태</span><div class="pills pills--sm pills--scroll">' + FILT.map(function (f) { return '<button type="button" class="' + (fs === f[0] ? 'is-on' : '') + '" data-action="rep.st" data-v="' + f[0] + '" aria-pressed="' + (fs === f[0]) + '">' + f[1] + ' <b class="num">' + cnt(f[0]) + '</b></button>'; }).join('') + '</div>' +
             '</div>' +
@@ -82,7 +83,7 @@ SC.screens.reports = (function () {
         '<div class="rlist" data-flip="list">' + (list.length ? groups.map(function (m) {
           return '<div class="rlist__m">' + m.slice(0, 4) + '년 ' + (+m.slice(5)) + '월 <span>' + gm[m].length + '건</span></div>' + gm[m].map(function (r) { return item(r, cur, title); }).join('');
         }).join('') : '<p class="muted" style="padding:10px 2px">조건에 맞는 보고서가 없습니다.</p>') + '</div>' +
-      SC.brand.mark('rep') + '</div></div>';   // v90 회사 로고 = 오른쪽 목록 맨 아래
+      '</div></div>';
   }
   /* 휴대폰 찾기 (v71 · 감지 목록과 같은 공통 모듈 UI.cond): 상태 칩 한 줄 + [깔때기 조건 N] → 기간·양식은 "조회 조건" 판.
      바꾼 조건은 작은 태그(✕). 위 줄은 목록을 내려도 붙어 있음. PC 는 위 rfind 그대로 */
@@ -134,7 +135,8 @@ SC.screens.reports = (function () {
     var st = S.get();
     /* 휴대폰: 펼친 줄을 접어도 페이지 높이가 갑자기 줄지 않게(맨 아래 근처에서 화면이 튀지 않게) 그때까지의 높이 유지 */
     root.innerHTML = '<div class="scroll"><div class="page"' + (phone() && st.ui.repMinH ? ' style="min-height:' + st.ui.repMinH + 'px"' : '') + '>' +
-      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일·기간 통계는 위험기록 › 기간별 통계)</p></div><span class="sp"></span><button class="btn btn--pri" type="button" data-action="report.new">+ 새 보고서</button></div>' +
+      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일·기간 통계는 위험기록 › 기간별 통계)</p></div>' +
+        (phone() ? '<span class="sp"></span>' + NEWBTN : SC.brand.mark('page')) + '</div>' +   // v93 PC: 제목 줄 오른쪽 위 = 회사 로고(위험기록·설정과 같은 자리), [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽
       reportsTab(st) + '</div></div>';
     syncCond();   // 조회 조건 판: 새로 그리지 않고 안쪽만
   }
