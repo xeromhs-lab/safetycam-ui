@@ -151,3 +151,59 @@ html.is-ctrl .band__shot--doing{width:min(max(120px,28cqw),320px,calc((100cqh - 
 .ptz-open:hover{background:var(--pri);border-color:var(--pri)}
 .tile:has(.ptz) .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
 @container (max-height:520px){ .ptz__pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)} .ptz{gap:7px} }
+
+/* =========================================================
+   v85 관제 왼쪽 카메라 목록 (ui/camtree.js) — 기본 닫힘, 헤더 맨 왼쪽 스위치로 열고 닫음
+   .app__body 가 가로 배치라 목록 폭이 늘면 영상 벽이 그만큼 줄어듦 (영상 칸 크기 자동)
+   ========================================================= */
+.gnb__tree{flex:none;width:44px;height:40px;margin:0 6px 0 -6px;border-radius:9px;border:0;background:none;color:var(--hdr-ink);display:grid;place-items:center;cursor:pointer;transition:background var(--ms-hover),color var(--ms-hover)}
+.gnb__tree:hover{background:var(--panel2)}
+.gnb__tree[aria-pressed="true"]{background:var(--hdr-on);color:var(--hdr-on-ink)}
+.gnb__tree:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.ctree{--ct-w:248px;flex:none;width:0;overflow:hidden;background:var(--panel);border-right:0 solid var(--line);transition:width var(--ms) var(--ease)}
+.ctree.is-on{width:var(--ct-w);border-right-width:1px}
+.ctree__in{width:var(--ct-w);height:100%;display:flex;flex-direction:column;opacity:0;transform:translateX(-24px);transition:opacity var(--ms) var(--ease),transform var(--ms) var(--ease)}
+.ctree.is-on .ctree__in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ .ctree,.ctree__in{transition:none} }
+.ctree.no-anim,.ctree.no-anim *{transition:none!important}   /* 처음 열 때(이 모니터가 기억한 상태)는 움직이지 않고 바로 */
+.ctree__hd{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+.ctree__hd b{font-size:15px}
+.ctree__hd small{color:var(--mute);font-weight:600}
+.ctree__x{margin-left:auto;width:32px;height:32px;border-radius:var(--r-btn);border:var(--bw) solid var(--line2);background:var(--panel);color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.ctree__x:hover{border-color:var(--pri);color:var(--pri)}
+.ctree__q{margin:10px 12px 4px;height:36px;border:var(--bw) solid var(--line2);border-radius:var(--r-btn);padding:0 10px 0 32px;font:inherit;color:var(--ink);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235B6676' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") 10px 50% no-repeat}
+.ctree__q:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.ctree__body{flex:1;min-height:0;overflow:auto;padding:4px 8px 12px;overscroll-behavior:contain}
+.ctree__ft{border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ctree__ft i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.ctree__lg-see{background:var(--pri-wash);box-shadow:inset 3px 0 0 var(--pri)}
+.ctree__lg.st-open{background:var(--st-open);border-radius:50%!important}
+.ctree__lg.st-doing{background:var(--st-doing);border-radius:50%!important}
+.ctree__zone,.ctree__cam{display:flex;align-items:center;gap:6px;width:100%;border:0;border-radius:var(--r-btn);background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.ctree__zone{min-height:36px;padding:0 8px 0 4px;margin-top:6px;font-weight:800}
+.ctree__zone.no-car{padding-left:8px}
+.ctree__zone:hover,.ctree__cam:hover{background:var(--panel2)}
+.ctree__zone.is-cur{color:var(--pri-dk)}
+.ctree__car{width:20px;height:20px;display:grid;place-items:center;border-radius:5px;color:var(--mute);transition:transform .2s}
+.ctree__car:hover{background:var(--line)}
+.ctree__zone.is-fold .ctree__car{transform:rotate(-90deg)}
+.ctree__n{color:var(--mute);font-weight:600;font-size:12.5px}
+.ctree__red{margin-left:auto;min-width:20px;height:20px;border-radius:999px;background:var(--st-open);color:#fff;font-size:11.5px;display:grid;place-items:center;padding:0 6px}
+.ctree__flt{margin-left:auto;font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-wash);border-radius:999px;padding:2px 8px}
+.ctree__red+.ctree__flt{margin-left:4px}
+.ctree__cam{gap:8px;min-height:38px;padding:0 8px 0 30px}
+.ctree__cam.is-see{background:var(--pri-wash);box-shadow:inset 3px 0 0 var(--pri)}
+.ctree__cam.is-see .ctree__nm{font-weight:800}
+.ctree__zone:focus-visible,.ctree__cam:focus-visible{outline:3px solid var(--pri);outline-offset:-2px}
+.ctree__nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ctree__star{color:#E8A100}
+.ctree__dot{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #B5C0CE}
+.ctree__dot.st-open{background:var(--st-open);box-shadow:none}
+.ctree__dot.st-doing{background:var(--st-doing);box-shadow:none}
+.ctree__pill{flex:none;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ctree__pill.st-open{background:var(--st-open);color:#fff}
+.ctree__pill.st-doing{background:var(--st-doing);color:var(--st-doing-ink)}
+.ctree__kind{flex:none;font-size:11px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:4px;padding:1px 5px}
+html.is-ctrl .ctree{--panel:#0E131B;--panel2:#161D29;--line:#1C2430;--line2:#2A3446;--ink:#E6EBF2;--soft:#C3CBD8;--mute:#8E99AC;--pri-wash:#13213B;--tag:#1C2430;--tag-ink:#C3CBD8}
+html.is-ctrl .gnb__tree:hover{background:#161D29}
+@media (max-width:900px){ .ctree,.gnb__tree{display:none!important} }

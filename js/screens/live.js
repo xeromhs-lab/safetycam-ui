@@ -231,25 +231,32 @@ SC.screens.live = (function () {
   var flipping = false;
   function moveTiles(fn) { flipping = true; try { UI.flip('#screen-live', fn); } finally { flipping = false; } }
 
+  /** 카메라 찾아가기 (⚠ 알약 · v85 카메라 목록 공통)
+   *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 스르륵 ④ 칸이 3번 깜빡
+   *  one = true 면 그 카메라 1칸으로 크게 (원래 분할은 prevLayout 에 기억 — 카메라 화면의 [크게 보기]와 같은 방식) */
+  function goCam(cam, one) {
+    var st = S.get();
+    if (st.ui.route.screen !== 'live') { SC.actions.run('nav.go', { path: 'live' }); st = S.get(); }
+    var patch = {};
+    if (!filtered(st).some(function (c) { return c.id === cam; })) { patch.zone = 'all'; st.ui.zone = 'all'; }
+    var idx = filtered(st).findIndex(function (c) { return c.id === cam; });
+    if (idx < 0) return;
+    if (one && !mobile()) { if (st.ui.layout !== 1) patch.prevLayout = st.ui.layout; patch.layout = 1; patch.page = idx; }
+    else patch.page = Math.floor(idx / per(st));
+    if (st.ui.patrol) patch.patrol = false;          // 찾아간 화면에 머물도록 순찰은 멈춤
+    loc = { cam: cam, at: Date.now() };
+    S.ui(patch);
+    if (phone()) setTimeout(function () { var t = document.querySelector('.tile[data-cam="' + cam + '"]'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);   // 휴대폰: 그 칸까지 스크롤
+    setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
+  }
+
   SC.actions.register({
     /** 헤더 [⚠ 조치 필요] — 가장 오래된 확인 필요 카메라로 찾아가기. 15초 안에 다시 누르면 다음 카메라.
      *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 영상 띠가 스르륵 (render 의 track) ④ 칸이 3번 깜빡. 처리는 칸을 눌러서 */
     'live.locate': function () {
       var st = S.get(), cams = openCams(st); if (!cams.length) return;
       var i = loc.cam && Date.now() - loc.at < 15000 ? (cams.indexOf(loc.cam) + 1) % cams.length : 0;
-      var cam = cams[i];
-      if (st.ui.route.screen !== 'live') SC.actions.run('nav.go', { path: 'live' });
-      st = S.get();
-      var patch = {};
-      if (!filtered(st).some(function (c) { return c.id === cam; })) { patch.zone = 'all'; st.ui.zone = 'all'; }
-      var idx = filtered(st).findIndex(function (c) { return c.id === cam; });
-      var to = Math.floor(idx / per(st));
-      patch.page = to;
-      if (st.ui.patrol) patch.patrol = false;          // 찾아간 화면에 머물도록 순찰은 멈춤
-      loc = { cam: cam, at: Date.now() };
-      S.ui(patch);
-      if (phone()) setTimeout(function () { var t = document.querySelector('.tile[data-cam="' + cam + '"]'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);   // 휴대폰: 그 칸까지 스크롤
-      setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
+      goCam(cams[i]);
     },
     'live.tile': function (d, el) {
       var st = S.get(), c = +d.cam, list = S.sel.liveOfCamera(c);
@@ -279,5 +286,5 @@ SC.screens.live = (function () {
   setInterval(function () { var st = S.get(); if (st.ui.patrol && st.ui.route.screen === 'live' && !SC.dock.isOpen() && pages(st) > 1) S.ui({ page: (st.ui.page + 1) % pages(st) }); }, 10000);
   setInterval(function () { if (S.get().ui.route.screen === 'live') S.notify(); }, 5000);
 
-  return { render: render, tools: tools, isVisible: isVisible, filtered: filtered, camState: camState };
+  return { render: render, tools: tools, isVisible: isVisible, filtered: filtered, camState: camState, visible: visible, goCam: goCam, mobile: mobile };
 })();

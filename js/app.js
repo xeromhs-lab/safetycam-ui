@@ -139,6 +139,7 @@ SC.app = (function () {
     document.documentElement.classList.toggle('is-ctrl', !!st.ui.ctrl && scr === 'live');   // v76 관제실 모드 = 관제 화면에서만 (css/wall.css 끝)
 
     SC.shell.render(U.$('#gnb'));
+    if (SC.camtree) SC.camtree.render();   // v85 관제 왼쪽 카메라 목록
 
     /* 지금 화면만 그리고, 다른 화면은 비움 — 숨긴 화면에 같은 버튼·id(처리 칸 등)가 남아 있으면
        document.querySelector 가 숨은 쪽을 집어 엉뚱하게 동작하기 때문 */

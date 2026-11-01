@@ -560,6 +560,62 @@ html.is-ctrl .band__shot--doing{width:min(max(120px,28cqw),320px,calc((100cqh - 
 .ptz-open:hover{background:var(--pri);border-color:var(--pri)}
 .tile:has(.ptz) .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
 @container (max-height:520px){ .ptz__pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)} .ptz{gap:7px} }
+
+/* =========================================================
+   v85 관제 왼쪽 카메라 목록 (ui/camtree.js) — 기본 닫힘, 헤더 맨 왼쪽 스위치로 열고 닫음
+   .app__body 가 가로 배치라 목록 폭이 늘면 영상 벽이 그만큼 줄어듦 (영상 칸 크기 자동)
+   ========================================================= */
+.gnb__tree{flex:none;width:44px;height:40px;margin:0 6px 0 -6px;border-radius:9px;border:0;background:none;color:var(--hdr-ink);display:grid;place-items:center;cursor:pointer;transition:background var(--ms-hover),color var(--ms-hover)}
+.gnb__tree:hover{background:var(--panel2)}
+.gnb__tree[aria-pressed="true"]{background:var(--hdr-on);color:var(--hdr-on-ink)}
+.gnb__tree:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.ctree{--ct-w:248px;flex:none;width:0;overflow:hidden;background:var(--panel);border-right:0 solid var(--line);transition:width var(--ms) var(--ease)}
+.ctree.is-on{width:var(--ct-w);border-right-width:1px}
+.ctree__in{width:var(--ct-w);height:100%;display:flex;flex-direction:column;opacity:0;transform:translateX(-24px);transition:opacity var(--ms) var(--ease),transform var(--ms) var(--ease)}
+.ctree.is-on .ctree__in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ .ctree,.ctree__in{transition:none} }
+.ctree.no-anim,.ctree.no-anim *{transition:none!important}   /* 처음 열 때(이 모니터가 기억한 상태)는 움직이지 않고 바로 */
+.ctree__hd{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+.ctree__hd b{font-size:15px}
+.ctree__hd small{color:var(--mute);font-weight:600}
+.ctree__x{margin-left:auto;width:32px;height:32px;border-radius:var(--r-btn);border:var(--bw) solid var(--line2);background:var(--panel);color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.ctree__x:hover{border-color:var(--pri);color:var(--pri)}
+.ctree__q{margin:10px 12px 4px;height:36px;border:var(--bw) solid var(--line2);border-radius:var(--r-btn);padding:0 10px 0 32px;font:inherit;color:var(--ink);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235B6676' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") 10px 50% no-repeat}
+.ctree__q:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.ctree__body{flex:1;min-height:0;overflow:auto;padding:4px 8px 12px;overscroll-behavior:contain}
+.ctree__ft{border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ctree__ft i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.ctree__lg-see{background:var(--pri-wash);box-shadow:inset 3px 0 0 var(--pri)}
+.ctree__lg.st-open{background:var(--st-open);border-radius:50%!important}
+.ctree__lg.st-doing{background:var(--st-doing);border-radius:50%!important}
+.ctree__zone,.ctree__cam{display:flex;align-items:center;gap:6px;width:100%;border:0;border-radius:var(--r-btn);background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.ctree__zone{min-height:36px;padding:0 8px 0 4px;margin-top:6px;font-weight:800}
+.ctree__zone.no-car{padding-left:8px}
+.ctree__zone:hover,.ctree__cam:hover{background:var(--panel2)}
+.ctree__zone.is-cur{color:var(--pri-dk)}
+.ctree__car{width:20px;height:20px;display:grid;place-items:center;border-radius:5px;color:var(--mute);transition:transform .2s}
+.ctree__car:hover{background:var(--line)}
+.ctree__zone.is-fold .ctree__car{transform:rotate(-90deg)}
+.ctree__n{color:var(--mute);font-weight:600;font-size:12.5px}
+.ctree__red{margin-left:auto;min-width:20px;height:20px;border-radius:999px;background:var(--st-open);color:#fff;font-size:11.5px;display:grid;place-items:center;padding:0 6px}
+.ctree__flt{margin-left:auto;font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-wash);border-radius:999px;padding:2px 8px}
+.ctree__red+.ctree__flt{margin-left:4px}
+.ctree__cam{gap:8px;min-height:38px;padding:0 8px 0 30px}
+.ctree__cam.is-see{background:var(--pri-wash);box-shadow:inset 3px 0 0 var(--pri)}
+.ctree__cam.is-see .ctree__nm{font-weight:800}
+.ctree__zone:focus-visible,.ctree__cam:focus-visible{outline:3px solid var(--pri);outline-offset:-2px}
+.ctree__nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ctree__star{color:#E8A100}
+.ctree__dot{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #B5C0CE}
+.ctree__dot.st-open{background:var(--st-open);box-shadow:none}
+.ctree__dot.st-doing{background:var(--st-doing);box-shadow:none}
+.ctree__pill{flex:none;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ctree__pill.st-open{background:var(--st-open);color:#fff}
+.ctree__pill.st-doing{background:var(--st-doing);color:var(--st-doing-ink)}
+.ctree__kind{flex:none;font-size:11px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:4px;padding:1px 5px}
+html.is-ctrl .ctree{--panel:#0E131B;--panel2:#161D29;--line:#1C2430;--line2:#2A3446;--ink:#E6EBF2;--soft:#C3CBD8;--mute:#8E99AC;--pri-wash:#13213B;--tag:#1C2430;--tag-ink:#C3CBD8}
+html.is-ctrl .gnb__tree:hover{background:#161D29}
+@media (max-width:900px){ .ctree,.gnb__tree{display:none!important} }
 </style>
 <style>
 /* css/dock.css */
@@ -1871,6 +1927,7 @@ body.is-camview .demo,body.is-camview .gnb__nav{display:none}
   <header class="gnb" id="gnb"></header>
   <div class="app__body">
     <!-- 페이지 6개: router.js가 주소(#/...)에 맞는 것 하나만 보여 줌 (메뉴 하나 = 페이지 하나) -->
+    <aside class="ctree no-anim" id="ctree" aria-label="카메라 목록" inert aria-hidden="true"></aside>  <!-- v85 관제 왼쪽 카메라 목록 (ui/camtree.js) — 기본 닫힘 -->
     <section class="screen" id="screen-live"></section>       <!-- 관제 = 영상 벽 -->
     <section class="screen" id="screen-history" hidden></section>
     <section class="screen" id="screen-reports" hidden></section>
@@ -3270,7 +3327,7 @@ SC.shell = (function () {
     var tools = SC.screens[scr] && SC.screens[scr].tools ? SC.screens[scr].tools(st) : '';
     /* 휴대폰 탭 바: 다시 그려도 탭 바 상자 자체는 그대로 둠(안의 버튼만 바꿈) — 누르고 있던 움직임이 끊기지 않게 */
     var oldNav = root.querySelector('.gnb__nav');
-    root.innerHTML =
+    root.innerHTML = (SC.camtree ? SC.camtree.switchHtml(st) : '') +   // v85 카메라 목록 스위치 (관제에서만, 로고 앞)
       '<a class="gnb__logo" href="#/live" aria-label="안전캠 홈">' + SC.brand.logo(34) + '</a>' +
       '<nav class="gnb__nav" aria-label="주 메뉴">' + MENU.map(function (m) {
         var on = isOn(m, scr);
@@ -4403,6 +4460,103 @@ SC.camview = (function () {
 })();
 </script>
 <script>
+/* js/ui/camtree.js */
+/* =========================================================
+   ui/camtree.js — 관제 왼쪽 카메라 목록 (v85, A안)
+
+   현장은 카메라가 많지 않아 평소엔 영상 벽만 보이게 두고, 필요할 때만 여는 목록.
+   - 스위치: 헤더 맨 왼쪽(로고 앞) 아이콘. 관제 화면에서만 보임. 누른 자리 바로 아래에서 목록이 나옴
+   - 기본 = 닫힘. 열면 0.42초(--ms)에 스르륵 나오고 영상 벽이 그만큼 줄어듦 (.app__body 가로 배치라 자동)
+   - 한 번 열어 두면 이 모니터가 기억 (관제실 모드처럼 sc.tree)
+   - 목록 = 전체 / 구역(접고 펴기) ▸ 카메라 / ★ 즐겨찾기 — 헤더 [구역 ▾] 고르기와 같은 이름·순서
+       구역 이름 누르기 = 그 구역만 보기 (구역 고르기와 같은 동작 live.zone)
+       카메라 한 번 = 그 카메라가 있는 화면으로 + 칸 3번 깜빡 (⚠ 알약과 같은 live.goCam)
+       카메라 두 번 = 그 카메라 1칸으로 크게
+   - 지금 영상 벽에 보이는 카메라 = 파란 바탕 + 왼쪽 파란 줄 (목록과 벽이 늘 맞음)
+   - 상태 점·알약 색 = 영상 띠와 같은 빨강(확인 필요)·노랑(조치 중)
+   - 휴대폰·폴더블(≤900px)에는 없음: 휴대폰은 이미 모든 카메라를 세로로 보여 줌 (css/wall.css 끝)
+   ========================================================= */
+SC.camtree = (function () {
+  var S = SC.store, U = SC.util;
+  var on = !!U.storage.get('sc.tree', false), fold = {}, q = '', last = '', tap = null;
+  var IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5.5 8h1.5M5.5 11.5h1.5M5.5 15h1.5"/></svg>';
+  var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  var CAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var STAR = '<span class="ctree__star" aria-label="즐겨찾기">★</span>';
+
+  function L() { return SC.screens.live; }
+  function label() { return on ? '카메라 목록 닫기' : '카메라 목록 열기'; }
+
+  /** 헤더 스위치 (ui/shell.js 가 로고 앞에 넣음) — 관제 화면에서만 */
+  function switchHtml(st) {
+    if (st.ui.route.screen !== 'live') return '';
+    return '<button type="button" class="gnb__tree" data-action="tree.toggle" aria-pressed="' + on + '" aria-controls="ctree" aria-label="' + label() + '" title="' + label() + '">' + IC + '</button>';
+  }
+
+  function match(c) { return !q || (c.name + ' ' + S.sel.zoneName(c.zone)).toLowerCase().indexOf(q.toLowerCase()) >= 0; }
+  function pill(s) { return s === 'open' ? '<span class="ctree__pill st-open">확인 필요</span>' : s === 'doing' ? '<span class="ctree__pill st-doing">조치 중</span>' : ''; }
+  function camRow(c, see) {
+    var s = L().camState(c);
+    return '<button type="button" class="ctree__cam' + (see.indexOf(c.id) >= 0 ? ' is-see' : '') + '" data-action="tree.cam" data-cam="' + c.id + '" title="누르면 이 카메라로 · 두 번 누르면 1칸으로 크게">' +
+      '<span class="ctree__dot' + (s ? ' st-' + s : '') + '" aria-hidden="true"></span><span class="ctree__nm">' + U.esc(c.name) + (c.fav ? ' ' + STAR : '') + '</span>' +
+      (s ? pill(s) : c.kind === '이동형' ? '<span class="ctree__kind" title="방향을 움직일 수 있는 카메라">이동형</span>' : '') + '</button>';
+  }
+  function zoneRow(id, name, n, red, st, caret) {
+    var cur = st.ui.zone === id, f = fold[id] && !q;
+    return '<button type="button" class="ctree__zone' + (cur ? ' is-cur' : '') + (f ? ' is-fold' : '') + (caret ? '' : ' no-car') + '" data-action="tree.zone" data-z="' + U.esc(id) + '"' + (caret ? ' aria-expanded="' + !f + '"' : '') + '>' +
+      (caret ? '<span class="ctree__car" data-action="tree.fold" data-z="' + U.esc(id) + '" title="' + (f ? '펼치기' : '접기') + '">' + CAR + '</span>' : '') +
+      name + ' <span class="ctree__n">' + n + '</span>' +
+      (red ? '<span class="ctree__red" title="확인 필요">' + red + '</span>' : '') + (cur ? '<span class="ctree__flt">보는 중</span>' : '') + '</button>';
+  }
+
+  function html(st) {
+    var see = L().visible(st).map(function (c) { return c.id; }), open = function (c) { return L().camState(c) === 'open'; };
+    var h = zoneRow('all', '전체', st.cameras.length, 0, st, false);
+    st.zones.forEach(function (z) {
+      var cams = st.cameras.filter(function (c) { return c.zone === z.id; }), list = cams.filter(match);
+      if (q && !list.length) return;
+      h += zoneRow(z.id, U.esc(z.name), cams.length, cams.filter(open).length, st, true);
+      if (!fold[z.id] || q) h += list.map(function (c) { return camRow(c, see); }).join('');
+    });
+    h += zoneRow('fav', STAR + ' 즐겨찾기', st.cameras.filter(function (c) { return c.fav; }).length, 0, st, false);
+    return '<div class="ctree__in">' +
+      '<div class="ctree__hd">' + IC + '<b>카메라 목록</b><small>' + st.cameras.length + '대</small><button type="button" class="ctree__x" data-action="tree.toggle" aria-label="카메라 목록 닫기" title="닫기">' + BACK + '</button></div>' +
+      '<input class="ctree__q" type="search" data-input="tree.q" placeholder="카메라 이름 찾기" aria-label="카메라 이름 찾기" value="' + U.esc(q) + '">' +
+      '<div class="ctree__body">' + h + '</div>' +
+      '<div class="ctree__ft"><span><i class="ctree__lg-see"></i>지금 화면에 보이는 카메라</span><span><i class="ctree__lg st-open"></i>확인 필요</span><span><i class="ctree__lg st-doing"></i>조치 중</span></div></div>';
+  }
+
+  /** app.js render 마다 불림. 같은 내용이면 손대지 않음 (스크롤·찾기 칸 글자 유지) */
+  function render(force) {
+    var el = U.$('#ctree'); if (!el) return;
+    var st = S.get(), live = st.ui.route.screen === 'live' && !L().mobile(), show = on && live;
+    el.classList.toggle('is-on', show);
+    if (show) { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); } else { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+    if (el.classList.contains('no-anim')) requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('no-anim'); }); });
+    if (!live) return;
+    var h = html(st); if (!force && h === last) return; last = h;
+    var body = el.querySelector('.ctree__body'), top = body ? body.scrollTop : 0, qi = el.querySelector('.ctree__q'), typing = qi && document.activeElement === qi;
+    el.innerHTML = h;
+    var nb = el.querySelector('.ctree__body'); if (nb) nb.scrollTop = top;
+    if (typing) { var nq = el.querySelector('.ctree__q'); nq.focus(); nq.setSelectionRange(q.length, q.length); }
+  }
+
+  SC.actions.register({
+    'tree.toggle': function () { on = !on; U.storage.set('sc.tree', on); S.notify(); },
+    'tree.fold': function (d, el, ev) { if (ev) ev.stopPropagation(); fold[d.z] = !fold[d.z]; render(true); },
+    'tree.zone': function (d, el, ev) { if (ev && ev.target.closest('.ctree__car')) return; SC.actions.run('live.zone', { v: d.z }); },
+    'tree.cam': function (d) { clearTimeout(tap); var id = +d.cam; tap = setTimeout(function () { L().goCam(id); }, 220); },   // 두 번 누르기와 구분
+    'tree.q': function (d, el) { q = el.value; render(true); }
+  });
+  document.addEventListener('dblclick', function (ev) {
+    var el = ev.target.closest && ev.target.closest('.ctree__cam'); if (!el) return;
+    clearTimeout(tap); L().goCam(+el.dataset.cam, true);
+  });
+
+  return { switchHtml: switchHtml, render: render, isOpen: function () { return on; } };
+})();
+</script>
+<script>
 /* js/ui/pwa.js */
 /* =========================================================
    ui/pwa.js — 홈 화면에 추가 (앱처럼 쓰기)
@@ -4735,25 +4889,32 @@ SC.screens.live = (function () {
   var flipping = false;
   function moveTiles(fn) { flipping = true; try { UI.flip('#screen-live', fn); } finally { flipping = false; } }
 
+  /** 카메라 찾아가기 (⚠ 알약 · v85 카메라 목록 공통)
+   *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 스르륵 ④ 칸이 3번 깜빡
+   *  one = true 면 그 카메라 1칸으로 크게 (원래 분할은 prevLayout 에 기억 — 카메라 화면의 [크게 보기]와 같은 방식) */
+  function goCam(cam, one) {
+    var st = S.get();
+    if (st.ui.route.screen !== 'live') { SC.actions.run('nav.go', { path: 'live' }); st = S.get(); }
+    var patch = {};
+    if (!filtered(st).some(function (c) { return c.id === cam; })) { patch.zone = 'all'; st.ui.zone = 'all'; }
+    var idx = filtered(st).findIndex(function (c) { return c.id === cam; });
+    if (idx < 0) return;
+    if (one && !mobile()) { if (st.ui.layout !== 1) patch.prevLayout = st.ui.layout; patch.layout = 1; patch.page = idx; }
+    else patch.page = Math.floor(idx / per(st));
+    if (st.ui.patrol) patch.patrol = false;          // 찾아간 화면에 머물도록 순찰은 멈춤
+    loc = { cam: cam, at: Date.now() };
+    S.ui(patch);
+    if (phone()) setTimeout(function () { var t = document.querySelector('.tile[data-cam="' + cam + '"]'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);   // 휴대폰: 그 칸까지 스크롤
+    setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
+  }
+
   SC.actions.register({
     /** 헤더 [⚠ 조치 필요] — 가장 오래된 확인 필요 카메라로 찾아가기. 15초 안에 다시 누르면 다음 카메라.
      *  ① 관제가 아니면 관제로 ② 구역 필터에 안 보이면 "전체"로 ③ 그 칸이 있는 쪽으로 영상 띠가 스르륵 (render 의 track) ④ 칸이 3번 깜빡. 처리는 칸을 눌러서 */
     'live.locate': function () {
       var st = S.get(), cams = openCams(st); if (!cams.length) return;
       var i = loc.cam && Date.now() - loc.at < 15000 ? (cams.indexOf(loc.cam) + 1) % cams.length : 0;
-      var cam = cams[i];
-      if (st.ui.route.screen !== 'live') SC.actions.run('nav.go', { path: 'live' });
-      st = S.get();
-      var patch = {};
-      if (!filtered(st).some(function (c) { return c.id === cam; })) { patch.zone = 'all'; st.ui.zone = 'all'; }
-      var idx = filtered(st).findIndex(function (c) { return c.id === cam; });
-      var to = Math.floor(idx / per(st));
-      patch.page = to;
-      if (st.ui.patrol) patch.patrol = false;          // 찾아간 화면에 머물도록 순찰은 멈춤
-      loc = { cam: cam, at: Date.now() };
-      S.ui(patch);
-      if (phone()) setTimeout(function () { var t = document.querySelector('.tile[data-cam="' + cam + '"]'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);   // 휴대폰: 그 칸까지 스크롤
-      setTimeout(function () { S.notify(); }, LOC_MS + 50);   // 깜빡임 표시 정리
+      goCam(cams[i]);
     },
     'live.tile': function (d, el) {
       var st = S.get(), c = +d.cam, list = S.sel.liveOfCamera(c);
@@ -4783,7 +4944,7 @@ SC.screens.live = (function () {
   setInterval(function () { var st = S.get(); if (st.ui.patrol && st.ui.route.screen === 'live' && !SC.dock.isOpen() && pages(st) > 1) S.ui({ page: (st.ui.page + 1) % pages(st) }); }, 10000);
   setInterval(function () { if (S.get().ui.route.screen === 'live') S.notify(); }, 5000);
 
-  return { render: render, tools: tools, isVisible: isVisible, filtered: filtered, camState: camState };
+  return { render: render, tools: tools, isVisible: isVisible, filtered: filtered, camState: camState, visible: visible, goCam: goCam, mobile: mobile };
 })();
 </script>
 <script>
@@ -7099,6 +7260,7 @@ SC.app = (function () {
     document.documentElement.classList.toggle('is-ctrl', !!st.ui.ctrl && scr === 'live');   // v76 관제실 모드 = 관제 화면에서만 (css/wall.css 끝)
 
     SC.shell.render(U.$('#gnb'));
+    if (SC.camtree) SC.camtree.render();   // v85 관제 왼쪽 카메라 목록
 
     /* 지금 화면만 그리고, 다른 화면은 비움 — 숨긴 화면에 같은 버튼·id(처리 칸 등)가 남아 있으면
        document.querySelector 가 숨은 쪽을 집어 엉뚱하게 동작하기 때문 */

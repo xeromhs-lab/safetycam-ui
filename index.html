@@ -35,6 +35,7 @@
   <header class="gnb" id="gnb"></header>
   <div class="app__body">
     <!-- 페이지 6개: router.js가 주소(#/...)에 맞는 것 하나만 보여 줌 (메뉴 하나 = 페이지 하나) -->
+    <aside class="ctree no-anim" id="ctree" aria-label="카메라 목록" inert aria-hidden="true"></aside>  <!-- v85 관제 왼쪽 카메라 목록 (ui/camtree.js) — 기본 닫힘 -->
     <section class="screen" id="screen-live"></section>       <!-- 관제 = 영상 벽 -->
     <section class="screen" id="screen-history" hidden></section>
     <section class="screen" id="screen-reports" hidden></section>
@@ -68,6 +69,7 @@
 <script src="js/ui/alarm.js"></script>
 <script src="js/ui/docview.js"></script>      <!-- 문서 보기: 휴대폰에서 보고서 A4 화면 가득 + 핀치줌 -->
 <script src="js/ui/camview.js"></script>      <!-- 전체화면 보기: [⛶] · 일반 칸 누르기 · 돌려보기 (PC·휴대폰) -->
+<script src="js/ui/camtree.js"></script>      <!-- v85 관제 왼쪽 카메라 목록: 헤더 맨 왼쪽 스위치로 열고 닫음 -->
 <script src="js/ui/pwa.js"></script>          <!-- 홈 화면에 추가 안내 (아이폰 그림 안내 · 안드로이드 바로 설치) -->
 
 <script src="js/screens/live.js"></script>     <!-- 관제 = 영상 벽 -->
