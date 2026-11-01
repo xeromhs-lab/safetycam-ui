@@ -113,6 +113,10 @@ SC.api = (function () {
     return ok(st.cameras);
   }
 
+  /** v88 카메라 하나 즐겨찾기 켜고 끄기 (관제 카메라 목록의 ☆) — 이름·구역 [저장]을 거치지 않고 바로
+      PUT /api/sites/{siteId}/cameras/{camId}/fav  { fav }  → 서버가 그 카메라의 즐겨찾기 값만 바꿈 (이름·구역 저장과 같은 칸) */
+  function setFav(camId, fav) { var c = S.sel.camera(camId); if (c) c.fav = !!fav; return ok({ id: camId, fav: !!fav }); }
+
   /* ---------- 경보 팝업 조건 (관리 › 경보 팝업) ----------
      PUT /api/sites/{siteId}/popup-rules  { on, types[], minConf, after, zones[], hours, newMin, flashSec } */
   function savePopupRules(r) { var st = S.get(); st.newMin = r.newMin; st.flashSec = r.flashSec; delete r.newMin; delete r.flashSec; st.popupRules = r; return ok(r); }
@@ -224,7 +228,7 @@ SC.api = (function () {
   return {
     listEvents: listEvents, ackEvent: ackEvent, resolveEvent: resolveEvent, markFalse: markFalse, requestPhoto: requestPhoto,
     saveReport: saveReport, finishReport: finishReport, reportPdf: reportPdf,
-    toggleRule: toggleRule, saveRule: saveRule, addRecipient: addRecipient, removeRecipient: removeRecipient, savePopupRules: savePopupRules, saveCameras: saveCameras,
+    toggleRule: toggleRule, saveRule: saveRule, addRecipient: addRecipient, removeRecipient: removeRecipient, savePopupRules: savePopupRules, saveCameras: saveCameras, setFav: setFav,
     updateSample: updateSample, exportSamples: exportSamples,
     saveMember: saveMember, deleteMember: deleteMember, saveCompany: saveCompany, deleteCompany: deleteCompany,
     saveApprovalDefault: saveApprovalDefault, setExternalApprover: setExternalApprover,

@@ -7,6 +7,7 @@
    - 기본 = 닫힘. 열면 0.42초(--ms)에 스르륵 나오고 영상 벽이 그만큼 줄어듦 (.app__body 가로 배치라 자동)
    - 한 번 열어 두면 이 모니터가 기억 (관제실 모드처럼 sc.tree)
    - 목록 = 전체 / 구역(접고 펴기) ▸ 카메라 / ★ 즐겨찾기 — 헤더 [구역 ▾] 고르기와 같은 이름·순서
+       카메라 줄 오른쪽 ☆ = 즐겨찾기 켜고 끄기, 누르면 바로 저장 (v88, 설정 › 이름·구역의 ☆와 같은 값)
        구역 이름 누르기 = 그 구역만 보기 (구역 고르기와 같은 동작 live.zone)
        카메라 한 번 = 그 카메라가 있는 화면으로 + 칸 3번 깜빡 (⚠ 알약과 같은 live.goCam)
        카메라 두 번 = 그 카메라 1칸으로 크게
@@ -34,9 +35,12 @@ SC.camtree = (function () {
   function pill(s) { return s === 'open' ? '<span class="ctree__pill st-open">확인 필요</span>' : s === 'doing' ? '<span class="ctree__pill st-doing">조치 중</span>' : ''; }
   function camRow(c, see) {
     var s = L().camState(c);
-    return '<button type="button" class="ctree__cam' + (see.indexOf(c.id) >= 0 ? ' is-see' : '') + '" data-action="tree.cam" data-cam="' + c.id + '" title="누르면 이 카메라로 · 두 번 누르면 1칸으로 크게">' +
-      '<span class="ctree__dot' + (s ? ' st-' + s : '') + '" aria-hidden="true"></span><span class="ctree__nm">' + U.esc(c.name) + (c.fav ? ' ' + STAR : '') + '</span>' +
-      (s ? pill(s) : c.kind === '이동형' ? '<span class="ctree__kind" title="방향을 움직일 수 있는 카메라">이동형</span>' : '') + '</button>';
+    /* 줄 = [카메라 버튼(찾아가기)] + [☆ 버튼(즐겨찾기)] — 버튼 안에 버튼을 넣을 수 없어 나란히 (v88) */
+    return '<div class="ctree__row' + (see.indexOf(c.id) >= 0 ? ' is-see' : '') + '">' +
+      '<button type="button" class="ctree__cam" data-action="tree.cam" data-cam="' + c.id + '" title="누르면 이 카메라로 · 두 번 누르면 1칸으로 크게">' +
+      '<span class="ctree__dot' + (s ? ' st-' + s : '') + '" aria-hidden="true"></span><span class="ctree__nm">' + U.esc(c.name) + '</span>' +
+      (s ? pill(s) : c.kind === '이동형' ? '<span class="ctree__kind" title="방향을 움직일 수 있는 카메라">이동형</span>' : '') + '</button>' +
+      '<button type="button" class="ctree__fav' + (c.fav ? ' is-on' : '') + '" data-action="tree.fav" data-cam="' + c.id + '" aria-pressed="' + !!c.fav + '" aria-label="' + U.esc(c.name) + (c.fav ? ' 즐겨찾기 빼기' : ' 즐겨찾기에 넣기') + '" title="' + (c.fav ? '즐겨찾기 빼기' : '즐겨찾기에 넣기') + '">' + (c.fav ? '★' : '☆') + '</button></div>';
   }
   function zoneRow(id, name, n, red, st, caret) {
     var cur = st.ui.zone === id, f = fold[id] && !q;
@@ -55,7 +59,9 @@ SC.camtree = (function () {
       h += zoneRow(z.id, U.esc(z.name), cams.length, cams.filter(open).length, st, true);
       if (!fold[z.id] || q) h += list.map(function (c) { return camRow(c, see); }).join('');
     });
-    h += zoneRow('fav', STAR + ' 즐겨찾기', st.cameras.filter(function (c) { return c.fav; }).length, 0, st, false);
+    var favN = st.cameras.filter(function (c) { return c.fav; }).length;
+    h += zoneRow('fav', STAR + ' 즐겨찾기', favN, 0, st, false);
+    if (!favN) h += '<p class="ctree__hint">카메라 줄 오른쪽 ☆을 누르면 즐겨찾기에 들어갑니다</p>';
     return '<div class="ctree__in">' +
       '<div class="ctree__hd">' + IC + '<b>카메라 목록</b><small>' + st.cameras.length + '대</small><button type="button" class="ctree__x" data-action="tree.toggle" aria-label="카메라 목록 닫기" title="닫기">' + BACK + '</button></div>' +
       '<input class="ctree__q" type="search" data-input="tree.q" placeholder="카메라 이름 찾기" aria-label="카메라 이름 찾기" value="' + U.esc(q) + '">' +
@@ -83,7 +89,14 @@ SC.camtree = (function () {
     'tree.fold': function (d, el, ev) { if (ev) ev.stopPropagation(); fold[d.z] = !fold[d.z]; render(true); },
     'tree.zone': function (d, el, ev) { if (ev && ev.target.closest('.ctree__car')) return; SC.actions.run('live.zone', { v: d.z }); },
     'tree.cam': function (d) { clearTimeout(tap); var id = +d.cam; tap = setTimeout(function () { L().goCam(id); }, 220); },   // 두 번 누르기와 구분
-    'tree.q': function (d, el) { q = el.value; render(true); }
+    'tree.q': function (d, el) { q = el.value; render(true); },
+    /** ☆ 누르기 = 바로 저장 (이름·구역 화면의 ☆와 같은 값). 실패하면 되돌리고 알림 */
+    'tree.fav': function (d) {
+      var c = S.sel.camera(+d.cam) || S.sel.camera(d.cam); if (!c) return;
+      var to = !c.fav; c.fav = to; S.notify();
+      SC.api.setFav(c.id, to).then(function () { SC.ui.toast(to ? c.name + '을(를) 즐겨찾기에 넣었습니다.' : c.name + '을(를) 즐겨찾기에서 뺐습니다.'); },
+        function () { c.fav = !to; S.notify(); SC.ui.toast('즐겨찾기를 저장하지 못했습니다. 다시 눌러 주세요.'); });
+    }
   });
   document.addEventListener('dblclick', function (ev) {
     var el = ev.target.closest && ev.target.closest('.ctree__cam'); if (!el) return;
