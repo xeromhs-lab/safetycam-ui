@@ -196,11 +196,13 @@ html.is-ctrl .band__shot--doing{width:min(max(120px,28cqw),320px,calc((100cqh - 
 .ctree__row .ctree__cam:hover{background:none}
 .ctree__row.is-see{background:var(--pri-wash);box-shadow:inset 3px 0 0 var(--pri)}
 .ctree__row.is-see .ctree__nm{font-weight:800}
-/* v88 즐겨찾기 ☆: 켠 것은 늘 노란 ★, 안 켠 것은 줄에 마우스를 올리거나 손가락 화면일 때만 흐린 ☆ (목록이 어지럽지 않게) */
-.ctree__fav{flex:none;width:30px;height:30px;margin-right:4px;border:0;border-radius:6px;background:none;color:#9AA5B4;font-size:17px;line-height:1;cursor:pointer;opacity:0;transition:opacity var(--ms-hover),background var(--ms-hover)}
-.ctree__row:hover .ctree__fav,.ctree__fav:focus-visible,.ctree__fav.is-on,html.is-touch .ctree__fav{opacity:1}
-.ctree__fav:hover{background:var(--line);color:#E8A100}
+/* v91 즐겨찾기 ☆: 늘 보이게 (v88 은 마우스를 올려야 보여 기능이 있는지 몰랐음)
+   안 켠 것 = 흐린 회색 ☆ (선만) · 줄에 마우스를 올리면 진하게 · 별에 올리면 노랑 + 옅은 바탕 / 켠 것 = 노란 ★ */
+.ctree__fav{flex:none;width:30px;height:30px;margin-right:4px;border:0;border-radius:6px;background:none;color:#B5C0CE;font-size:17px;line-height:1;cursor:pointer;transition:color var(--ms-hover),background var(--ms-hover)}
+.ctree__row:hover .ctree__fav:not(.is-on){color:#7B8799}
+.ctree__fav:hover{background:#FFF6D6;color:#E8A100!important}
 .ctree__fav.is-on{color:#E8A100}
+html.is-ctrl .ctree__fav{color:#4A5568} html.is-ctrl .ctree__fav:hover{background:#2A2410}
 .ctree__fav:focus-visible{outline:3px solid var(--pri);outline-offset:-2px}
 .ctree__hint{margin:2px 8px 6px 30px;font-size:12px;color:var(--mute)}
 .ctree__zone:focus-visible,.ctree__cam:focus-visible{outline:3px solid var(--pri);outline-offset:-2px}
