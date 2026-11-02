@@ -3,6 +3,7 @@ build.py — 소스를 HTML 한 파일로 묶기 (시안 공유·미리보기용
 
   python3 build.py            → dist/safetycam-preview.html
   python3 build.py --prod     → dist/safetycam-prod.html (시연 도구 js/dev/ 제외)
+  python3 build.py --present  → dist/safetycam-present.html (고객 시연판: 시연 막대 숨김 · 발표자 키 1~4,0 · 날짜를 오늘로, js/dev/demo.js)
 
 index.html 의 <link href="css/..."> 와 <script src="js/..."> 를 찾아
 파일 내용을 그 자리에 그대로 넣습니다. 외부 주소(https://)는 그대로 둡니다.
@@ -20,6 +21,7 @@ import shutil, subprocess
 if shutil.which('node'):
     subprocess.run(['node', str(ROOT / 'tools' / 'phrases_doc.js')], check=False)
 prod = '--prod' in sys.argv
+present = '--present' in sys.argv
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
 
 
@@ -48,7 +50,9 @@ mf.pop('start_url', None); mf.pop('scope', None)   # data: 설정 파일에서�
 html = html.replace('href="manifest.webmanifest"', 'href="data:application/manifest+json;base64,' + base64.b64encode(json.dumps(mf, ensure_ascii=False).encode()).decode() + '"')
 html = html.replace('href="assets/icon-180.png"', 'href="' + png('icon-180.png') + '"')
 
-out = ROOT / 'dist' / ('safetycam-prod.html' if prod else 'safetycam-preview.html')
+if present:   # 고객 시연판 표시 — 다른 스크립트보다 먼저
+    html = html.replace('<head>', '<head>\n<script>window.SC_PRESENT = true;</script>', 1)
+out = ROOT / 'dist' / ('safetycam-prod.html' if prod else 'safetycam-present.html' if present else 'safetycam-preview.html')
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding='utf-8')
 print('built', out, round(out.stat().st_size / 1024), 'KB')
