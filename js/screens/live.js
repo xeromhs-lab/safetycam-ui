@@ -134,6 +134,20 @@ SC.screens.live = (function () {
     if (m) return '<div class="ptzm__ctl">' + pad + '<div class="ptzm__side">' + zoom + '<div class="ptz__l">저장한 자리</div>' + pre + '</div></div><div class="ptzm__sws">' + sws + '</div>';
     return pad + zoom + '<div class="ptz__l">저장한 자리</div>' + pre + sws;
   }
+  /* v96 제자리 고치기: 새로 그린 내용과 비교해 바뀐 글자·속성만 고침 (리모컨이 매번 다시 올라오거나 깜빡이지 않게, 누르던 버튼 포커스 유지) */
+  function morph(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.parentNode.replaceChild(b, a); return; }
+    if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (a.nodeType !== 1) return;
+    [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+    [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+    morphKids(a, b);
+  }
+  function morphKids(a, b) {
+    var bk = [].slice.call(b.childNodes), ak = [].slice.call(a.childNodes);
+    bk.forEach(function (n, i) { if (ak[i]) morph(ak[i], n); else a.appendChild(n); });
+    for (var j = ak.length - 1; j >= bk.length; j--) a.removeChild(ak[j]);
+  }
   function ptzHtml(c, st) {
     if (!ptzOn(c, st)) return ptzChip(c, st);
     if (ptzFold) return '<button type="button" class="ptz-open" data-action="ptz.fold" aria-label="PTZ 조정 열기">' + PTZ_IC + 'PTZ 조정</button>';
@@ -236,7 +250,8 @@ SC.screens.live = (function () {
       t.querySelector('.tile__name').outerHTML = nt.querySelector('.tile__name').outerHTML;
       /* v82 PTZ 판·영상 자리 */
       var op = t.querySelector('.ptz,.ptz-open,.ptz-chip'), np = nt.querySelector('.ptz,.ptz-open,.ptz-chip');
-      if (op) op.remove(); if (np) t.insertBefore(np, t.querySelector('.tile__fs'));
+      if (op && np && op.className.split(' ')[0] === np.className.split(' ')[0]) morph(op, np);   // v96 같은 판이면 바뀐 곳만
+      else { if (op) op.remove(); if (np) t.insertBefore(np, t.querySelector('.tile__fs')); }
       var ov = t.querySelector('.tile__vid'), nv = nt.querySelector('.tile__vid'); if (ov && nv) ov.setAttribute('style', nv.getAttribute('style') || '');
     });
   }
@@ -308,7 +323,7 @@ SC.screens.live = (function () {
     var host = document.getElementById('ptzm');
     if (!host) { host = document.createElement('div'); host.id = 'ptzm'; document.body.appendChild(host); }
     var live = st.ui.route.screen === 'live' && mobile();
-    if (!live) { host.innerHTML = ''; host.className = ''; return; }
+    if (!live) { if (host.firstChild) host.innerHTML = ''; if (host.className) host.className = ''; return; }
     var c = MT.cam ? S.sel.camera(MT.cam) : null, h = '';
     if (PTZM === 'B') {
       var any = movable().length;
@@ -328,8 +343,9 @@ SC.screens.live = (function () {
         '<div class="ptzm__body">' + remoteBody(c, st, true) +
         (others.length ? '<div class="ptz__l">다른 이동형 카메라</div><div class="ptzm__cams">' + others.map(function (id) { var o = S.sel.camera(id); return '<button type="button" data-action="ptzm.to" data-cam="' + id + '">' + U.esc(o.name) + '</button>'; }).join('') + '</div>' : '') + '</div></div>';
     }
-    host.className = 'ptzm-host is-' + PTZM;
-    host.innerHTML = h;
+    if (host.className !== 'ptzm-host is-' + PTZM) host.className = 'ptzm-host is-' + PTZM;
+    var tmp = document.createElement('div'); tmp.innerHTML = h;
+    if (host.innerHTML !== tmp.innerHTML) morphKids(host, tmp);   // v96 그대로면 손대지 않고, 바뀌면 바뀐 곳만 (올라오는 효과는 처음 열 때 한 번)
     document.documentElement.classList.toggle('ptzm-lock', !!(c && PTZM === 'C'));
     document.documentElement.classList.toggle('ptzm-sheet', !!(c && PTZM === 'A'));
     document.documentElement.classList.toggle('ptzm-float', !!(c && PTZM === 'B' && MT.open));
