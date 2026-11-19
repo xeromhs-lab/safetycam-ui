@@ -217,3 +217,77 @@ html.is-ctrl .ctree__fav{color:#4A5568} html.is-ctrl .ctree__fav:hover{backgroun
 .ctree__kind{flex:none;font-size:11px;font-weight:700;color:var(--tag-ink);background:var(--tag);border-radius:4px;padding:1px 5px}
 html.is-ctrl .ctree{--panel:#0E131B;--panel2:#161D29;--line:#1C2430;--line2:#2A3446;--ink:#E6EBF2;--soft:#C3CBD8;--mute:#8E99AC;--pri-wash:#13213B;--tag:#1C2430;--tag-ink:#C3CBD8}
 @media (max-width:900px){ .ctree,.gnb__tree{display:none!important} }
+
+/* =========================================================
+   v95 PTZ 버튼 · 휴대폰 리모컨 (screens/live.js ptzChip · renderM)
+   [PTZ] = 이동형 카메라 칸, 전체화면 [⛶] 바로 왼쪽 같은 줄. PC 여러 칸: 누르면 1칸 + 리모컨 판
+   ========================================================= */
+.ptz-chip{position:absolute;z-index:4;top:clamp(8px,1.4cqw,14px);right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px);display:inline-flex;align-items:center;gap:5px;height:clamp(32px,2cqw + 22px,42px);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background var(--ms-hover)}
+.ptz-chip svg{width:17px;height:17px;color:#9CC2FF}
+.ptz-chip:hover,.ptz-chip.is-on{background:var(--pri);border-color:var(--pri)}
+.ptz-chip.is-on svg{color:#fff}
+.ptz-chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@container (max-width:340px){ .ptz-chip{padding:0;width:clamp(32px,2cqw + 22px,42px);justify-content:center} .ptz-chip span{display:none} }   /* 16분할처럼 작은 칸: 아이콘만 */
+.tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px + 84px)}   /* [LIVE] [PTZ] [⛶] 순서로 겹치지 않게 */
+@container (max-width:340px){ .tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + 2 * clamp(32px,2cqw + 22px,42px) + 16px)} }
+.tile.is-ptz::after{content:'';position:absolute;inset:0;border:4px solid var(--pri);border-radius:inherit;pointer-events:none;z-index:5}   /* 휴대폰 리모컨이 움직이는 칸 */
+.tile.is-ptz .tile__vid svg,.ptzm__vid .tile__vid svg{transform:var(--ptz,none);transition:transform .5s var(--ease)}
+
+/* 휴대폰 리모컨 공통 */
+.ptzm{color:#fff;background:rgba(14,19,27,.97);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.ptzm button{font-family:inherit}
+.ptzm__h{display:flex;align-items:center;gap:8px;padding:2px 0 10px}
+.ptzm__h>svg{width:20px;height:20px;color:#9CC2FF;flex:none}
+.ptzm__h b{flex:1;min-width:0;font-size:16px;display:flex;flex-direction:column;line-height:1.25}
+.ptzm__h small{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.7)}
+.ptzm__x{flex:none;height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.ptzm__ctl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.ptzm .ptz__pad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}
+.ptzm .ptz__pad button,.ptzm .ptz__zoom button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;font-size:19px}
+.ptzm .ptz__pad button:active,.ptzm .ptz__zoom button:active{background:var(--pri);transform:scale(.94)}
+.ptzm .ptz__home{font-size:22px!important;background:rgba(255,255,255,.18)!important}
+.ptzm__side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ptzm .ptz__zoom{display:grid;grid-template-columns:48px 1fr 48px;gap:5px;align-items:center;text-align:center;font-weight:800}
+.ptzm .ptz__zoom button{height:48px;font-size:24px}
+.ptzm .ptz__zoom button:disabled{opacity:.35}
+.ptzm .ptz__l{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:-4px}
+.ptzm .ptz__pre{display:flex;flex-direction:column;gap:5px}
+.ptzm .ptz__pre button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:14px;font-weight:700;text-align:left}
+.ptzm .ptz__pre button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.16);font-size:12px}
+.ptzm .ptz__pre button.is-on{background:var(--pri);border-color:var(--pri)}
+.ptzm__sws{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+.ptzm .ptz__sw{display:flex;align-items:center;gap:8px;padding:0;border:0}
+.ptzm .ptz__sw span{display:flex;flex-direction:column;flex:1;min-width:0;font-size:14px;line-height:1.25}
+.ptzm .ptz__sw small{font-size:11.5px;color:rgba(255,255,255,.65)}
+
+/* A안: 아래에서 올라오는 리모컨 판 (탭 줄 위를 덮음) · 고른 칸은 맨 위로 */
+.ptzm--sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:18px 18px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));animation:ptzmUp var(--ms) var(--ease)}
+.ptzm__grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 8px}
+html.ptzm-sheet #screen-live .wallv{padding-bottom:440px}   /* 맨 아래 카메라도 판 위로 올릴 수 있게 */
+@keyframes ptzmUp{from{transform:translateY(100%)}to{transform:none}}
+
+/* B안: 떠 있는 리모컨 단추 하나 (탭 줄 위 오른쪽) · 누르면 떠 있는 리모컨 */
+.ptzm-fab{position:fixed;z-index:60;right:16px;bottom:calc(var(--tab-h,64px) + 16px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;height:56px;padding:0 20px;border-radius:999px;border:0;background:var(--pri);color:#fff;font:inherit;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,60,170,.4);cursor:pointer}
+.ptzm-fab svg{width:20px;height:20px}
+.ptzm--float{position:fixed;z-index:60;left:10px;right:10px;bottom:calc(var(--tab-h,64px) + 10px + env(safe-area-inset-bottom,0px));border-radius:16px;padding:10px 12px 12px;animation:ptzmUp var(--ms) var(--ease)}
+.ptzm__step{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:800}
+.ptzm--float .ptzm__h b{text-align:center}
+.ptzm--float .ptzm__x{width:40px;padding:0}
+.is-B .ptzm--float .ptzm__sws{display:none}   /* 떠 있는 판은 작게: 순찰·자동 추적은 빼고 방향·확대·저장한 자리만 */
+html.ptzm-float #screen-live .wallv{padding-bottom:380px}
+
+/* C안: PTZ 전용 화면 (영상 위 · 리모컨 아래, 다른 이동형 카메라로 바꾸기) */
+.ptzm--full{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0B0F15;box-shadow:none;animation:ptzmIn var(--ms) var(--ease)}
+@keyframes ptzmIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.ptzm__top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.ptzm__top b{flex:1;font-size:17px}
+.ptzm__top small{font-size:13px;color:rgba(255,255,255,.7);font-weight:600}
+.ptzm__back{height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:800}
+.ptzm__live{font-size:12px;font-weight:800;color:#4ADE80}
+.ptzm__vid{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;flex:none}
+.ptzm__vid .tile__vid,.ptzm__vid svg{width:100%;height:100%;display:block}
+.ptzm__body{flex:1;overflow:auto;padding:16px}
+.ptzm__body>.ptz__l{display:block;margin-top:16px}
+.ptzm__cams{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px}
+.ptzm__cams button{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:14px;font-weight:700}
+html.ptzm-lock,html.ptzm-lock body{overflow:hidden}
