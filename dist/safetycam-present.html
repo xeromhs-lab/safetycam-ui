@@ -451,8 +451,13 @@ textarea.inp{padding:9px 10px;min-height:84px;resize:vertical;line-height:1.6}
 .tile__name{position:absolute;left:10px;top:10px;max-width:calc(100% - 90px);display:flex;align-items:baseline;gap:6px;background:rgba(10,14,20,.62);color:#fff;font-weight:800;border-radius:6px;padding:3px 9px;font-size:clamp(12px,1.1cqw + 5px,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile__name small{font-weight:600;opacity:.82;font-size:.82em}
 .tile__name i{font-style:normal;font-size:.8em;opacity:.9}
-.tile__live{position:absolute;right:10px;top:10px;color:#fff;font-weight:900;font-size:clamp(11px,.8cqw + 5px,17px);background:rgba(10,14,20,.55);border-radius:6px;padding:3px 8px}
-.tile__live::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#22C55E;margin-right:6px;vertical-align:.05em}
+.tile{--tr-h:clamp(30px,2cqw + 20px,40px)}   /* 오른쪽 위 [PTZ]·LIVE 같은 높이 */
+.tile__tr{position:absolute;z-index:4;right:clamp(8px,1.4cqw,14px);top:clamp(8px,1.4cqw,14px);display:flex;align-items:center;gap:8px;pointer-events:none}   /* v99 오른쪽 위: [PTZ] ● LIVE */
+.tile__tr>*{pointer-events:auto}
+.tile__live{display:inline-flex;align-items:center;height:var(--tr-h);color:#fff;font-weight:900;font-size:clamp(11px,.8cqw + 5px,17px);background:rgba(10,14,20,.55);border-radius:6px;padding:0 8px;white-space:nowrap;pointer-events:none}
+.tile__live::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#22C55E;margin-right:6px}
+.tile__live.is-off{background:var(--st-open);font-size:clamp(11px,.6cqw + 7px,15px)}
+.tile__live.is-off::before{background:#fff}
 
 /* 상태 테두리: 안쪽 선 (칸 크기가 바뀌지 않게). 깜빡이지 않음 */
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:0 solid transparent;z-index:2}
@@ -483,7 +488,7 @@ textarea.inp{padding:9px 10px;min-height:84px;resize:vertical;line-height:1.6}
 /* v78 영상 위에 마우스를 올리면 가운데 "눌러서 크게 보기" (띠·사진 위에서는 숨김 — 거기는 처리). 마우스 있는 기기만 */
 .tile__hint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1;display:none;align-items:center;gap:.4em;padding:.35em .8em;border-radius:999px;background:rgba(10,14,20,.66);color:#fff;font-weight:800;font-size:clamp(12px,.9cqw + 6px,18px);pointer-events:none;white-space:nowrap}
 .tile__hint svg{width:1.1em;height:1.1em}
-@media (hover:hover){ .tile:hover:not(:has(.band:hover)) .tile__hint{display:inline-flex} }
+@media (hover:hover){ .tile:hover:not(:has(.band:hover)):not(:has(.ptz-chip:hover)) .tile__hint{display:inline-flex} }
 @container (max-width:240px){ .tile__hint{display:none!important} }
 
 /* v76 경과 단계 — 오래 둘수록 진해짐 (깜빡이지 않음). live.js STAGES: 10분 · 30분 */
@@ -511,7 +516,7 @@ textarea.inp{padding:9px 10px;min-height:84px;resize:vertical;line-height:1.6}
   .tile__name small{display:none}
   .band__go{display:none!important}
   .band__esc span{display:none}
-  .tile__live{font-size:0;padding:5px} .tile__live::before{margin:0}
+  .tile__live:not(.is-off){font-size:0;padding:0;width:var(--tr-h);justify-content:center} .tile__live:not(.is-off)::before{margin:0;width:9px;height:9px}   /* LIVE 는 초록 점만 (연결 끊김은 글자 그대로) */
 }
 
 
@@ -635,14 +640,12 @@ html.is-ctrl .ctree{--panel:#0E131B;--panel2:#161D29;--line:#1C2430;--line2:#2A3
    v95 PTZ 버튼 · 휴대폰 리모컨 (screens/live.js ptzChip · renderM)
    [PTZ] = PTZ 지원 카메라 칸, 전체화면 [⛶] 바로 왼쪽 같은 줄. v98 감지 조치 창과 같은 방식: 영상이 가운데(휴대폰은 위)로 + 리모컨이 붙음
    ========================================================= */
-.ptz-chip{position:absolute;z-index:4;top:clamp(8px,1.4cqw,14px);right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px);display:inline-flex;align-items:center;gap:5px;height:clamp(32px,2cqw + 22px,42px);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background var(--ms-hover)}
+.ptz-chip{display:inline-flex;align-items:center;gap:5px;height:var(--tr-h);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background var(--ms-hover)}
 .ptz-chip svg{width:17px;height:17px;color:#9CC2FF}
 .ptz-chip:hover,.ptz-chip.is-on{background:var(--pri);border-color:var(--pri)}
 .ptz-chip.is-on svg{color:#fff}
 .ptz-chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@container (max-width:340px){ .ptz-chip{padding:0;width:clamp(32px,2cqw + 22px,42px);justify-content:center} .ptz-chip span{display:none} }   /* 16분할처럼 작은 칸: 아이콘만 */
-.tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px + 84px)}   /* [LIVE] [PTZ] [⛶] 순서로 겹치지 않게 */
-@container (max-width:340px){ .tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + 2 * clamp(32px,2cqw + 22px,42px) + 16px)} }
+@container (max-width:340px){ .ptz-chip{padding:0;width:var(--tr-h);justify-content:center} .ptz-chip span{display:none} }   /* 16분할처럼 작은 칸: 아이콘만 */
 .tile__vid svg,.ptzd__scene svg{transition:transform .5s var(--ease)}
 
 /* 리모컨 안쪽 (방향·확대·저장한 자리·순찰·자동 추적) */
@@ -1438,13 +1441,10 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
    ========================================================= */
 
 /* ---------- 영상 칸 [⛶] : 감지 칸·일반 칸 똑같이 오른쪽 위 ---------- */
-.tile__fs,.dock__fs{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border-radius:var(--r-btn);border:1px solid rgba(255,255,255,.38);background:rgba(10,14,20,.62);color:#fff;cursor:pointer;transition:background var(--ms-hover),transform .1s}
-.tile__fs{right:8px;top:8px;width:clamp(32px,2cqw + 22px,42px);height:clamp(32px,2cqw + 22px,42px)}
-.tile__fs svg{width:58%;height:58%}
-.tile__fs:hover,.dock__fs:hover{background:rgba(0,92,252,.9);border-color:transparent}
-.tile__fs:active,.dock__fs:active{transform:scale(.94)}
-.tile__fs:focus-visible,.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
-.tile .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
+.dock__fs{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border-radius:var(--r-btn);border:1px solid rgba(255,255,255,.38);background:rgba(10,14,20,.62);color:#fff;cursor:pointer;transition:background var(--ms-hover),transform .1s}
+.dock__fs:hover{background:rgba(0,92,252,.9);border-color:transparent}
+.dock__fs:active{transform:scale(.94)}
+.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .tile[data-action="cam.view"]{cursor:zoom-in}   /* 영상 부분 = 전체화면 보기 (v78: 감지 칸도 같음 — 처리는 띠·사진) */
 .dock__fs{right:10px;bottom:10px;width:40px;height:40px;font-size:19px;font-weight:900}
 
@@ -1542,10 +1542,6 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 }
 
 /* ---------- 휴대폰 ---------- */
-@media (max-width:600px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
-  .tile__fs{width:40px;height:40px;right:8px;top:8px}
-  .tile .tile__live{right:56px}
-}
 
 /* ---------- 홈 화면에 추가 안내 (ui/pwa.js) — 글자 크게, 그림으로 ---------- */
 .pg{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
@@ -4953,17 +4949,20 @@ SC.screens.live = (function () {
   }
 
   var FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
+  var OFF = ((/[?&]off=([\d,]+)/.exec(location.search) || [])[1] || '').split(',').filter(Boolean).map(Number);   // 시안 확인용 (?off=9) — 실제는 서버 online 값
+  function liveHtml(c) { if (OFF.indexOf(c.id) >= 0) c = Object.assign({}, c, { online: false });
+    return c.online === false ? '<span class="tile__live is-off" title="카메라와 연결이 끊겼습니다">연결 끊김</span>' : '<span class="tile__live">LIVE</span>'; }
   function tile(c, st) {
     var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
     return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + (MT.cam === c.id || PD.closing === c.id ? ' is-docked-src' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
       /* v78: 영상 부분을 누르면 감지가 있든 없든 똑같이 전체화면 보기 (처리는 띠·사진을 눌러서). 그냥 보려다 확인으로 기록되는 일이 없게 */
       ' data-action="cam.view" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 크게 보기"' +
       '>' +
-      '<div class="tile__vid"' + (PD.closing === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' + ptzChip(c) +
-      /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
-      '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
+      '<div class="tile__vid"' + (PD.closing === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' +
       '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
-      '<span class="tile__live">LIVE</span>' +
+      /* v99 오른쪽 위: [PTZ] ● LIVE (전체화면 [⛶] 버튼 없앰 — 칸을 누르면 크게 보기, 마우스를 올리면 "눌러서 크게 보기" 안내)
+         LIVE 자리 = 연결 상태: 끊기면 빨간 "연결 끊김" (서버 online = false) */
+      '<span class="tile__tr">' + ptzChip(c) + liveHtml(c) + '</span>' +
       '<span class="tile__hint" aria-hidden="true">' + FS + '눌러서 크게 보기</span>' +
       band(c, st) + '</div>';
   }
@@ -5036,10 +5035,8 @@ SC.screens.live = (function () {
       var ob = t.querySelector('.band'), nb = nt.querySelector('.band');
       if (ob) ob.remove(); if (nb) t.appendChild(nb);
       t.querySelector('.tile__name').outerHTML = nt.querySelector('.tile__name').outerHTML;
-      /* v82 PTZ 판·영상 자리 */
-      var op = t.querySelector('.ptz-chip'), np = nt.querySelector('.ptz-chip');
-      if (op && np) morph(op, np);   // v96 바뀐 곳만
-      else { if (op) op.remove(); if (np) t.insertBefore(np, t.querySelector('.tile__fs')); }
+      /* 오른쪽 위 [PTZ] · LIVE/연결 끊김 — 바뀐 곳만 (v96) */
+      var otr = t.querySelector('.tile__tr'), ntr = nt.querySelector('.tile__tr'); if (otr && ntr) morph(otr, ntr);
       var ov = t.querySelector('.tile__vid'), nv = nt.querySelector('.tile__vid'); if (ov && nv) ov.setAttribute('style', nv.getAttribute('style') || '');
     });
   }

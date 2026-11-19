@@ -26,8 +26,13 @@
 .tile__name{position:absolute;left:10px;top:10px;max-width:calc(100% - 90px);display:flex;align-items:baseline;gap:6px;background:rgba(10,14,20,.62);color:#fff;font-weight:800;border-radius:6px;padding:3px 9px;font-size:clamp(12px,1.1cqw + 5px,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile__name small{font-weight:600;opacity:.82;font-size:.82em}
 .tile__name i{font-style:normal;font-size:.8em;opacity:.9}
-.tile__live{position:absolute;right:10px;top:10px;color:#fff;font-weight:900;font-size:clamp(11px,.8cqw + 5px,17px);background:rgba(10,14,20,.55);border-radius:6px;padding:3px 8px}
-.tile__live::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#22C55E;margin-right:6px;vertical-align:.05em}
+.tile{--tr-h:clamp(30px,2cqw + 20px,40px)}   /* 오른쪽 위 [PTZ]·LIVE 같은 높이 */
+.tile__tr{position:absolute;z-index:4;right:clamp(8px,1.4cqw,14px);top:clamp(8px,1.4cqw,14px);display:flex;align-items:center;gap:8px;pointer-events:none}   /* v99 오른쪽 위: [PTZ] ● LIVE */
+.tile__tr>*{pointer-events:auto}
+.tile__live{display:inline-flex;align-items:center;height:var(--tr-h);color:#fff;font-weight:900;font-size:clamp(11px,.8cqw + 5px,17px);background:rgba(10,14,20,.55);border-radius:6px;padding:0 8px;white-space:nowrap;pointer-events:none}
+.tile__live::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#22C55E;margin-right:6px}
+.tile__live.is-off{background:var(--st-open);font-size:clamp(11px,.6cqw + 7px,15px)}
+.tile__live.is-off::before{background:#fff}
 
 /* 상태 테두리: 안쪽 선 (칸 크기가 바뀌지 않게). 깜빡이지 않음 */
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:0 solid transparent;z-index:2}
@@ -58,7 +63,7 @@
 /* v78 영상 위에 마우스를 올리면 가운데 "눌러서 크게 보기" (띠·사진 위에서는 숨김 — 거기는 처리). 마우스 있는 기기만 */
 .tile__hint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1;display:none;align-items:center;gap:.4em;padding:.35em .8em;border-radius:999px;background:rgba(10,14,20,.66);color:#fff;font-weight:800;font-size:clamp(12px,.9cqw + 6px,18px);pointer-events:none;white-space:nowrap}
 .tile__hint svg{width:1.1em;height:1.1em}
-@media (hover:hover){ .tile:hover:not(:has(.band:hover)) .tile__hint{display:inline-flex} }
+@media (hover:hover){ .tile:hover:not(:has(.band:hover)):not(:has(.ptz-chip:hover)) .tile__hint{display:inline-flex} }
 @container (max-width:240px){ .tile__hint{display:none!important} }
 
 /* v76 경과 단계 — 오래 둘수록 진해짐 (깜빡이지 않음). live.js STAGES: 10분 · 30분 */
@@ -86,7 +91,7 @@
   .tile__name small{display:none}
   .band__go{display:none!important}
   .band__esc span{display:none}
-  .tile__live{font-size:0;padding:5px} .tile__live::before{margin:0}
+  .tile__live:not(.is-off){font-size:0;padding:0;width:var(--tr-h);justify-content:center} .tile__live:not(.is-off)::before{margin:0;width:9px;height:9px}   /* LIVE 는 초록 점만 (연결 끊김은 글자 그대로) */
 }
 
 
@@ -210,14 +215,12 @@ html.is-ctrl .ctree{--panel:#0E131B;--panel2:#161D29;--line:#1C2430;--line2:#2A3
    v95 PTZ 버튼 · 휴대폰 리모컨 (screens/live.js ptzChip · renderM)
    [PTZ] = PTZ 지원 카메라 칸, 전체화면 [⛶] 바로 왼쪽 같은 줄. v98 감지 조치 창과 같은 방식: 영상이 가운데(휴대폰은 위)로 + 리모컨이 붙음
    ========================================================= */
-.ptz-chip{position:absolute;z-index:4;top:clamp(8px,1.4cqw,14px);right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px);display:inline-flex;align-items:center;gap:5px;height:clamp(32px,2cqw + 22px,42px);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background var(--ms-hover)}
+.ptz-chip{display:inline-flex;align-items:center;gap:5px;height:var(--tr-h);padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,20,.72);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background var(--ms-hover)}
 .ptz-chip svg{width:17px;height:17px;color:#9CC2FF}
 .ptz-chip:hover,.ptz-chip.is-on{background:var(--pri);border-color:var(--pri)}
 .ptz-chip.is-on svg{color:#fff}
 .ptz-chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@container (max-width:340px){ .ptz-chip{padding:0;width:clamp(32px,2cqw + 22px,42px);justify-content:center} .ptz-chip span{display:none} }   /* 16분할처럼 작은 칸: 아이콘만 */
-.tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + clamp(32px,2cqw + 22px,42px) + 8px + 84px)}   /* [LIVE] [PTZ] [⛶] 순서로 겹치지 않게 */
-@container (max-width:340px){ .tile:has(.ptz-chip) .tile__live{right:calc(clamp(8px,1.4cqw,14px) + 2 * clamp(32px,2cqw + 22px,42px) + 16px)} }
+@container (max-width:340px){ .ptz-chip{padding:0;width:var(--tr-h);justify-content:center} .ptz-chip span{display:none} }   /* 16분할처럼 작은 칸: 아이콘만 */
 .tile__vid svg,.ptzd__scene svg{transition:transform .5s var(--ease)}
 
 /* 리모컨 안쪽 (방향·확대·저장한 자리·순찰·자동 추적) */

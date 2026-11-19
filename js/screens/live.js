@@ -163,17 +163,20 @@ SC.screens.live = (function () {
   }
 
   var FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
+  var OFF = ((/[?&]off=([\d,]+)/.exec(location.search) || [])[1] || '').split(',').filter(Boolean).map(Number);   // 시안 확인용 (?off=9) — 실제는 서버 online 값
+  function liveHtml(c) { if (OFF.indexOf(c.id) >= 0) c = Object.assign({}, c, { online: false });
+    return c.online === false ? '<span class="tile__live is-off" title="카메라와 연결이 끊겼습니다">연결 끊김</span>' : '<span class="tile__live">LIVE</span>'; }
   function tile(c, st) {
     var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
     return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + (MT.cam === c.id || PD.closing === c.id ? ' is-docked-src' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
       /* v78: 영상 부분을 누르면 감지가 있든 없든 똑같이 전체화면 보기 (처리는 띠·사진을 눌러서). 그냥 보려다 확인으로 기록되는 일이 없게 */
       ' data-action="cam.view" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 크게 보기"' +
       '>' +
-      '<div class="tile__vid"' + (PD.closing === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' + ptzChip(c) +
-      /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
-      '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
+      '<div class="tile__vid"' + (PD.closing === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' +
       '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
-      '<span class="tile__live">LIVE</span>' +
+      /* v99 오른쪽 위: [PTZ] ● LIVE (전체화면 [⛶] 버튼 없앰 — 칸을 누르면 크게 보기, 마우스를 올리면 "눌러서 크게 보기" 안내)
+         LIVE 자리 = 연결 상태: 끊기면 빨간 "연결 끊김" (서버 online = false) */
+      '<span class="tile__tr">' + ptzChip(c) + liveHtml(c) + '</span>' +
       '<span class="tile__hint" aria-hidden="true">' + FS + '눌러서 크게 보기</span>' +
       band(c, st) + '</div>';
   }
@@ -246,10 +249,8 @@ SC.screens.live = (function () {
       var ob = t.querySelector('.band'), nb = nt.querySelector('.band');
       if (ob) ob.remove(); if (nb) t.appendChild(nb);
       t.querySelector('.tile__name').outerHTML = nt.querySelector('.tile__name').outerHTML;
-      /* v82 PTZ 판·영상 자리 */
-      var op = t.querySelector('.ptz-chip'), np = nt.querySelector('.ptz-chip');
-      if (op && np) morph(op, np);   // v96 바뀐 곳만
-      else { if (op) op.remove(); if (np) t.insertBefore(np, t.querySelector('.tile__fs')); }
+      /* 오른쪽 위 [PTZ] · LIVE/연결 끊김 — 바뀐 곳만 (v96) */
+      var otr = t.querySelector('.tile__tr'), ntr = nt.querySelector('.tile__tr'); if (otr && ntr) morph(otr, ntr);
       var ov = t.querySelector('.tile__vid'), nv = nt.querySelector('.tile__vid'); if (ov && nv) ov.setAttribute('style', nv.getAttribute('style') || '');
     });
   }

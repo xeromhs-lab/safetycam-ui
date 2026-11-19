@@ -4,13 +4,10 @@
    ========================================================= */
 
 /* ---------- 영상 칸 [⛶] : 감지 칸·일반 칸 똑같이 오른쪽 위 ---------- */
-.tile__fs,.dock__fs{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border-radius:var(--r-btn);border:1px solid rgba(255,255,255,.38);background:rgba(10,14,20,.62);color:#fff;cursor:pointer;transition:background var(--ms-hover),transform .1s}
-.tile__fs{right:8px;top:8px;width:clamp(32px,2cqw + 22px,42px);height:clamp(32px,2cqw + 22px,42px)}
-.tile__fs svg{width:58%;height:58%}
-.tile__fs:hover,.dock__fs:hover{background:rgba(0,92,252,.9);border-color:transparent}
-.tile__fs:active,.dock__fs:active{transform:scale(.94)}
-.tile__fs:focus-visible,.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
-.tile .tile__live{right:calc(clamp(32px,2cqw + 22px,42px) + 16px)}
+.dock__fs{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border-radius:var(--r-btn);border:1px solid rgba(255,255,255,.38);background:rgba(10,14,20,.62);color:#fff;cursor:pointer;transition:background var(--ms-hover),transform .1s}
+.dock__fs:hover{background:rgba(0,92,252,.9);border-color:transparent}
+.dock__fs:active{transform:scale(.94)}
+.dock__fs:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .tile[data-action="cam.view"]{cursor:zoom-in}   /* 영상 부분 = 전체화면 보기 (v78: 감지 칸도 같음 — 처리는 띠·사진) */
 .dock__fs{right:10px;bottom:10px;width:40px;height:40px;font-size:19px;font-weight:900}
 
@@ -108,10 +105,6 @@
 }
 
 /* ---------- 휴대폰 ---------- */
-@media (max-width:600px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
-  .tile__fs{width:40px;height:40px;right:8px;top:8px}
-  .tile .tile__live{right:56px}
-}
 
 /* ---------- 홈 화면에 추가 안내 (ui/pwa.js) — 글자 크게, 그림으로 ---------- */
 .pg{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
