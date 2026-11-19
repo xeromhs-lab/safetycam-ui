@@ -39,7 +39,7 @@ SC.camtree = (function () {
     return '<div class="ctree__row' + (see.indexOf(c.id) >= 0 ? ' is-see' : '') + '">' +
       '<button type="button" class="ctree__cam" data-action="tree.cam" data-cam="' + c.id + '" title="누르면 이 카메라로 · 두 번 누르면 1칸으로 크게">' +
       '<span class="ctree__dot' + (s ? ' st-' + s : '') + '" aria-hidden="true"></span><span class="ctree__nm">' + U.esc(c.name) + '</span>' +
-      (s ? pill(s) : c.kind === '이동형' ? '<span class="ctree__kind" title="방향을 움직일 수 있는 카메라">이동형</span>' : '') + '</button>' +
+      (s ? pill(s) : c.ptz ? '<span class="ctree__kind" title="PTZ 지원 — 방향·확대를 원격으로 조정할 수 있는 카메라">PTZ</span>' : '') + '</button>' +
       '<button type="button" class="ctree__fav' + (c.fav ? ' is-on' : '') + '" data-action="tree.fav" data-cam="' + c.id + '" aria-pressed="' + !!c.fav + '" aria-label="' + U.esc(c.name) + (c.fav ? ' 즐겨찾기 빼기' : ' 즐겨찾기에 넣기') + '" title="' + (c.fav ? '즐겨찾기 빼기' : '즐겨찾기에 넣기') + '">' + (c.fav ? '★' : '☆') + '</button></div>';
   }
   function zoneRow(id, name, n, red, st, caret) {

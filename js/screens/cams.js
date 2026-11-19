@@ -18,13 +18,13 @@ SC.screens.cams = (function () {
   function rulesPane(st) {
     var c = S.sel.camera(st.ui.camId) || st.cameras[0], rules = S.sel.rulesOf(c.id);
     return '<div class="camx">' + camList(st, c) + '<div class="camx__main">' +
-      '<div class="camx__head"><div><h2 class="h2">' + U.esc(c.name) + '</h2><div class="muted">' + U.esc(S.sel.zoneName(c.zone)) + (c.location ? ' · ' + U.esc(c.location) : ' · 설치 위치 미입력') + ' · ' + c.kind + '</div></div>' +
+      '<div class="camx__head"><div><h2 class="h2">' + U.esc(c.name) + '</h2><div class="muted">' + U.esc(S.sel.zoneName(c.zone)) + (c.location ? ' · ' + U.esc(c.location) : ' · 설치 위치 미입력') + (c.ptz ? ' · PTZ 지원' : '') + '</div></div>' +
         '</div>' +   /* 이름·구역은 위 칩, 관제 보기는 관제 메뉴 (v74 버튼 2개 뺌) */
       '<div class="rulegrid"><div class="card card--pad">' +
         /* 감지 구역 그리기는 넣지 않음 (2026-10 결정) — 카메라 화면 전체에서 감지 */
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b class="h3">지금 화면</b><span class="sp"></span><span class="muted" style="font-size:.86em">화면 전체에서 감지합니다</span></div>' +
         '<div class="zonebox">' + UI.scene(c) + '</div>' +
-        (c.kind === '이동형' ? '<div style="margin-top:10px"><button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="카메라 방향·확대를 조정합니다. (PTZ)">카메라 방향 조정</button></div>' : '') + '</div>' +
+        (c.ptz ? '<div style="margin-top:10px"><button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="카메라 방향·확대를 조정합니다. (PTZ)">카메라 방향 조정</button></div>' : '') + '</div>' +
       '<div><div style="display:flex;align-items:center;margin-bottom:10px"><b class="h3" data-hint="rules">이 카메라가 감지할 위험</b><span class="sp"></span><span class="muted" style="font-size:.86em">8가지 · 켜고 끄기는 바로 적용</span></div>' +
         '<div class="rules' + (open && open.cam === c.id ? ' is-locked' : '') + '">' + rules.map(function (r) { return ruleRow(c, r, st); }).join('') + '</div>' +
         '<div class="boxrow" style="margin-top:12px"><span><b>반복 감지 묶음</b><br><span class="muted" style="font-size:.9em">미착용·사다리·침입·차량은 같은 카메라에서 이 시간 안에 또 나오면 한 줄로 묶어 ×횟수로 보여 줍니다</span></span>' +
@@ -63,7 +63,7 @@ SC.screens.cams = (function () {
         var n = S.sel.liveOfCamera(c.id).length, open = S.sel.liveOfCamera(c.id).some(function (e) { return e.status === 'open'; });
         return '<button type="button" class="camx__it' + (c.id === cur.id ? ' is-on' : '') + '" data-action="cam.pick" data-cam="' + c.id + '"' + (c.id === cur.id ? ' aria-current="true"' : '') + '>' +
           '<span class="camx__th">' + UI.scene(c) + '</span>' +
-          '<span class="camx__nm"><b>' + U.esc(c.name) + (c.fav ? ' ★' : '') + '</b><small>' + U.esc(c.location || c.kind) + '</small></span>' +
+          '<span class="camx__nm"><b>' + U.esc(c.name) + (c.fav ? ' ★' : '') + '</b><small>' + U.esc(c.location || (c.ptz ? 'PTZ 지원' : '설치 위치 미입력')) + '</small></span>' +
           (n ? '<span class="camx__n' + (open ? ' is-open' : ' is-doing') + '" title="진행 중 감지">' + n + '</span>' : '') + '</button>';
       }).join('');
     }).join('') + '</nav>';

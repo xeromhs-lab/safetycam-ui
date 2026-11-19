@@ -37,17 +37,17 @@ SC.mock = {
   zones: [{ id: 'A', name: 'A구역' }, { id: 'B', name: 'B구역' }],
 
   cameras: [
-    { id: 1,  name: '카메라 1',   zone: 'A', location: '', kind: '고정형', fav: true,  tone: '#1E2A22' },
-    { id: 2,  name: '카메라 2',   zone: 'A', location: '', kind: '고정형', tone: '#20262E' },
-    { id: 4,  name: '카메라 4',   zone: 'A', location: '', kind: '고정형', tone: '#29251F' },
-    { id: 5,  name: '카메라 5',   zone: 'A', location: '', kind: '고정형', fav: true, tone: '#22281F' },
-    { id: 7,  name: '카메라 7',   zone: 'A', location: '', kind: '이동형', tone: '#1F2629' },
-    { id: 8,  name: '카메라 8',   zone: 'A', location: '', kind: '고정형', tone: '#2A2620' },
-    { id: 9,  name: '카메라 9',   zone: 'A', location: '', kind: '고정형', tone: '#1D2226' },
-    { id: 11, name: '카메라 11',  zone: 'A', location: '', kind: '이동형', tone: '#22303A' },
-    { id: 12, name: '카메라 12',  zone: 'B', location: '', kind: '이동형', fav: true, tone: '#2A2722' },
-    { id: 13, name: '카메라 13',  zone: 'B', location: '', kind: '이동형', tone: '#23282E' },
-    { id: 14, name: '카메라 한림', zone: 'B', location: '', kind: '이동형', tone: '#272A24' }
+    { id: 1,  name: '카메라 1',   zone: 'A', location: '', fav: true,  tone: '#1E2A22' },
+    { id: 2,  name: '카메라 2',   zone: 'A', location: '', tone: '#20262E' },
+    { id: 4,  name: '카메라 4',   zone: 'A', location: '', tone: '#29251F' },
+    { id: 5,  name: '카메라 5',   zone: 'A', location: '', fav: true, tone: '#22281F' },
+    { id: 7,  name: '카메라 7',   zone: 'A', location: '', ptz: true, tone: '#1F2629' },
+    { id: 8,  name: '카메라 8',   zone: 'A', location: '', tone: '#2A2620' },
+    { id: 9,  name: '카메라 9',   zone: 'A', location: '', tone: '#1D2226' },
+    { id: 11, name: '카메라 11',  zone: 'A', location: '', ptz: true, tone: '#22303A' },
+    { id: 12, name: '카메라 12',  zone: 'B', location: '', ptz: true, fav: true, tone: '#2A2722' },
+    { id: 13, name: '카메라 13',  zone: 'B', location: '', ptz: true, tone: '#23282E' },
+    { id: 14, name: '카메라 한림', zone: 'B', location: '', ptz: true, tone: '#272A24' }
   ],
 
   /* ======================================================
