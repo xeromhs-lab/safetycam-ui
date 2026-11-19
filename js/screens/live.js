@@ -111,16 +111,15 @@ SC.screens.live = (function () {
   }
   function openOnPage(st, pg) { var n = per(st); return filtered(st).slice(pg * n, pg * n + n).filter(function (c) { return camState(c) === 'open'; }).length; }
 
-  /* ---------- v97 PTZ 리모컨 — PC·휴대폰 같은 방식 ----------
-     PTZ 를 지원하는 카메라(서버 ptzYn = Y → c.ptz) 칸마다 [PTZ] (전체화면 [⛶] 바로 왼쪽). 설치 방식(이동식·고정식)과는 상관없음.
-     [PTZ]를 누르면 분할은 그대로 두고 리모컨 판이 뜸 + 움직이는 칸에 파란 테두리. 같은 [PTZ]·[닫기]로 닫음.
-       PC: 영상 벽 아래 모서리에 떠 있는 판 (고른 칸과 반대쪽 — 칸을 가리지 않게) / 휴대폰: 아래에서 올라오는 판 (고른 칸은 맨 위로)
-     1분할: PTZ 카메라면 리모컨이 저절로 열림. [닫기]로 닫으면 이 모니터가 기억해 다음부터 저절로 안 열림 ([PTZ]를 누르면 다시 저절로)
-     리모컨이 열려 있는 동안 화면 순찰은 멈춤. 다른 쪽으로 넘어가 그 칸이 안 보이면 리모컨도 닫음.
-     방향(▲▼◀▶ · 가운데 = 처음 자리) · 확대(− +) · 저장한 자리(프리셋) · 순찰 · 자동 추적. 손으로 돌리면 순찰·자동 추적은 꺼짐 (실제 PTZ 와 같음) */
+  /* ---------- v98 PTZ 리모컨 — 감지 조치 창과 같은 방식 (PC·휴대폰 같음) ----------
+     PTZ 를 지원하는 카메라(서버 ptzYn = Y → c.ptz) 칸마다 [PTZ] (전체화면 [⛶] 바로 왼쪽). 설치 방식(이동식·고정식)과는 상관없음. 1·4·9·16분할 모두.
+     [PTZ] → 그 칸 영상이 가운데로 커지며 이동 + 리모컨이 붙음 (아래 pdOpen). 원래 칸은 비워 둠. 뒤 화면은 어둡게.
+       넓은 화면: 리모컨이 오른쪽에서 미끄러져 와 영상 오른쪽에 / 휴대폰 세로: 영상 위 · 리모컨이 아래에서 / 휴대폰 가로: 영상 왼쪽 · 리모컨 오른쪽
+     [닫기]·Esc·뒤 화면 누르기 = 리모컨은 빠지고 영상은 원래 칸으로. 리모컨 아래 "다른 PTZ 카메라"로 바로 바꾸기.
+     조정하는 동안 화면 순찰은 멈춤. 방향(▲▼◀▶ · 가운데 = 처음 자리) · 확대(− +) · 저장한 자리(프리셋) · 순찰 · 자동 추적.
+     손으로 돌리면 순찰·자동 추적은 꺼짐 (실제 PTZ 와 같음) */
   var PZ = {};   // 카메라id → { x, y, z, preset, patrol, track } (실제는 서버가 지금 자리를 알려 줌)
-  var ptzAuto = U.storage.get('sc.ptzAuto', true);
-  var MT = { cam: null };   // 리모컨 대상 카메라 (PC·휴대폰 공통)
+  var MT = { cam: null };   // 리모컨을 연 카메라 (PC·휴대폰 공통)
   function pz(id) { return PZ[id] || (PZ[id] = { x: 0, y: 0, z: 1, preset: 0, patrol: false, track: false }); }
   function canPtz(c) { return !!(c && c.ptz); }
   function ptzView(c) { var p = pz(c.id); return '--ptz:scale(' + (p.z + .3) + ') translate(' + (-p.x * 10) + '%,' + (-p.y * 10) + '%)'; }   // 시안: 그림을 옮겨 돌린 것처럼 (실제는 카메라가 움직임)
@@ -159,23 +158,18 @@ SC.screens.live = (function () {
   /** 리모컨 상태 맞추기 — 1분할 저절로 열기 · 안 보이는 칸이면 닫기. 바뀌면 true */
   function syncMT(st) {
     var was = MT.cam;
-    if (st.ui.route.screen !== 'live') MT.cam = null;
-    else {
-      var vis = visible(st);
-      if (MT.cam && !vis.some(function (c) { return c.id === MT.cam; })) MT.cam = null;
-      if (per(st) === 1 && ptzAuto && vis[0] && canPtz(vis[0]) && MT.cam !== vis[0].id && MT.shut !== vis[0].id) MT.cam = vis[0].id;
-    }
+    if (MT.cam && (st.ui.route.screen !== 'live' || SC.dock.isOpen())) MT.cam = null;   // 다른 화면 · 감지 처리 창이 열리면 닫음
     return was !== MT.cam;
   }
 
   var FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>';
   function tile(c, st) {
     var s = camState(c), act = s === 'open' || s === 'doing', fl = act ? flash(c, st) : '';
-    return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + (MT.cam === c.id ? ' is-ptz' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
+    return '<div class="tile' + (s ? ' st-' + s : '') + (fl ? ' is-new' : '') + (locating(c) ? ' is-locate' : '') + (SC.dock.hiddenCam() === c.id ? ' is-docked-src' : '') + (MT.cam === c.id || PD.closing === c.id ? ' is-docked-src' : '') + '" data-cam="' + c.id + '" data-flip="c' + c.id + '" data-flip-scale' + fl +
       /* v78: 영상 부분을 누르면 감지가 있든 없든 똑같이 전체화면 보기 (처리는 띠·사진을 눌러서). 그냥 보려다 확인으로 기록되는 일이 없게 */
       ' data-action="cam.view" role="button" tabindex="0" aria-label="' + U.esc(c.name) + ' 크게 보기"' +
       '>' +
-      '<div class="tile__vid"' + (MT.cam === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' + ptzChip(c) +
+      '<div class="tile__vid"' + (PD.closing === c.id ? ' style="' + ptzView(c) + '"' : '') + '>' + UI.scene(c) + '</div>' + ptzChip(c) +
       /* 전체화면 [⛶] — 감지 칸·일반 칸 모두 같은 자리 (PC·휴대폰). 일반 칸은 칸을 눌러도 전체화면 (ui/camview.js) */
       '<button type="button" class="tile__fs" data-action="cam.view" data-cam="' + c.id + '" aria-label="' + U.esc(c.name) + ' 전체화면" title="전체화면">' + FS + '</button>' +
       '<span class="tile__name">' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + '</small>' + (c.fav ? '<i aria-label="즐겨찾기">★</i>' : '') + '</span>' +
@@ -313,31 +307,112 @@ SC.screens.live = (function () {
   document.addEventListener('pointerdown', function () { var st = S.get(); if (st && st.ui.ctrl && st.ui.route.screen === 'live' && !fsEl() && !mobile()) ctrlFsEnter(); }, true);
   setTimeout(function () { var st = S.get(); if (st && st.ui.ctrl && st.ui.route.screen === 'live' && fsOK() && !fsEl() && !mobile()) UI.toast('관제실 모드: 화면을 한 번 누르면 꽉 찬 화면이 됩니다.'); }, 1200);
 
-  /* ---------- v97 PTZ 리모컨 판 (PC·휴대폰 같은 판) ---------- */
+  /* ---------- PTZ 리모컨 판 ---------- */
   function camOf(el) { var h = el.closest('[data-cam]'); return +h.dataset.cam; }
-  function scrollTileTop(t) { var sc = t.closest('.wallv') || document.scrollingElement; sc.scrollTo({ top: sc.scrollTop + t.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' }); }   // 휴대폰은 영상 벽(.wallv)이 스크롤됨
-  /** PC: 판을 영상 벽 아래 모서리에 — 고른 칸과 반대쪽 (1분할은 오른쪽) */
-  function deskPos(st, id) {
-    var w = document.querySelector('#screen-live .wallv'), t = document.querySelector('#screen-live .wall:not([inert]) .tile[data-cam="' + id + '"]');
-    if (!w) return '';
-    var wr = w.getBoundingClientRect(), gap = 16, left = false;
-    if (t && per(st) > 1) { var r = t.getBoundingClientRect(); left = (r.left + r.right) / 2 > (wr.left + wr.right) / 2; }
-    var band = per(st) === 1 && t && t.querySelector('.band'), bot = band ? band.getBoundingClientRect().top : wr.bottom;   // 1분할: 감지 띠(연락·처리 버튼) 위로
-    return 'bottom:' + Math.round(innerHeight - bot + gap) + 'px;' + (left ? 'left:' + Math.round(wr.left + gap) + 'px' : 'right:' + Math.round(innerWidth - wr.right + gap) + 'px');
+  /* ---------- v98 PC: PTZ 가운데 판 — 감지 조치(ui/dock.js)와 같은 움직임·배치 ----------
+     [PTZ] → 그 칸 영상이 가운데로 커지며 이동 + 리모컨이 오른쪽 화면 밖에서 미끄러져 들어와 영상 오른쪽에 붙음. 뒤 화면은 어둡게·흐리게.
+     원래 칸은 비워 둠(영상이 거기서 나왔다는 것이 보이게). [닫기]·Esc·뒤 화면 누르기 = 리모컨은 오른쪽으로 빠지고 영상은 원래 칸으로.
+     리모컨 아래 "다른 PTZ 카메라"를 누르면 지금 영상은 제자리로 · 새 영상은 그 칸에서 (감지 [다음]과 같음) */
+  var PD = { cam: null, f: null, d: null, busy: false };
+  var MS = U.MOTION.move, EASE = U.MOTION.ease;
+  function pdReduced() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function pdAnim(el, fr, o) { return el.animate(fr, Object.assign({ duration: pdReduced() ? 1 : MS, easing: EASE }, o)); }
+  function pdPx(r) { return { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }; }
+  function pdSrc(id) {
+    var t = document.querySelector('#screen-live .wall:not([inert]) .tile[data-cam="' + id + '"]');
+    if (t) { var r = t.getBoundingClientRect(); if (r.width) return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+    return { x: innerWidth / 2 - 160, y: innerHeight / 2 - 90, w: 320, h: 180, fade: true };
   }
-  function renderM(st) {
-    var host = document.getElementById('ptzm');
-    if (!host) { host = document.createElement('div'); host.id = 'ptzm'; host.className = 'ptzm-host'; document.body.appendChild(host); }
-    var c = MT.cam && st.ui.route.screen === 'live' ? S.sel.camera(MT.cam) : null, m = mobile(), h = '';
-    if (c) h = '<div class="ptzm ptzm--sheet' + (m ? '' : ' is-desk') + '" data-cam="' + c.id + '" role="dialog" aria-label="' + U.esc(c.name) + ' PTZ 리모컨"' + (m ? '' : ' style="' + deskPos(st, c.id) + '"') + '>' + (m ? '<div class="ptzm__grab" aria-hidden="true"></div>' : '') +
-      '<div class="ptzm__h">' + PTZ_IC + '<b>' + U.esc(c.name) + '<small>' + U.esc(S.sel.zoneName(c.zone)) + (per(st) > 1 || m ? ' · 파란 테두리 칸이 움직입니다' : '') + '</small></b><button type="button" class="ptzm__x" data-action="ptzm.close">닫기</button></div>' +
-      remoteBody(c, st) + '</div>';
-    var tmp = document.createElement('div'); tmp.innerHTML = h;
-    if (host.innerHTML !== tmp.innerHTML) morphKids(host, tmp);   // v96 그대로면 손대지 않고, 바뀌면 바뀐 곳만 (뜨는 효과는 처음 열 때 한 번)
-    document.documentElement.classList.toggle('ptzm-sheet', !!(c && m));
+  function pdMode() { var W = innerWidth, H = innerHeight; return W < 1000 && H <= 500 && W > H ? 'side' : W < 1000 ? 'narrow' : ''; }   // ui/dock.js geo() 와 같은 기준
+  function pdGeo(srcW) {   // 넓은 화면: ui/dock.js geo() 와 같은 셈 (시간 줄 없음 · 리모컨 폭 380~420). 좁은 화면은 CSS 가 자리를 정함
+    var W = innerWidth, H = innerHeight, m = Math.max(32, W * .045), dw = Math.max(380, Math.min(420, W * .21)), maxW = W - dw - 2 * m;
+    var vw = Math.max(Math.min(maxW, W * .54), Math.min(maxW, srcW * 1.25)), vh = vw * 9 / 16;
+    var minH = Math.min(H * .86, 560);   // 리모컨이 다 들어가는 높이
+    if (vh > H * .82) { vh = H * .82; vw = vh * 16 / 9; }
+    var x = (W - vw - dw) / 2, hh = Math.max(vh, minH), y = (H - hh) / 2;
+    return { v: { x: x, y: y + (hh - vh) / 2, w: vw, h: vh }, d: { x: x + vw, y: y, w: dw, h: hh } };
   }
+  /** 자리 잡기 + 실제 자리 재기. 좁은 화면은 조치 창처럼 CSS(.is-narrow 위 영상·아래 리모컨 / .is-side 왼쪽 영상·오른쪽 리모컨) */
+  function pdPlace(srcW) {
+    var md = pdMode(), g = md ? null : pdGeo(srcW);
+    [PD.f, PD.d].forEach(function (el, i) {
+      el.classList.toggle('is-narrow', md === 'narrow'); el.classList.toggle('is-side', md === 'side');
+      ['left', 'top', 'width', 'height'].forEach(function (k) { el.style[k] = ''; });
+      if (g) Object.assign(el.style, pdPx(i ? g.d : g.v));
+    });
+    return { v: rectOf(PD.f), d: rectOf(PD.d), md: md };
+  }
+  function pdOff(p) { return p.md === 'narrow' ? 'translateY(100%)' : p.md === 'side' ? 'translateX(100%)' : 'translateX(' + (innerWidth - p.d.x + 40) + 'px)'; }
+  function pdRad(p) { return p.md ? '0' : 'var(--dock-r) 0 0 var(--dock-r)'; }
+  function pdHost() { var h = document.getElementById('ptzd'); if (!h) { h = document.createElement('div'); h.id = 'ptzd'; h.className = 'ptzd'; h.innerHTML = '<div class="ptzd__veil" data-action="ptzm.close"></div>'; document.body.appendChild(h); } return h; }
+  function pdFloatHtml(c) {
+    return '<div class="ptzd__scene" style="' + ptzView(c) + '">' + UI.scene(c) + '</div><span class="ptzd__tag">LIVE</span>' +
+      '<span class="ptzd__cam">' + U.esc(c.name) + ' · ' + U.esc(S.sel.zoneName(c.zone)) + '</span>';
+  }
+  function pdDrawerHtml(c, st) {
+    var others = filtered(st).filter(function (o) { return canPtz(o) && o.id !== c.id; });
+    return '<div class="ptzd__band">' + PTZ_IC + '<b>PTZ 조정<small>' + U.esc(c.name) + ' · ' + U.esc(S.sel.zoneName(c.zone)) + '</small></b><button type="button" class="ptzd__x" data-action="ptzm.close">닫기</button></div>' +
+      '<div class="ptzd__body ptzm" data-cam="' + c.id + '">' + remoteBody(c, st) +
+      (others.length ? '<div class="ptz__l ptzd__ol">다른 PTZ 카메라</div><div class="ptzd__cams">' + others.map(function (o) { return '<button type="button" data-action="ptz.pick" data-cam="' + o.id + '">' + U.esc(o.name) + '<small>' + U.esc(S.sel.zoneName(o.zone)) + '</small></button>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  function pdFill(el, html) { var tmp = document.createElement('div'); tmp.innerHTML = html; if (el.innerHTML !== tmp.innerHTML) morphKids(el, tmp); }
+  function pdOpen(id) {
+    var st = S.get(), c = S.sel.camera(id), host = pdHost(), src = pdSrc(id);
+    PD.cam = id; PD.busy = true;
+    PD.f = document.createElement('div'); PD.f.className = 'ptzd__float'; PD.f.innerHTML = pdFloatHtml(c);
+    PD.d = document.createElement('aside'); PD.d.className = 'ptzd__drawer'; PD.d.setAttribute('role', 'dialog'); PD.d.setAttribute('aria-label', c.name + ' PTZ 조정'); PD.d.innerHTML = pdDrawerHtml(c, st);
+    host.appendChild(PD.f); host.appendChild(PD.d);
+    var p = pdPlace(src.w);
+    document.body.classList.add('is-ptzd');
+    var f = PD.f, a = pdAnim(f, [Object.assign(pdPx(src), { borderRadius: '6px', opacity: src.fade ? 0 : 1 }), Object.assign(pdPx(p.v), { borderRadius: pdRad(p), opacity: 1 })], { fill: 'backwards' });
+    var off = { transform: pdOff(p) }, k = Math.min(.4, 70 / MS);
+    pdAnim(PD.d, p.md === 'narrow' ? [off, { transform: 'none' }] : [off, Object.assign({ offset: k }, off), { transform: 'none' }], { fill: 'backwards' });   // 넓은 화면: 오른쪽 밖에서 조금 늦게 출발 → 영상과 같은 순간에 붙음 / 휴대폰 세로: 아래에서
+    a.finished.then(function () { if (PD.f === f) { PD.busy = false; var x = PD.d.querySelector('.ptzd__x'); if (x && !p.md) x.focus({ preventScroll: true }); } });
+  }
+  function pdSwap(id) {   // 다른 PTZ 카메라: 지금 영상은 제자리로, 새 영상은 그 칸에서
+    var st = S.get(), c = S.sel.camera(id), old = PD.f, back = pdSrc(PD.cam), src = pdSrc(id);
+    PD.busy = true; old.style.zIndex = 61;
+    pdAnim(old, [pdPx(rectOf(old)), Object.assign(pdPx(back), { borderRadius: '6px', opacity: back.fade ? 0 : 1 })], { fill: 'forwards' }).finished.then(function () { old.remove(); });
+    PD.cam = id;
+    PD.f = document.createElement('div'); PD.f.className = 'ptzd__float'; PD.f.innerHTML = pdFloatHtml(c);
+    pdHost().insertBefore(PD.f, PD.d);
+    var p = pdPlace(src.w), f = PD.f;
+    pdAnim(f, [Object.assign(pdPx(src), { borderRadius: '6px' }), Object.assign(pdPx(p.v), { borderRadius: pdRad(p) })], { fill: 'backwards' }).finished.then(function () { if (PD.f === f) PD.busy = false; });
+    pdFill(PD.d, pdDrawerHtml(c, st));
+    var b = PD.d.querySelector('.ptzd__body'); if (b) { b.scrollTop = 0; b.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 220 }); }
+  }
+  function pdClose(instant) {
+    if (!PD.f) return;
+    var f = PD.f, d = PD.d, cam = PD.cam, p = { v: rectOf(f), d: rectOf(d), md: f.classList.contains('is-narrow') ? 'narrow' : f.classList.contains('is-side') ? 'side' : '' };
+    PD.f = PD.d = null; PD.cam = null; PD.busy = false;
+    document.body.classList.remove('is-ptzd');
+    if (instant) { f.remove(); d.remove(); return; }
+    PD.closing = cam;   // 작아지는 영상이 돌아오는 동안 원래 칸은 계속 비워 둠
+    var back = pdSrc(cam), off = { transform: pdOff(p) };
+    ['left', 'top', 'width', 'height'].forEach(function (k, i) { f.style[k] = [p.v.x, p.v.y, p.v.w, p.v.h][i] + 'px'; });
+    f.classList.remove('is-narrow', 'is-side');
+    d.style.pointerEvents = f.style.pointerEvents = 'none';
+    pdAnim(d, p.md === 'narrow' ? [{ transform: 'none' }, off] : [{ transform: 'none' }, Object.assign({ offset: .85 }, off), off], { fill: 'forwards' });
+    pdAnim(f, [pdPx(p.v), Object.assign(pdPx(back), { borderRadius: '6px', opacity: back.fade ? 0 : 1 })], { fill: 'forwards' }).finished.then(function () { f.remove(); d.remove(); if (PD.closing === cam) PD.closing = null; S.notify(); });
+  }
+  function rectOf(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+  /** 상태(MT.cam)에 맞춰 PC 가운데 판 열기·바꾸기·닫기·내용 고치기 */
+  function renderD(st) {
+    var want = st.ui.route.screen === 'live' && MT.cam ? MT.cam : null;
+    if (!want) { if (PD.f) pdClose(st.ui.route.screen !== 'live'); return; }
+    if (!PD.f) { pdOpen(want); return; }
+    if (PD.cam !== want) { pdSwap(want); return; }
+    var c = S.sel.camera(want);
+    if (!PD.busy) pdFill(PD.f, pdFloatHtml(c));
+    else { var sc = PD.f.querySelector('.ptzd__scene'); if (sc) sc.setAttribute('style', ptzView(c)); }
+    if (!(document.activeElement && PD.d.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) pdFill(PD.d, pdDrawerHtml(c, st));
+  }
+  function pdLayout() { if (!PD.f || PD.busy) return; pdPlace(pdSrc(PD.cam).w); }   // 화면 크기·방향이 바뀌면 그 화면에 맞게 (휴대폰 돌리기 포함)
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && PD.f && MT.cam) { MT.cam = null; S.notify(); } });
+
+  function renderM(st) { renderD(st); }
   S.subscribe(function () { var st = S.get(); if (syncMT(st)) { S.notify(); return; } renderM(st); });   // 다른 화면·다른 쪽으로 가면 리모컨 닫음
-  addEventListener('resize', function () { if (MT.cam) renderM(S.get()); });
+  addEventListener('resize', pdLayout);
 
   SC.actions.register({
     /** 헤더 [⚠ 조치 필요] — 가장 오래된 확인 필요 카메라로 찾아가기. 15초 안에 다시 누르면 다음 카메라.
@@ -365,12 +440,12 @@ SC.screens.live = (function () {
     'ptz.pick': function (d, el, ev) {
       if (ev) ev.stopPropagation();
       var id = +d.cam, st = S.get();
-      if (MT.cam === id) { MT.cam = null; if (per(st) === 1) { MT.shut = id; ptzAuto = false; U.storage.set('sc.ptzAuto', false); } }
-      else { MT.cam = id; MT.shut = null; if (!ptzAuto) { ptzAuto = true; U.storage.set('sc.ptzAuto', true); } if (st.ui.patrol) S.ui({ patrol: false }, true); }
+      if (PD.busy) return;
+      MT.cam = MT.cam === id ? null : id;
+      if (MT.cam && st.ui.patrol) S.ui({ patrol: false }, true);   // 조정하는 동안 화면 순찰 멈춤
       S.notify();
-      if (MT.cam && mobile()) setTimeout(function () { var t = document.querySelector('#screen-live .tile[data-cam="' + id + '"]'); if (t) scrollTileTop(t); }, 30);
     },
-    'ptzm.close': function () { var st = S.get(); if (per(st) === 1 && MT.cam) { MT.shut = MT.cam; ptzAuto = false; U.storage.set('sc.ptzAuto', false); } MT.cam = null; S.notify(); },
+    'ptzm.close': function () { if (PD.busy) return; MT.cam = null; S.notify(); },
     'ptz.move': function (d, el) { var c = camOf(el), p = pz(c), was = p.patrol || p.track;
       p.x = Math.max(-1, Math.min(1, p.x + d.x * .25)); p.y = Math.max(-1, Math.min(1, p.y + d.y * .25)); p.preset = 0; p.patrol = p.track = false;
       SC.api.ptz(c, { op: 'move', pan: +d.x, tilt: +d.y }); S.notify(); if (was) UI.toast('손으로 돌려서 순찰·자동 추적을 껐습니다.'); },
