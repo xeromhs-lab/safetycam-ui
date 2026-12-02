@@ -48,12 +48,42 @@
         var g = v ? R.RISK.grade(v.l, v.s) : null;
         return g ? R.RISK.L_NAME + ' <b>' + v.l + '</b> × ' + R.RISK.S_NAME + ' <b>' + v.s + '</b> = <b>' + g.v + '</b> &nbsp;<span style="background:' + g.color + ';color:' + g.ink + ';padding:1px 8px;font-weight:900">' + g.label + '</span> &nbsp;' + U.esc(g.todo) : EMPTY;
       case 'computed': return computed(f.calc, data, rep);
+      case 'findings': return anFindings(data);
       default: return v ? U.esc(v) : EMPTY;
     }
   }
 
+  /* ---------- v100 기간 분석 보고서 칸 (data._an = 작성 시점에 굳힌 분석) ---------- */
+  function anText(f, an) { return f.text != null ? U.esc(f.text) : (an.aiMode ? f.ai : f.rule); }   // 문장은 코드가 만든 HTML(계산값 밑줄) · 사람이 고친 글은 글자 그대로
+  function anFindings(data) {
+    var an = data._an; if (!an) return EMPTY;
+    var on = an.findings.filter(function (f) { return f.on; });
+    if (!on.length) return '<div class="pre">이 기간에는 평소와 크게 다른 점이 없었습니다.</div>';
+    return on.map(function (f, i) {
+      return '<div class="anp"><div class="anp__t">3-' + (i + 1) + '. ' + f.title + ' <span class="anp__k">' + U.esc(f.tag) + '</span></div><div class="anp__b"><div><div>' + anText(f, an) + '</div>' +
+        '<div class="anp__rec"><b>권고</b> ' + U.esc(f.rec) + '</div></div>' + (f.spark || '') + '</div></div>';
+    }).join('') + '<div class="anp__note">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 정해진 규칙으로 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값</div>';
+  }
+  function anComputed(kind, an) {
+    if (!an) return EMPTY; var k = an.kpi;
+    if (kind === 'anKpi') {
+      var d = k.n - k.prev;
+      return '<span class="chkl"><span>감지(오탐 뺌) <b>' + k.n + '</b>건</span><span>' + U.esc(k.prevName) + ' <b>' + k.prev + '</b>건' + (k.prev ? ' (' + (d > 0 ? '+' : '') + d + ')' : '') + '</span><span>오탐 <b>' + k.fls + '</b>건</span><span>평균 확인 <b>' + k.ack + '</b>분</span>' + (an.open ? '<span>남은 미조치 <b>' + an.open + '</b>건</span>' : '') + '</span>';
+    }
+    if (kind === 'anTables') {
+      var t1 = '<table class="pt auto" style="margin:0 0 2mm"><tr><th style="width:auto">유형</th><th style="width:auto">건수</th><th style="width:auto">비중</th><th style="width:auto">평소 대비</th></tr>' +
+        an.types.map(function (x) { return '<tr><td>' + U.esc(x.name) + '</td><td class="c">' + x.n + '건</td><td class="c">' + x.share + '%</td><td class="c">' + (x.vs == null ? '-' : (x.vs > 0 ? '+' : '') + x.vs + '%') + '</td></tr>'; }).join('') + '</table>';
+      var t2 = an.cams.length ? '<table class="pt auto" style="margin:0"><tr><th style="width:auto">카메라</th><th style="width:auto">구역</th><th style="width:auto">건수</th><th style="width:auto">가장 많은 유형</th></tr>' +
+        an.cams.map(function (x) { return '<tr><td>' + U.esc(x.name) + '</td><td>' + U.esc(x.zone) + '</td><td class="c">' + x.n + '건</td><td>' + U.esc(x.top) + '</td></tr>'; }).join('') + '</table>' : '';
+      return t1 + t2;
+    }
+    if (kind === 'anBasis') return '<div class="pre" style="font-size:8.5pt">모든 숫자는 감지 기록에서 코드가 계산한 값입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 발견은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>';
+    return EMPTY;
+  }
+
   /* ---------- 계산 칸 (일일 보고서) ---------- */
   function computed(kind, data) {
+    if (/^an/.test(kind)) return anComputed(kind, data._an);
     var ids = data._dayEventIds || [];
     var evs = ids.map(S.sel.event).filter(Boolean);
     if (kind === 'kpi') {
@@ -88,6 +118,7 @@
         h += '<tr><td colspan="2" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td><td colspan="2" style="padding:4px">' + photoHtml(data[n.key], n.label) + '</td></tr>'; i += 2; continue;
       }
       if (f.type === 'photo') { h += '<tr><td colspan="4" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td></tr>'; i++; continue; }
+      if (f.wide) { h += '<tr><td colspan="4">' + value(f, data, rep) + '</td></tr>'; i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 발견·표)
       if (f.span === 1 && n && n.span === 1 && n.type !== 'photo') {
         h += '<tr><th>' + U.esc(f.label) + '</th><td>' + value(f, data, rep) + '</td><th>' + U.esc(n.label) + '</th><td>' + value(n, data, rep) + '</td></tr>'; i += 2; continue;
       }

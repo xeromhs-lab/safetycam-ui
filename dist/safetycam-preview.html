@@ -1258,6 +1258,38 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 .wh__r.is-bad em{color:var(--st-open);font-weight:700}
 .wh__hint{flex-basis:100%;color:var(--mute)}
 @media (max-width:600px){ .wh .rule__row{flex-wrap:wrap} .wh .rule__tx{flex-basis:100%} }
+
+/* ---------- v100 위험 분석: 의미 있는 발견 (screens/history.js findCard · core/insights.js) ----------
+   왼쪽 = 기존 통계(열지도·정확도·학습), 오른쪽 = 발견 카드 기둥 (체크 → [분석 보고서 만들기]) */
+.anl{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,.82fr);gap:14px;align-items:start}
+.anl__side{position:sticky;top:12px}
+.an-scope{min-height:40px;max-width:230px;font-weight:700}
+.anf-cnt{background:var(--pri);color:#fff;border-radius:999px;padding:0 9px;font-weight:900;font-size:.88em;line-height:1.6}
+.anc{display:grid;grid-template-columns:24px minmax(0,1fr) 120px;gap:10px;align-items:start;margin-top:10px;padding:12px 12px 10px 10px;border:1px solid var(--line);border-radius:var(--r-card,12px);cursor:pointer;transition:border-color var(--ms-hover)}
+.anc.is-on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.anc .chk{margin-top:2px}
+.anc__b{display:block;min-width:0}
+.anc__tag{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.anc__t{display:block;font-weight:800;line-height:1.45}
+.anc__n{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:.86em;color:var(--mute)}
+.anc__n b{color:var(--ink)}
+.anc__why{margin-top:5px;font-size:.86em}
+.anc__why summary{cursor:pointer;color:var(--pri-dk);font-weight:700;list-style:none;width:max-content}
+.anc__why summary::-webkit-details-marker{display:none}
+.anc__why p{margin:6px 0 0;color:var(--soft);background:var(--panel2);border-radius:8px;padding:8px 10px;line-height:1.55}
+.anc .spark{width:120px;height:56px;align-self:center}
+.spark text{font-size:10px;fill:var(--mute)}
+.ank{font-size:.78em;font-weight:900;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.ank--rise,.ank--up,.ank--hot,.ank--time{background:var(--st-open-wash);color:var(--st-open-ink)}
+.ank--down{background:var(--st-done-wash);color:var(--st-done-ink)}
+.ank--slow,.ank--fls{background:var(--st-doing-wash);color:var(--st-doing-ink)}
+.anstr{display:inline-flex;align-items:center;gap:4px;font-size:.78em;font-weight:800;color:var(--soft)}
+.anstr i{display:inline-flex;gap:2px}.anstr i b{width:6px;height:12px;border-radius:2px;background:var(--line)}.anstr i b.on{background:var(--pri)}
+.calc{font-weight:800}
+.anfind__foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.anfind__foot .sp{flex:1}
+@media (max-width:1400px){ .anl{grid-template-columns:minmax(0,1fr)} .anl__side{position:static;order:-1} }
+@media (max-width:600px){ .anc{grid-template-columns:24px minmax(0,1fr)} .anc .spark{grid-column:2;width:100%;height:48px} .an-scope{max-width:none;flex:1} }
 </style>
 <style>
 /* css/report.css */
@@ -1431,6 +1463,28 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 /* PC 보고서 작성 미리보기: 칸이 A4 보다 좁으면 폭에 맞춰 줄임 (app.js fitPapers · v70) */
 .compose__prev.is-fit{overflow-x:hidden}
 .compose__prev.is-fit .paper{transform:scale(var(--fit,1));transform-origin:0 0;margin:0 calc((var(--fit,1) - 1) * var(--pw,794px)) calc((var(--fit,1) - 1) * var(--ph,1123px)) 0}
+
+/* ---------- v100 기간 분석 보고서 ---------- */
+/* 작성 화면: 발견 고르기 + 해석 문장 */
+.anmode{display:inline-flex;margin:4px 0 6px}
+.anmode__note{font-size:.84em;margin:0 0 8px}
+.anf{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.anf.is-on{border-color:var(--pri)}
+.anf__h{display:flex;gap:8px;align-items:flex-start;font-weight:700;cursor:pointer;line-height:1.45}
+.anf__h .chk{flex:none;margin-top:1px}
+.anf textarea{margin-top:8px}
+.anf__rec{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9em}
+.anf__rec b{flex:none;color:var(--soft)}
+/* A4: 발견 하나 = 제목 · 해석 + 권고 · 작은 추세선 */
+.paper .anp{margin:0 0 3mm;page-break-inside:avoid}
+.paper .anp__t{font-weight:900;font-size:10pt;margin-bottom:1mm}
+.paper .anp__k{font-size:7.5pt;font-weight:700;border:1px solid #000;padding:0 3px;margin-left:2px;vertical-align:1px}
+.paper .anp__b{display:grid;grid-template-columns:minmax(0,1fr) 46mm;gap:3mm;align-items:start;font-size:9.5pt;line-height:1.6}
+.paper .anp__rec{margin-top:1.5mm;background:#F1F1F1;padding:1mm 2mm;font-size:9pt}
+.paper .anp .spark{width:46mm;height:18mm}
+.paper .anp .spark text{font-size:9px;fill:#555}
+.paper .anp__note{font-size:7.5pt;color:#555;border-top:1px dashed #999;padding-top:1mm}
+.paper .calc{font-weight:800;text-decoration:underline dotted;text-underline-offset:2px}
 </style>
 <style>
 /* css/view.css */
@@ -2184,7 +2238,8 @@ SC.mock = {
     nearmiss:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
     corrective: { steps: [{ role: '조치 확인', pick: 'assignee', userId: 'u2' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
     accident:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: true },
-    daily:      { steps: [{ role: '승인', pick: 'fixed', userId: 'u4' }], external: false }
+    daily:      { steps: [{ role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
+    analysis:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false }
   },
   /** 외부 확인(감리) — 결재란에서 "외부 확인"을 켜면 마지막 단계 */
   externalApproverId: 'u5',
@@ -2317,7 +2372,8 @@ SC.mock = {
    실제 서버: 하루가 끝나면 그날 감지를 한 줄로 집계해 두고(일별 집계 표),
    GET /api/stats?from=YYYY-MM-DD&to=YYYY-MM-DD 는 그 줄들을 더해 돌려줌 (docs/02 §통계).
    시안에서는 정해진 씨앗(seed)으로 매번 같은 값을 만듭니다.
-   하루 = { d, n, done, fls, ackSum, ackN, type:{유형:건수}, tf:{유형:오탐 건수}, hour:[24], cam:{카메라id:건수}, zh:{구역:[24]} }
+   하루 = { d, n, done, fls, ackSum, ackN, type:{유형:건수}, tf:{유형:오탐 건수}, hour:[24], cam:{카메라id:건수}, zh:{구역:[24]},
+          ct:{'카메라id:유형':건수(오탐 뺌)}, cf:{카메라id:오탐 건수}, za:{구역:[확인 분 합, 확인 건수]} }   ← v100 기간 분석용으로 추가
    --------------------------------------------------------- */
 SC.mock.statsDays = (function (m) {
   var seed = 20261022; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -2338,14 +2394,25 @@ SC.mock.statsDays = (function (m) {
     /* v76: 오탐 이유가 쌓일 때마다 매달 모델을 다시 학습 → 오탐률이 달마다 조금씩 줄어듦 (1.5배 → 0.7배). 위험 분석 "AI가 배우는 중" 카드에 보임 */
     var mi = (d.getFullYear() - 2025) * 12 + d.getMonth(), learn = Math.max(.7, 1.5 - mi * .045);
     var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var day = { d: ds, n: n, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {} };
-    for (var i = 0; i < n; i++) {
-      var t = pick(TYPES), cam = pickArr(CAMS[t]), h = +pick(HOUR.reduce(function (o, v, j) { if (v) o[j] = v; return o; }, {})), z = zoneOf[cam] || 'A';
-      day.type[t] = (day.type[t] || 0) + 1; day.hour[h]++; day.cam[cam] = (day.cam[cam] || 0) + 1;
+    var day = { d: ds, n: 0, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {} };
+    /* v100 기간 분석 시안용으로 심어 둔 패턴 (오늘 기준 며칠 전 ago) — 위험 분석 "의미 있는 발견"이 찾아내는지 확인용
+       ① 카메라 12 안전모 미착용: 최근 6개월 꾸준히 늘어남  ② A구역 카메라 9 침입: 최근 5개월 13~14시에 몰림
+       ③ 쓰러짐: 4개월 전 교육 뒤 줄어듦  ④ 카메라 13 불꽃: 2~3주 전 용접 기간에 잠깐 늘어남  ⑤ B구역: 최근 40일 확인이 늦음 */
+    var ago = Math.round((end - d) / 864e5), work = wd !== 0, list = [];
+    var hp = HOUR.reduce(function (o, v, j) { if (v) o[j] = v; return o; }, {});
+    for (var i = 0; i < n; i++) { var t0 = pick(TYPES); if (t0 === 'fall' && ago < 120 && rnd() < .7) continue; list.push([t0, pickArr(CAMS[t0]), +pick(hp)]); }
+    if (work && ago < 185) { var k1 = (185 - ago) / 185 * 2.6 * (wd === 6 ? .5 : 1), e1 = Math.floor(k1) + (rnd() < k1 % 1 ? 1 : 0); for (var a1 = 0; a1 < e1; a1++) list.push(['helmet', 12, +pick(hp)]); }
+    if (work && wd !== 6 && ago < 150 && rnd() < .85) list.push(['intrusion', 9, rnd() < .5 ? 13 : 14]);
+    if (work && ago >= 14 && ago <= 20) { var e4 = 1 + (rnd() < .5 ? 1 : 0); for (var a4 = 0; a4 < e4; a4++) list.push(['fire', 13, +pick(hp)]); }
+    list.forEach(function (x) {
+      var t = x[0], cam = x[1], h = x[2], z = zoneOf[cam] || 'A';
+      day.n++; day.type[t] = (day.type[t] || 0) + 1; day.hour[h]++; day.cam[cam] = (day.cam[cam] || 0) + 1;
       (day.zh[z] = day.zh[z] || new Array(24).fill(0))[h]++;
-      if (rnd() < FALSE[t] * learn) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; } else day.done++;
-      day.ackSum += Math.max(1, Math.round((t === 'fire' || t === 'fall' ? 2 : 4) + rnd() * 5)); day.ackN++;
-    }
+      if (rnd() < FALSE[t] * learn) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; day.cf[cam] = (day.cf[cam] || 0) + 1; }
+      else { day.done++; day.ct[cam + ':' + t] = (day.ct[cam + ':' + t] || 0) + 1; }
+      var am = Math.max(1, Math.round((t === 'fire' || t === 'fall' ? 2 : 4) + rnd() * 5) + (z === 'B' && ago < 40 ? 7 + Math.round(rnd() * 6) : 0));
+      day.ackSum += am; day.ackN++; var za = day.za[z] = day.za[z] || [0, 0]; za[0] += am; za[1]++;
+    });
     out.push(day); d.setDate(d.getDate() + 1);
   }
   return out;
@@ -2603,12 +2670,12 @@ SC.groups = (function () {
 /* js/core/stats.js */
 /* =========================================================
    core/stats.js — 기간 계산 + 집계 (위험기록 › 위험 분석 · 기간별 통계)
-   기간 = 일별 · 월별 · 분기별 · 반기별 · 연간. 화면은 이 모듈만 부름.
+   기간 = 일별 · 주별 · 월별 · 분기별 · 반기별 · 연간. 화면은 이 모듈만 부름.
    지난 날 = store.statsDays(서버 일별 집계, GET /api/stats?from&to), 오늘 = 지금 감지 기록에서 바로 셈.
    ========================================================= */
 SC.stats = (function () {
   var S = SC.store;
-  var UNITS = [['day', '일별'], ['month', '월별'], ['quarter', '분기별'], ['half', '반기별'], ['year', '연간']];
+  var UNITS = [['day', '일별'], ['week', '주별'], ['month', '월별'], ['quarter', '분기별'], ['half', '반기별'], ['year', '연간']];
   var WD = '일월화수목금토';
   var FIRST = '2025-01-01';   // 기록 시작일 (이보다 앞으로는 못 감)
 
@@ -2618,7 +2685,8 @@ SC.stats = (function () {
   /** 기준 날짜가 들어 있는 기간 { unit, from, to, label, short } */
   function range(unit, anchor) {
     var a = parse(anchor), y = a.getFullYear(), m = a.getMonth(), f, t, label, short;
-    if (unit === 'month') { f = new Date(y, m, 1); t = new Date(y, m + 1, 0); label = y + '년 ' + (m + 1) + '월'; short = '지난달'; }
+    if (unit === 'week') { f = new Date(y, m, a.getDate() - (a.getDay() + 6) % 7); t = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 6); label = (f.getMonth() + 1) + '.' + f.getDate() + ' ~ ' + (t.getMonth() + 1) + '.' + t.getDate() + ' 주'; short = '지난주'; }   // v100 월요일 시작
+    else if (unit === 'month') { f = new Date(y, m, 1); t = new Date(y, m + 1, 0); label = y + '년 ' + (m + 1) + '월'; short = '지난달'; }
     else if (unit === 'quarter') { var q = Math.floor(m / 3); f = new Date(y, q * 3, 1); t = new Date(y, q * 3 + 3, 0); label = y + '년 ' + (q + 1) + '분기 (' + (q * 3 + 1) + '~' + (q * 3 + 3) + '월)'; short = '지난 분기'; }
     else if (unit === 'half') { var h = m < 6 ? 0 : 1; f = new Date(y, h * 6, 1); t = new Date(y, h * 6 + 6, 0); label = y + '년 ' + (h ? '하반기 (7~12월)' : '상반기 (1~6월)'); short = '지난 반기'; }
     else if (unit === 'year') { f = new Date(y, 0, 1); t = new Date(y, 11, 31); label = y + '년'; short = '지난해'; }
@@ -2629,6 +2697,7 @@ SC.stats = (function () {
   function shift(unit, anchor, dir) {
     var a = parse(anchor);
     if (unit === 'day') a.setDate(a.getDate() + dir);
+    else if (unit === 'week') a.setDate(a.getDate() + 7 * dir);
     else a = new Date(a.getFullYear() + (unit === 'year' ? dir : 0), a.getMonth() + ({ month: 1, quarter: 3, half: 6 }[unit] || 0) * dir, 1);
     return fmt(a);
   }
@@ -2637,13 +2706,14 @@ SC.stats = (function () {
 
   /** 오늘 = 지금 감지 기록에서 셈 (아직 열린 건 open 으로) */
   function todayAgg() {
-    var st = S.get(), z = {}, out = { d: st.today, n: 0, done: 0, fls: 0, open: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {} };
+    var st = S.get(), z = {}, out = { d: st.today, n: 0, done: 0, fls: 0, open: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {} };
     st.events.filter(function (e) { return e.date === st.today; }).forEach(function (e) {
       var h = +e.time.slice(0, 2), zone = (S.sel.camera(e.cameraId) || {}).zone || 'A';
       out.n++; out.type[e.type] = (out.type[e.type] || 0) + 1; out.hour[h]++; out.cam[e.cameraId] = (out.cam[e.cameraId] || 0) + 1;
       (out.zh[zone] = out.zh[zone] || new Array(24).fill(0))[h]++;
       if (e.status === 'done') out.done++; else if (e.status === 'false') { out.fls++; out.tf[e.type] = (out.tf[e.type] || 0) + 1; } else out.open++;
-      if (e.ackAt) { out.ackSum += Math.max(0, SC.util.minutesBetween(e.time, e.ackAt)); out.ackN++; }
+      if (e.status === 'false') out.cf[e.cameraId] = (out.cf[e.cameraId] || 0) + 1; else { var ck = e.cameraId + ':' + e.type; out.ct[ck] = (out.ct[ck] || 0) + 1; }
+      if (e.ackAt) { var am = Math.max(0, SC.util.minutesBetween(e.time, e.ackAt)); out.ackSum += am; out.ackN++; var za = out.za[zone] = out.za[zone] || [0, 0]; za[0] += am; za[1]++; }
     });
     return out;
   }
@@ -2655,7 +2725,7 @@ SC.stats = (function () {
   }
   /** 기간 합계 */
   function sum(from, to) {
-    var t = { n: 0, done: 0, fls: 0, open: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, days: 0 };
+    var t = { n: 0, done: 0, fls: 0, open: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {}, days: 0 };
     days(from, to).forEach(function (d) {
       t.days++; ['n', 'done', 'fls', 'ackSum', 'ackN'].forEach(function (k) { t[k] += d[k]; }); t.open += d.open || 0;
       Object.keys(d.type).forEach(function (k) { t.type[k] = (t.type[k] || 0) + d.type[k]; });
@@ -2663,6 +2733,10 @@ SC.stats = (function () {
       Object.keys(d.cam).forEach(function (k) { t.cam[k] = (t.cam[k] || 0) + d.cam[k]; });
       d.hour.forEach(function (v, i) { t.hour[i] += v; });
       Object.keys(d.zh).forEach(function (z) { var a = t.zh[z] = t.zh[z] || new Array(24).fill(0); d.zh[z].forEach(function (v, i) { a[i] += v; }); });
+      /* v100 기간 분석용: 카메라×유형(오탐 뺌) · 카메라별 오탐 · 구역별 확인 시간 */
+      Object.keys(d.ct || {}).forEach(function (k) { t.ct[k] = (t.ct[k] || 0) + d.ct[k]; });
+      Object.keys(d.cf || {}).forEach(function (k) { t.cf[k] = (t.cf[k] || 0) + d.cf[k]; });
+      Object.keys(d.za || {}).forEach(function (z) { var a = t.za[z] = t.za[z] || [0, 0]; a[0] += d.za[z][0]; a[1] += d.za[z][1]; });
     });
     t.ackAvg = t.ackN ? Math.round(t.ackSum / t.ackN * 10) / 10 : 0;
     return t;
@@ -2671,6 +2745,10 @@ SC.stats = (function () {
   function series(r) {
     if (r.unit === 'day') { var h = sum(r.from, r.to).hour; return h.map(function (v, i) { return { k: i + '시', v: v, tick: i % 3 === 0 ? String(i) : '' }; }); }
     var list = days(r.from, r.to);
+    if (r.unit === 'week') {
+      var wk = {}; list.forEach(function (d) { wk[d.d] = d.n; }); var o7 = [], p0 = parse(r.from);
+      for (var w = 0; w < 7; w++) { var dd = fmt(new Date(p0.getFullYear(), p0.getMonth(), p0.getDate() + w)); o7.push({ k: dd, v: wk[dd] || 0, tick: '월화수목금토일'[w] }); } return o7;
+    }
     if (r.unit === 'month') {
       var last = +r.to.slice(8); var by = {}; list.forEach(function (d) { by[+d.d.slice(8)] = d.n; });
       var out = []; for (var i = 1; i <= last; i++) out.push({ k: i + '일', v: by[i] || 0, tick: i === 1 || i % 5 === 0 ? String(i) : '' }); return out;
@@ -2682,7 +2760,248 @@ SC.stats = (function () {
   }
   function prev(r) { return range(r.unit, shift(r.unit, r.from, -1)); }
 
-  return { UNITS: UNITS, range: range, shift: shift, canNext: canNext, canPrev: canPrev, sum: sum, series: series, prev: prev, today: todayAgg };
+  return { UNITS: UNITS, FIRST: FIRST, range: range, shift: shift, canNext: canNext, canPrev: canPrev, sum: sum, series: series, prev: prev, today: todayAgg, parse: parse, fmt: fmt };
+})();
+</script>
+<script>
+/* js/core/insights.js */
+/* =========================================================
+   core/insights.js — 기간 분석: "의미 있는 발견" 찾기 + 해석 문장 (v100)
+   위험기록 › 위험 분석 화면의 발견 카드와 "기간 분석 보고서"(report/templates.js analysis)가 같이 씀.
+
+   원칙: 숫자와 판정은 전부 코드. 같은 기록이면 언제나 같은 결과 (보고서는 결재를 거치는 공식 문서)
+     · 평소 = 직전 3개 기간 평균 (진행 중인 기간은 지난 날 비율만큼 줄여 비교)
+     · 증가·감소 = 포아송 검정, 추세 = 최근 6개 기간 포아송 추세 검정
+     · 여러 항목을 한꺼번에 보면 우연히 걸리는 게 생기므로 검사 수만큼 기준을 높임 (Benjamini-Hochberg 5%)
+     · 몰림(카메라 비중) · 시간대(2시간 창) · 확인 늦음(구역 평균) · 오탐 많음(카메라)
+   AI 문장(선택): 발견 목록(숫자 포함)만 AI에 보내 문장으로 받고, 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌림.
+     실제: POST /api/insights/phrase { findings } → { texts } . 시안은 para(f, true) 가 그 결과 예시.
+   데이터: core/stats.js sum() 의 ct(카메라×유형, 오탐 뺌) · cf(카메라별 오탐) · za(구역별 확인 시간) · zh(구역×시간)
+   ========================================================= */
+SC.insights = (function () {
+  var S = SC.store, T = SC.stats;
+  var UN = { week: '주', month: '달', quarter: '분기', half: '반기', year: '해' };
+  var PREV = { week: '지난주', month: '지난달', quarter: '지난 분기', half: '지난 반기', year: '지난해' };
+  var KIND = { rise: '늘어나는 추세', up: '증가', down: '감소', hot: '몰림', time: '시간대', slow: '확인 늦음', fls: '오탐 많음' };
+  var STR = ['', '참고', '보통', '뚜렷함'];
+
+  function per(n, u) { return u === 'month' ? n + '개월' : u === 'week' ? n + '주' : u === 'year' ? n + '년' : n + '개 ' + UN[u]; }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function cam(id) { return S.sel.camera(+id) || { name: '카메라 ' + id, zone: 'A' }; }
+  function zn(z) { return S.sel.zoneName(z); }
+  function tn(t) { return S.sel.typeName(t); }
+  /** 받침에 맞는 조사 (숫자로 끝나면 읽는 소리로) */
+  function josa(w, a, b) {
+    var ch = w.slice(-1), c = ch.charCodeAt(0), j;
+    if (c >= 0xac00 && c <= 0xd7a3) j = (c - 0xac00) % 28 > 0; else if (/\d/.test(ch)) j = '0136781'.indexOf(ch) >= 0; else return w + a + '(' + b + ')';
+    return w + (j ? a : b);
+  }
+
+  /* ---------- 기간 ---------- */
+  function rangeOf(unit, anchor) {
+    var r = T.range(unit, anchor), today = S.get().today, end = r.to > today ? today : r.to;
+    var days = (T.parse(r.to) - T.parse(r.from)) / 864e5 + 1, done = (T.parse(end) - T.parse(r.from)) / 864e5 + 1;
+    r.end = end; r.frac = Math.max(.05, done / days); r.run = r.to > today; return r;
+  }
+  function back(r, k) { return rangeOf(r.unit, T.shift(r.unit, r.from, -k)); }
+
+  /* ---------- 집계 → 항목별 건수 ---------- */
+  function inScope(c, sc) { return sc === 'all' || (sc[0] === 'z' ? c.zone === sc.slice(2) : String(c.id) === sc.slice(2)); }
+  function counts(r, sc) {
+    var t = T.sum(r.from, r.end), m = {}, real = 0, fl = 0, all = 0;
+    Object.keys(t.ct).forEach(function (k) {
+      var p = k.split(':'), c = cam(p[0]); if (!inScope(c, sc)) return; var v = t.ct[k]; real += v;
+      ['t:' + p[1], 'c:' + p[0], 'z:' + c.zone, 'ct:' + p[0] + ':' + p[1], 'zt:' + c.zone + ':' + p[1]].forEach(function (x) { m[x] = (m[x] || 0) + v; });
+    });
+    Object.keys(t.cf).forEach(function (id) { if (inScope(cam(id), sc)) fl += t.cf[id]; });
+    return { m: m, real: real, fls: fl, sum: t };
+  }
+  function keyName(k) {
+    var p = k.split(':');
+    return p[0] === 't' ? tn(p[1]) : p[0] === 'c' ? cam(p[1]).name : p[0] === 'z' ? zn(p[1]) : p[0] === 'ct' ? cam(p[1]).name + '(' + zn(cam(p[1]).zone) + ') ' + tn(p[2]) : zn(p[1]) + ' ' + tn(p[2]);
+  }
+  function keyWhere(k) { var p = k.split(':'); return p[0] === 'c' || p[0] === 'ct' ? cam(p[1]).name + '(' + zn(cam(p[1]).zone) + ')' : p[0] === 'z' || p[0] === 'zt' ? zn(p[1]) : '현장 전체'; }
+  function keyType(k) { var p = k.split(':'); return p[0] === 't' ? p[1] : p[0] === 'ct' || p[0] === 'zt' ? p[2] : null; }
+
+  /* ---------- 통계 도구 ---------- */
+  function pUp(x, l) { var p = Math.exp(-l), s = 0; for (var i = 0; i < x; i++) { s += p; p *= l / (i + 1); } return Math.max(0, 1 - s); }
+  function pDown(x, l) { var p = Math.exp(-l), s = 0; for (var i = 0; i <= x; i++) { s += p; p *= l / (i + 1); } return Math.min(1, s); }
+  function phi(z) { var t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+  function pWord(p) { return p < .001 ? '0.1% 미만' : p < .01 ? '1% 미만' : '5% 미만'; }
+
+  /** 찾기. unit: week|month|quarter|half|year, sc: 'all' | 'z:A' | 'c:12' */
+  function analyze(unit, anchor, sc) {
+    sc = sc || 'all';
+    var r = rangeOf(unit, anchor), C = counts(r, sc), cm = C.m, out = [], tests = [];
+    var hist = []; for (var k = 1; k <= 6; k++) { var b = back(r, k); if (b.to < T.FIRST) break; hist.push(counts(b, sc).m); }
+    var base = hist.slice(0, 3), K = base.length;
+    function lam(key) { return K ? base.reduce(function (s, m) { return s + (m[key] || 0); }, 0) / K * r.frac : 0; }
+    var keys = {}; Object.keys(cm).forEach(function (x) { keys[x] = 1; }); base.forEach(function (m) { Object.keys(m).forEach(function (x) { keys[x] = 1; }); });
+    var skip = function (x) { return (sc !== 'all' && x[0] === 'z') || (sc[0] === 'c' && x[0] === 'c'); };
+    if (unit !== 'day') Object.keys(keys).forEach(function (key) {
+      if (skip(key)) return; var x = cm[key] || 0, l0 = lam(key), l = Math.max(l0, .5);
+      if (K && x >= 5 && x >= 1.5 * l) tests.push({ kind: 'up', k: key, x: x, l: l, p: pUp(x, l) });
+      if (K && l0 >= 6 && x <= .6 * l && /^(t|z|zt):/.test(key)) tests.push({ kind: 'down', k: key, x: x, l: l, p: pDown(x, l) });   // 감소는 유형·구역 단위만 (카메라별 감소는 손쓸 일이 적음)
+      if (hist.length >= 5 && x >= 6) {   /* 추세: 최근 6개 기간 (진행 중이면 날 비율로 늘려 맞춤) */
+        var xs = hist.slice(0, 5).reverse().map(function (m) { return m[key] || 0; }).concat([x / r.frac]), n = xs.length, tb = (n - 1) / 2;
+        var xb = xs.reduce(function (a, v) { return a + v; }, 0) / n, ss = xs.reduce(function (a, v, i) { return a + (i - tb) * (i - tb); }, 0);
+        var z = xs.reduce(function (a, v, i) { return a + (i - tb) * v; }, 0) / Math.sqrt(Math.max(xb, .5) * ss), f3 = (xs[0] + xs[1] + xs[2]) / 3;
+        var mid = (xs[3] + xs[4]) / 2;   // 이번 기간만 튄 것(용접 기간 같은)은 추세가 아니라 증가로 — 그 전 두 기간도 이미 늘고 있어야 추세
+        if (z > 0 && xs[n - 1] >= 1.8 * Math.max(f3, 1) && xs[n - 1] >= xb && mid > f3 && mid > 0) tests.push({ kind: 'rise', k: key, x: x, xs: xs, show: xs.slice(0, -1).map(Math.round).concat([x]), first: f3, p: 1 - phi(z) });
+      }
+    });
+    /* 검사 수만큼 기준 높이기 (BH 5%) */
+    tests.sort(function (a, c) { return a.p - c.p; }); var cut = -1;
+    tests.forEach(function (t, i) { if (t.p <= (i + 1) / tests.length * .05 && t.p < .05) cut = i; });
+    tests.slice(0, cut + 1).forEach(function (t) { t.score = -Math.log10(Math.max(t.p, 1e-12)) * (t.kind === 'down' ? .9 : 1); out.push(t); });
+    /* 같은 항목의 증가 + 추세 → 추세 하나로 */
+    out.filter(function (f) { return f.kind === 'rise'; }).forEach(function (f) { out.forEach(function (g) { if (g.kind === 'up' && g.k === f.k) { g.drop = 1; f.l = g.l; f.score = Math.max(f.score, g.score); } }); });
+    /* 넓은 쪽 / 좁은 쪽 정리 */
+    var inc = function (f) { return f.kind === 'up' || f.kind === 'rise'; }, gain = function (f) { return f.kind === 'rise' ? f.x - f.first * r.frac : f.x - f.l; };
+    var zoneOf = function (p) { return p[0] === 'zt' ? p[1] : cam(p[1]).zone; };
+    var narrower = function (kp, gp) {
+      return (kp[0] === 't' && (gp[0] === 'ct' || gp[0] === 'zt') && gp[gp.length - 1] === kp[1]) || (kp[0] === 'c' && gp[0] === 'ct' && gp[1] === kp[1]) ||
+        (kp[0] === 'z' && (gp[0] === 'zt' || gp[0] === 'c' || gp[0] === 'ct') && zoneOf(gp) === kp[1]) || (kp[0] === 'zt' && gp[0] === 'ct' && cam(gp[1]).zone === kp[1] && gp[2] === kp[2]);
+    };
+    var ups = out.filter(function (f) { return inc(f) && !f.drop; });
+    ups.forEach(function (f) { var kp = f.k.split(':'); ups.forEach(function (g) { if (g === f) return; if (narrower(kp, g.k.split(':')) && gain(g) >= .6 * gain(f)) { f.drop = 1; if (kp[0] === 't' || kp[0] === 'zt') g.share = { of: keyName(f.k), p: Math.min(100, pct(gain(g), gain(f))) }; } }); });
+    var ups2 = out.filter(function (f) { return inc(f) && !f.drop; });   /* 넓은 쪽이 남으면 함께 걸린 좁은 쪽은 "어디서"로 붙임 */
+    ups2.forEach(function (f) { var kp = f.k.split(':'); ups2.forEach(function (g) { if (g === f || g.drop) return; if (narrower(kp, g.k.split(':'))) { g.drop = 1; var gp = g.k.split(':'); (f.parts = f.parts || []).push(gp[0][0] === 'c' ? cam(gp[1]).name : keyName(g.k)); } }); });
+    var downs = out.filter(function (f) { return f.kind === 'down'; });
+    downs.forEach(function (g) { var gp = g.k.split(':'); if (downs.some(function (f) { return f !== g && narrower(f.k.split(':'), gp); })) g.drop = 1; });
+    /* 몰림: 범위 안 카메라 중 평소 비중보다 크게 몰린 곳 */
+    var cams = S.get().cameras.filter(function (c) { return sc === 'all' || (sc[0] === 'z' && c.zone === sc.slice(2)); });
+    if (cams.length >= 3 && C.real >= 20) {
+      var N = C.real, bt = K ? cams.reduce(function (s, c) { return s + lam('c:' + c.id); }, 0) : 0;
+      cams.forEach(function (c) {
+        var x = cm['c:' + c.id] || 0, e = bt ? lam('c:' + c.id) / bt : 1 / cams.length; if (!e) return; var z = (x - N * e) / Math.sqrt(N * e * (1 - e));
+        var dup = out.some(function (f) { return inc(f) && !f.drop && (f.k === 'c:' + c.id || f.k.indexOf('ct:' + c.id + ':') === 0); });
+        if (x >= 8 && x >= 1.8 * N * e && z >= 3.5 && !dup) out.push({ kind: 'hot', k: 'c:' + c.id, x: x, N: N, e: e, score: z * .9 });
+      });
+    }
+    /* 시간대: 구역별 7~18시 2시간 창 */
+    var zl = sc === 'all' ? S.get().zones.map(function (z) { return z.id; }) : sc[0] === 'z' ? [sc.slice(2)] : [];
+    zl.forEach(function (z) {
+      var H = C.sum.zh[z]; if (!H) return; var N = 0; for (var h = 7; h <= 18; h++) N += H[h]; if (N < 15) return;
+      var bh = null; for (h = 7; h < 18; h++) { var v = H[h] + H[h + 1]; if (!bh || v > bh.v) bh = { h: h, v: v }; }
+      var e = 2 / 12, sh = bh.v / N, z2 = (bh.v - N * e) / Math.sqrt(N * e * (1 - e));
+      if (sh >= .3 && z2 >= 3.5) out.push({ kind: 'time', k: 'z:' + z, x: bh.v, N: N, h: bh.h, score: z2 * .8 });
+    });
+    /* 확인 늦음: 구역 평균 확인 시간 */
+    var za = C.sum.za, oa = C.sum.ackN ? C.sum.ackSum / C.sum.ackN : 0;
+    if (zl.length > 1) zl.forEach(function (z) {   /* 다른 구역 평균과 비교 (한 구역이 건수 대부분이면 현장 평균에 묻히므로) */
+      var a = za[z]; if (!a || a[1] < 10) return; var av = a[0] / a[1], on = C.sum.ackN - a[1], ov = on ? (C.sum.ackSum - a[0]) / on : 0;
+      if (on >= 10 && av >= 1.6 * ov && av >= 8) out.push({ kind: 'slow', k: 'z:' + z, a: av, oa: ov, n: a[1], score: Math.min(6, av / ov * 1.6) });
+    });
+    /* 오탐 많은 카메라 */
+    var tf = C.sum, orate = tf.n ? tf.fls / tf.n : 0;
+    cams.forEach(function (c) { var n = tf.cam[c.id] || 0, f = tf.cf[c.id] || 0; if (n >= 10 && f / n >= .25 && f / n >= 2 * orate) out.push({ kind: 'fls', k: 'c:' + c.id, f: f, n: n, orate: orate, score: 3.2 }); });
+
+    var nd = 0, list = out.filter(function (f) { return !f.drop; }).sort(function (a, c) { return c.score - a.score; }).filter(function (f) { return f.kind !== 'down' || ++nd <= 2; }).slice(0, 8);   // 감소는 최대 2개
+    var A = { r: r, sc: sc, K: K, m: tests.length, C: C, lam: lam, list: list };
+    list.forEach(function (f) { f.id = f.kind + '-' + f.k; f.s = f.score >= 5 ? 3 : f.score >= 3 ? 2 : 1; f.series = series(r, sc, f); });
+    return A;
+  }
+  function series(r, sc, f) {
+    if (f.kind === 'slow' || f.kind === 'fls' || f.kind === 'time' || f.kind === 'hot') return [];
+    var o = [];
+    for (var k = 7; k >= 0; k--) { var b = k ? back(r, k) : r; if (b.to < T.FIRST) continue; var v = counts(b, sc).m[f.k] || 0;
+      o.push({ v: v, l: r.unit === 'month' ? +b.from.slice(5, 7) + '월' : r.unit === 'year' ? b.from.slice(2, 4) + '년' : r.unit === 'week' ? +b.from.slice(5, 7) + '.' + +b.from.slice(8) : b.from.slice(2, 4) + '.' + +b.from.slice(5, 7) }); }
+    return o;
+  }
+
+  /* ---------- 문장 (규칙 문장 = 코드 · AI 문장 = 예시) ----------
+     n(v) = 계산값 표시. 화면·종이에서 밑줄 숫자로 보임 */
+  function n(v, u) { return '<b class="calc" title="코드가 계산한 값">' + v + (u || '') + '</b>'; }
+  function scopeName(sc) { return sc === 'all' ? '현장 전체' : sc[0] === 'z' ? zn(sc.slice(2)) : cam(sc.slice(2)).name + ' (' + zn(cam(sc.slice(2)).zone) + ')'; }
+  function title(f, A) {
+    var T2 = keyName(f.k), u = A.r.unit;
+    if (f.kind === 'rise') return josa(T2, '이', '가') + ' ' + n(per(f.xs.length, u)) + ' 동안 꾸준히 늘고 있습니다';
+    if (f.kind === 'up') return josa(T2, '이', '가') + ' 평소보다 ' + n((f.x / f.l).toFixed(1), '배') + ' 늘었습니다';
+    if (f.kind === 'down') return josa(T2, '이', '가') + ' 평소보다 ' + n(pct(f.l - f.x, f.l), '%') + ' 줄었습니다';
+    if (f.kind === 'hot') return T2 + '에 감지가 몰렸습니다 — 전체의 ' + n(pct(f.x, f.N), '%');
+    if (f.kind === 'time') return zn(f.k.slice(2)) + ' ' + n(f.h + '~' + (f.h + 2) + '시') + '에 감지의 ' + n(pct(f.x, f.N), '%') + '가 몰립니다';
+    if (f.kind === 'slow') return zn(f.k.slice(2)) + ' 확인이 늦습니다 — 평균 ' + n(Math.round(f.a), '분');
+    if (f.kind === 'fls') return T2 + ' 오탐이 많습니다 — ' + n(pct(f.f, f.n), '%');
+  }
+  function nums(f, A) {
+    var u = A.r.unit, at = f.parts ? [['어디서', f.parts.join('·')]] : [];
+    if (f.kind === 'rise') return [['처음 ' + per(3, u) + ' 평균', f.first.toFixed(1) + '건'], ['이번', f.x + '건'], ['우연일 확률', pWord(f.p)]].concat(at);
+    if (f.kind === 'up' || f.kind === 'down') return [['이번', f.x + '건'], ['평소(직전 ' + per(A.K, u) + ' 평균)', f.l.toFixed(1) + '건'], ['우연일 확률', pWord(f.p)]].concat(at);
+    if (f.kind === 'hot') return [['이 카메라', f.x + '건'], ['범위 전체', f.N + '건'], ['평소 비중', Math.round(f.e * 100) + '%']];
+    if (f.kind === 'time') return [['이 시간대', f.x + '건'], ['구역 7~19시', f.N + '건'], ['고르게 나오면', '17%']];
+    if (f.kind === 'slow') return [['이 구역 평균', Math.round(f.a) + '분'], ['다른 구역 평균', f.oa.toFixed(1) + '분'], ['확인 건수', f.n + '건']];
+    if (f.kind === 'fls') return [['오탐', f.f + ' / ' + f.n + '건'], ['현장 오탐률', Math.round(f.orate * 100) + '%']];
+  }
+  function why(f, A) {
+    var u = A.r.unit, mt = ' 이번에 ' + A.m + '개 항목을 함께 살펴서, 우연히 걸리는 것을 막도록 그만큼 기준을 높였습니다.', run = A.r.run ? ' 진행 중인 기간이라 평소 값을 지난 날 비율(' + Math.round(A.r.frac * 100) + '%)만큼 줄여 비교했습니다.' : '';
+    if (f.kind === 'rise') return '최근 ' + per(f.xs.length, u) + ' 건수(' + f.show.join(' → ') + '건' + (A.r.run ? ', 마지막은 진행 중 — 날 비율로 늘려 비교' : '') + ')가 한 방향으로 늘었는지 추세 검정. 마지막이 처음 ' + per(3, u) + ' 평균의 1.8배 이상이고, 그 전 두 기간도 이미 늘어 있을 때만 올립니다.' + mt;
+    if (f.kind === 'up' || f.kind === 'down') return '직전 ' + per(A.K, u) + ' 같은 항목 평균(' + f.l.toFixed(1) + '건)을 "평소"로 놓고, 이번 ' + f.x + '건이 우연히 나올 확률을 셈(포아송). ' + (f.kind === 'up' ? '1.5배 이상 · 5건 이상' : '40% 이상 감소 · 평소 6건 이상') + '일 때만 올립니다.' + run + mt;
+    if (f.kind === 'hot') return '범위 안 카메라별 평소 비중으로 기대 건수(' + Math.round(f.N * f.e) + '건)를 셈. 이번 ' + f.x + '건이 기대의 1.8배 이상이고 통계적으로 뚜렷할 때만 올립니다.';
+    if (f.kind === 'time') return '7~19시를 2시간씩 밀며 가장 몰린 창을 찾음. 고르게 나오면 17%여야 하는데 ' + pct(f.x, f.N) + '%가 몰림(30% 이상이고 뚜렷할 때만 올림).';
+    if (f.kind === 'slow') return '감지부터 확인까지 걸린 시간을 구역별로 평균해 다른 구역 평균과 비교. 1.6배 이상이고 8분을 넘을 때만 올립니다.';
+    if (f.kind === 'fls') return '카메라별 오탐 ÷ 감지. 25% 이상이면서 현장 평균의 2배 이상일 때만 올립니다.';
+  }
+  function share(f) { return f.share ? f.share.of + ' 증가분의 ' + n(f.share.p >= 95 ? '거의 전부' : f.share.p + '%') : ''; }
+  function para(f, A, ai) {
+    var T2 = keyName(f.k), u = A.r.unit, w = keyWhere(f.k), ty = keyType(f.k), L = A.r.label, seq = f.show ? f.show.join(' → ') + (A.r.run ? '(진행 중)' : '') : '';
+    if (!ai) {
+      if (f.kind === 'rise') return T2 + ' 건수는 최근 ' + n(per(f.xs.length, u)) + ' 동안 ' + n(seq, '건') + '으로 꾸준히 늘었습니다. 처음 ' + per(3, u) + ' 평균 ' + n(f.first.toFixed(1), '건') + '에서 이번 ' + n(f.x, '건') + '이 되었고, 우연히 이런 추세가 나올 확률은 ' + n(pWord(f.p)) + '입니다.' + (f.share ? ' ' + share(f) + '가 여기서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
+      if (f.kind === 'up') return L + ' ' + josa(T2, '은', '는') + ' ' + n(f.x, '건') + '으로, 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '입니다. 우연히 이만큼 늘어날 확률은 ' + n(pWord(f.p)) + '입니다.' + (f.share ? ' ' + share(f) + '가 이 카메라에서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
+      if (f.kind === 'down') return L + ' ' + josa(T2, '은', '는') + ' ' + n(f.x, '건') + '으로 직전 평균 ' + n(f.l.toFixed(1), '건') + '보다 ' + n(pct(f.l - f.x, f.l), '%') + ' 줄었습니다.';
+      if (f.kind === 'hot') return T2 + '(' + zn(cam(f.k.slice(2)).zone) + ')에서 ' + n(f.x, '건') + '이 감지되어 범위 전체의 ' + n(pct(f.x, f.N), '%') + '를 차지했습니다. 평소 비중 ' + n(Math.round(f.e * 100), '%') + '보다 크게 높습니다.';
+      if (f.kind === 'time') return zn(f.k.slice(2)) + ' 감지 ' + n(f.N, '건') + ' 가운데 ' + n(f.x, '건') + '(' + n(pct(f.x, f.N), '%') + ')이 ' + n(f.h + '~' + (f.h + 2) + '시') + '에 나왔습니다.';
+      if (f.kind === 'slow') return zn(f.k.slice(2)) + '의 평균 확인 시간은 ' + n(Math.round(f.a), '분') + '으로 다른 구역 평균 ' + n(f.oa.toFixed(1), '분') + '의 ' + n((f.a / f.oa).toFixed(1), '배') + '입니다.';
+      if (f.kind === 'fls') return T2 + '는 감지 ' + n(f.n, '건') + ' 중 ' + n(f.f, '건') + '(' + n(pct(f.f, f.n), '%') + ')이 오탐으로 처리되어 현장 평균 ' + n(Math.round(f.orate * 100), '%') + '보다 높습니다.';
+    }
+    /* AI 문장 예시 — 같은 숫자를 받아 문장만 풀어 씀 */
+    if (f.kind === 'rise') return w + '의 ' + josa(ty ? tn(ty) : '감지', '이', '가') + ' 한두 번 튄 것이 아니라 ' + n(per(f.xs.length, u)) + ' 내내 늘어 왔습니다(' + n(seq, '건') + '). 일시적인 일보다는 이 위치의 작업 방식이나 관리 상태가 바뀐 것으로 보이며, ' + (f.share ? share(f) + '가 이곳에서 나온 만큼 ' : f.parts ? f.parts.join('·') + ' 모두에서 늘어난 만큼 구역 전체의 공통 원인을 보고 ' : '') + '원인을 현장에서 직접 확인할 필요가 있습니다.';
+    if (f.kind === 'up') return L + ' ' + n(f.x, '건') + '이 감지되어 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '에 이릅니다. 우연한 변동으로 보기는 어렵고(우연일 확률 ' + n(pWord(f.p)) + '), ' + (f.share ? share(f) + '가 이곳에서 나온 만큼 이 위치의 작업 환경이나 출입 동선에 바뀐 점이 있는지 확인이 필요합니다.' : '같은 기간 작업 공정이나 투입 인원 변화와 함께 살펴볼 필요가 있습니다.');
+    if (f.kind === 'down') return T2 + '는 ' + n(f.x, '건') + '으로 직전 평균 ' + n(f.l.toFixed(1), '건') + '보다 ' + n(pct(f.l - f.x, f.l), '%') + ' 줄었습니다. 이 기간 앞뒤로 시행한 교육이나 작업 방식 변경이 있었다면 그 효과로 볼 수 있어, 그 조치를 계속 유지하는 것이 좋겠습니다.';
+    if (f.kind === 'hot') return '범위 안 감지의 ' + n(pct(f.x, f.N), '%') + '(' + n(f.x, '건') + ')가 ' + T2 + ' 한 곳에서 나왔습니다. 평소 이 카메라의 비중은 ' + n(Math.round(f.e * 100), '%') + ' 정도여서, 이 위치에 위험이 몰리는 원인을 따로 점검할 만합니다.';
+    if (f.kind === 'time') return zn(f.k.slice(2)) + '에서는 ' + n(f.h + '~' + (f.h + 2) + '시') + '에 감지의 ' + n(pct(f.x, f.N), '%') + '가 몰립니다. 점심 뒤 작업을 다시 시작하는 때처럼 통제가 느슨해지는 시간대인지 살펴볼 필요가 있습니다.';
+    if (f.kind === 'slow') return zn(f.k.slice(2)) + '은 감지를 확인하기까지 평균 ' + n(Math.round(f.a), '분') + '이 걸려 다른 구역 평균(' + n(f.oa.toFixed(1), '분') + ')보다 ' + n((f.a / f.oa).toFixed(1), '배') + ' 늦습니다. 알림을 받는 사람이나 연락 체계에 빈틈이 없는지 점검이 필요합니다.';
+    if (f.kind === 'fls') return T2 + '는 오탐 비율이 ' + n(pct(f.f, f.n), '%') + '로 높습니다. 화각·조명·반사광 같은 설치 환경을 확인하면 불필요한 알림을 줄일 수 있습니다.';
+  }
+  /** 권고 — 유형별 문구 표(report/phrases.js daily.plan) 그대로 */
+  function rec(f) {
+    var ty = keyType(f.k), P = SC.report.phrases, w = keyWhere(f.k);
+    if ((f.kind === 'up' || f.kind === 'rise' || f.kind === 'hot') && ty) return (P.of(ty).daily.plan || '').replace('{where}', w);
+    if (f.kind === 'up' || f.kind === 'rise' || f.kind === 'hot') return w + ' 작업 환경·출입 동선 점검';
+    if (f.kind === 'down') return '효과가 있었던 교육·작업 방식을 계속 유지';
+    if (f.kind === 'time') return f.h + '~' + (f.h + 2) + '시 ' + zn(f.k.slice(2)) + ' 관리감독자 순회';
+    if (f.kind === 'slow') return zn(f.k.slice(2)) + ' 알림 받는 사람·대리자 지정, 확인 5분 목표 공유';
+    if (f.kind === 'fls') return keyName(f.k) + ' 화각·반사광 점검, 오탐 이유 입력으로 AI 학습에 반영';
+  }
+  /** 작은 추세선 SVG */
+  function spark(f, w, h) {
+    var s = f.series; if (!s || s.length < 2) return '';
+    var mx = Math.max.apply(null, s.map(function (x) { return x.v; }).concat([1])), N = s.length, col = f.kind === 'down' ? '#14874B' : '#005CFC';
+    var X = function (i) { return 8 + i * (w - 16) / (N - 1); }, Y = function (v) { return h - 16 - v / mx * (h - 24); };
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="최근 ' + N + '개 기간 추세">' +
+      '<polyline points="' + s.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2"/>' +
+      s.map(function (p, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (i === N - 1 ? 3.5 : 2) + '" fill="' + (i === N - 1 ? col : '#AEB8C7') + '"/>'; }).join('') +
+      '<text x="' + X(0) + '" y="' + (h - 2) + '">' + s[0].l + '</text><text x="' + X(N - 1) + '" y="' + (h - 2) + '" text-anchor="end">' + s[N - 1].l + '</text></svg>';
+  }
+  /** 보고서에 넣을 모양으로 굳힘 (나중에 기록이 늘어도 보고서는 그대로) */
+  function snapshot(A, picks, ai) {
+    var r = A.r, C = A.C, s = C.sum;
+    var types = Object.keys(S.get().eventTypes).map(function (k) { return [k, C.m['t:' + k] || 0]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var cams = A.sc[0] === 'c' ? [] : S.get().cameras.filter(function (c) { return inScope(c, A.sc); }).map(function (c) {
+      var top = Object.keys(S.get().eventTypes).sort(function (a, b) { return (C.m['ct:' + c.id + ':' + b] || 0) - (C.m['ct:' + c.id + ':' + a] || 0); })[0];
+      return { name: c.name, zone: zn(c.zone), n: C.m['c:' + c.id] || 0, top: tn(top) };
+    }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
+    var pv = counts(back(r, 1), A.sc).real * (r.run ? r.frac : 1);
+    return {
+      unit: r.unit, label: r.label, from: r.from, end: r.end, run: r.run, scope: A.sc, scopeName: scopeName(A.sc), K: A.K, m: A.m,
+      kpi: { n: C.real, prev: Math.round(pv), prevName: PREV[r.unit] + (r.run ? ' 같은 기간' : ''), fls: C.fls, ack: s.ackN ? Math.round(s.ackSum / s.ackN * 10) / 10 : 0 },
+      types: types.slice(0, 5).map(function (x) { var l = A.lam('t:' + x[0]); return { name: tn(x[0]), n: x[1], share: pct(x[1], C.real), vs: A.K && l ? Math.round((x[1] - l) / l * 100) : null }; }),
+      cams: cams,
+      findings: A.list.map(function (f) { return { id: f.id, kind: f.kind, tag: KIND[f.kind], s: f.s, title: title(f, A), rule: para(f, A, false), ai: para(f, A, true), rec: rec(f), spark: spark(f, 170, 66), on: picks.indexOf(f.id) >= 0 }; })
+    };
+  }
+
+  return { analyze: analyze, title: title, nums: nums, why: why, para: para, rec: rec, spark: spark, snapshot: snapshot, scopeName: scopeName, KIND: KIND, STR: STR, PREV: PREV, per: per, pct: pct };
 })();
 </script>
 <script>
@@ -5441,39 +5760,66 @@ SC.screens.history = (function () {
         '<text x="' + xy[0][0] + '" y="' + (H - 2) + '" class="learn__ax">' + sh(months[0]) + '</text><text x="' + xy[n - 1][0] + '" y="' + (H - 2) + '" text-anchor="end" class="learn__ax">' + sh(months[n - 1]) + '</text></svg></figure></div>';
   }
 
-  /* ---------- 위험 분석: 언제·어디서 많은가 · 패턴 · AI 정확도 ---------- */
+  /* ---------- 위험 분석: 언제·어디서 많은가 · 의미 있는 발견(v100) · AI 정확도 ----------
+     오른쪽 "의미 있는 발견" = core/insights.js (숫자·판정 전부 코드). 체크한 발견으로 [분석 보고서 만들기] → 기간 분석 보고서
+     범위(현장 전체·구역·카메라)는 이 화면만. 기간은 기간별 통계와 같이 씀 */
+  function anScopeSel(st) {
+    var sc = st.ui.anScope || 'all';
+    return '<select class="inp inp--sm an-scope" aria-label="분석 범위" data-change="an.scope"><option value="all">현장 전체</option>' +
+      st.zones.map(function (z) { return '<option value="z:' + z.id + '"' + (sc === 'z:' + z.id ? ' selected' : '') + '>' + U.esc(z.name) + ' 전체</option>'; }).join('') +
+      st.cameras.map(function (c) { return '<option value="c:' + c.id + '"' + (sc === 'c:' + c.id ? ' selected' : '') + '>' + U.esc(c.name) + ' (' + U.esc(S.sel.zoneName(c.zone)) + ')</option>'; }).join('') + '</select>';
+  }
+  var AN = { key: '', A: null };   // 같은 기간·범위면 다시 계산하지 않음
+  function anOf(st) {
+    var p = st.ui.period, sc = st.ui.anScope || 'all', key = p.unit + '|' + p.anchor + '|' + sc + '|' + st.today + '|' + st.events.length;
+    if (p.unit === 'day') return null;
+    if (AN.key !== key) { AN.key = key; AN.A = SC.insights.analyze(p.unit, p.anchor, sc); }
+    var pk = st.ui.anPicks; if (!pk || pk.key !== p.unit + '|' + p.anchor + '|' + sc) st.ui.anPicks = { key: p.unit + '|' + p.anchor + '|' + sc, ids: AN.A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; }) };
+    return AN.A;
+  }
+  function findCard(st) {
+    var I = SC.insights, A = anOf(st);
+    var head = '<div class="toolrow" style="margin-bottom:4px"><b class="h3">의미 있는 발견</b>' + (A ? '<span class="anf-cnt">' + A.list.length + '</span>' : '') + '<span class="sp"></span><span class="muted" style="font-size:.86em">우연으로 보기 어려운 것만 · 강한 순</span></div>';
+    if (!A) return '<div class="card card--pad anfind">' + head + '<div class="empty" style="margin-top:10px"><b>하루 단위는 비교할 기준이 부족해 발견을 찾지 않습니다</b><p class="muted" style="margin:6px 0 10px">주 이상으로 보면 평소와 다른 점을 찾아 드립니다. 하루 정리는 일일 보고서를 쓰세요.</p><button class="btn btn--sm btn--pri" type="button" data-action="stat.unit" data-v="week">주별로 보기</button></div></div>';
+    var ids = st.ui.anPicks.ids;
+    var body = !A.K ? '<div class="empty" style="margin-top:10px">비교할 지난 기간 기록이 없어 증가·감소는 찾지 않았습니다.</div>' : '';
+    body += A.list.length ? A.list.map(function (f) {
+      var on = ids.indexOf(f.id) >= 0;
+      return '<label class="anc' + (on ? ' is-on' : '') + '"><input type="checkbox" class="chk" data-change="an.pick" data-id="' + U.esc(f.id) + '"' + (on ? ' checked' : '') + ' aria-label="보고서에 넣기">' +
+        '<span class="anc__b"><span class="anc__tag"><span class="ank ank--' + f.kind + '">' + I.KIND[f.kind] + '</span><span class="anstr" title="판정 세기"><i>' + [1, 2, 3].map(function (i) { return '<b class="' + (i <= f.s ? 'on' : '') + '"></b>'; }).join('') + '</i>' + I.STR[f.s] + '</span></span>' +
+        '<span class="anc__t">' + I.title(f, A) + '</span><span class="anc__n">' + I.nums(f, A).map(function (x) { return '<span>' + U.esc(x[0]) + ' <b>' + U.esc(x[1]) + '</b></span>'; }).join('') + '</span>' +
+        '<details class="anc__why"><summary>어떻게 찾았나</summary><p>' + U.esc(I.why(f, A)) + '</p></details></span>' + (I.spark(f, 120, 56) || '<span></span>') + '</label>';
+    }).join('') : (A.K ? '<div class="empty" style="margin-top:10px">이 기간·범위에서는 평소와 크게 다른 점이 없습니다.<br><span class="muted">보고서는 기간 개요만으로도 만들 수 있습니다.</span></div>' : '');
+    return '<div class="card card--pad anfind">' + head + body +
+      '<div class="anfind__foot"><span class="muted">고른 발견 <b>' + ids.length + '</b>개</span><span class="sp"></span>' +
+        (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 고르기</button>' : '') +
+        '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button>' +
+        '<button class="btn btn--pri" type="button" data-action="report.analysis">분석 보고서 만들기 →</button></div></div>';
+  }
   function analysisTab(st) {
-    var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to);
+    var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to), sc = st.ui.anScope || 'all';
     var HRS = []; for (var h = 6; h <= 18; h++) HRS.push(h);
-    var zones = st.zones.filter(function (z) { return t.zh[z.id]; });
+    var zsel = sc === 'all' ? null : sc[0] === 'z' ? sc.slice(2) : (S.sel.camera(+sc.slice(2)) || {}).zone;
+    var zones = st.zones.filter(function (z) { return t.zh[z.id] && (!zsel || z.id === zsel); });
     var mx = 0; zones.forEach(function (z) { HRS.forEach(function (h) { mx = Math.max(mx, t.zh[z.id][h]); }); });
     /* 열지도 = 무채색 농도 (빨강을 쓰면 "확인 필요" 상태로 읽힘) */
     var col = function (v) { var k = mx ? v / mx : 0; return v === 0 ? '#F3F5F8' : k < .25 ? '#D5DBE4' : k < .5 ? '#AEB8C7' : k < .75 ? '#6B7789' : '#1F2937'; };
     var hm = '<span></span>' + HRS.map(function (x) { return '<span class="heat__h">' + x + '<small>시</small></span>'; }).join('');
     zones.forEach(function (z) { hm += '<span class="heat__z">' + U.esc(z.name) + '</span>' + HRS.map(function (h) { var v = t.zh[z.id][h]; return '<span class="heat__c" style="background:' + col(v) + ';color:' + (mx && v / mx >= .5 ? '#fff' : '#1F2937') + '" title="' + U.esc(z.name) + ' ' + h + '시 ' + v + '건">' + (v || '') + '</span>'; }).join(''); });
-    /* AI가 찾은 패턴 (계산): 가장 몰리는 구역·2시간, 가장 많은 유형, 지난 기간보다 늘어난 유형 */
-    var best = null; zones.forEach(function (z) { HRS.slice(0, -1).forEach(function (h) { var v = t.zh[z.id][h] + t.zh[z.id][h + 1]; if (!best || v > best.v) best = { z: z, h: h, v: v }; }); });
     var types = TYPES(st).filter(function (k) { return t.type[k]; }).sort(function (a, b) { return t.type[b] - t.type[a]; });
-    var pv = SC.stats.sum(SC.stats.prev(r).from, SC.stats.prev(r).to);
-    var up = TYPES(st).map(function (k) { return { k: k, d: (t.type[k] || 0) - (pv.type[k] || 0) }; }).sort(function (a, b) { return b.d - a.d; })[0];
-    var pats = [];
-    if (best && best.v) pats.push('<b>' + U.esc(best.z.name) + ' ' + best.h + '~' + (best.h + 2) + '시</b>에 가장 많이 감지 (' + pct(best.v, t.n) + '%)');
-    if (types[0]) pats.push('<b>' + U.esc(S.sel.typeName(types[0])) + '</b>이(가) 전체의 ' + pct(t.type[types[0]], t.n) + '% — ' + U.esc(SC.report.phrases.of(types[0]).daily.note || ''));
-    if (up && up.d > 0 && pv.n) pats.push(r.short + '보다 <b>' + U.esc(S.sel.typeName(up.k)) + ' ' + up.d + '건 늘어남</b>');
-    /* AI 정확도 = (감지 - 오탐) / 감지. 70% 아래는 굵게 */
+    /* AI 정확도 = (감지 - 오탐) / 감지. 80% 아래는 굵게 */
     var acc = types.map(function (k) { var a = pct(t.type[k] - (t.tf[k] || 0), t.type[k]); return [S.sel.typeName(k), a, a < 80]; });
     var low = acc.filter(function (a) { return a[2]; })[0];
-    return periodBar(st) +
+    return periodBar(st, anScopeSel(st)) +
       (t.n ? '' : '<div class="empty" style="margin-bottom:14px"><b>이 기간에는 감지가 없습니다</b></div>') +
-      learnCard(st) +
-      '<div class="card card--pad" style="margin-bottom:14px"><div class="toolrow" style="margin-bottom:10px"><b class="h3">언제, 어디서 위험이 많은가</b><span class="sp"></span><span class="muted">구역 × 시간대 · 감지 ' + t.n + '건 · TBM·안전교육 주제 정할 때 쓰세요</span></div>' +
-        '<div class="heat" style="grid-template-columns:90px repeat(' + HRS.length + ',minmax(0,1fr))">' + hm + '</div></div>' +
-      '<div class="two">' +
-        '<div class="card card--pad"><b class="h3" style="display:block;margin-bottom:10px">AI가 찾은 패턴</b>' + (pats.length ? '<ul style="margin:0;padding-left:18px;line-height:1.9">' + pats.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p class="muted">감지가 적어 패턴을 찾지 못했습니다.</p>') +
-          '<button class="btn btn--sm" type="button" style="margin-top:10px" data-action="ui.toast" data-msg="이 내용으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">이 내용으로 TBM 주제 만들기</button></div>' +
-        '<div class="card card--pad"><b class="h3" style="display:block;margin-bottom:10px">AI 정확도 <span class="muted" style="font-weight:600;font-size:.8em">오탐 피드백 반영 · (감지 − 오탐) ÷ 감지</span></b>' +
+      '<div class="anl"><div class="anl__main">' +
+        '<div class="card card--pad" style="margin-bottom:14px"><div class="toolrow" style="margin-bottom:10px"><b class="h3">언제, 어디서 위험이 많은가</b><span class="sp"></span><span class="muted">구역 × 시간대 · 감지 ' + t.n + '건' + (zsel ? ' · ' + U.esc(S.sel.zoneName(zsel)) : '') + ' · TBM·안전교육 주제 정할 때 쓰세요</span></div>' +
+          '<div class="heat" style="grid-template-columns:90px repeat(' + HRS.length + ',minmax(0,1fr))">' + hm + '</div></div>' +
+        '<div class="card card--pad" style="margin-bottom:14px"><b class="h3" style="display:block;margin-bottom:10px">AI 정확도 <span class="muted" style="font-weight:600;font-size:.8em">오탐 피드백 반영 · (감지 − 오탐) ÷ 감지</span></b>' +
           acc.map(function (a) { return '<div class="hbar' + (a[2] ? ' hbar--low' : '') + '"><span>' + U.esc(a[0]) + '</span><span class="hbar__tr"><i style="width:' + a[1] + '%"></i></span><b>' + a[1] + '%' + (a[2] ? ' ⚠' : '') + '</b></div>'; }).join('') +
-          (low ? '<p class="muted" style="margin-top:8px;font-size:.88em">' + U.esc(low[0]) + '은(는) 오탐이 많습니다. 오탐 이유는 설정 › AI 학습 데이터에 모여 다음 모델 학습에 쓰입니다.</p>' : '') + '</div></div>';
+          (low ? '<p class="muted" style="margin-top:8px;font-size:.88em">' + U.esc(low[0]) + '은(는) 오탐이 많습니다. 오탐 이유는 설정 › AI 학습 데이터에 모여 다음 모델 학습에 쓰입니다.</p>' : '') + '</div>' +
+        learnCard(st) +
+      '</div><aside class="anl__side">' + findCard(st) + '</aside></div>';
   }
 
   /* ---------- 기간별 통계 (예전 일일 보고서) ---------- */
@@ -5500,15 +5846,15 @@ SC.screens.history = (function () {
     var sm = summary(st, r, t), isDay = r.unit === 'day';
     var diff = function (a, b) { var d = a - b; return r.short + ' ' + b + (d ? ' (' + (d > 0 ? '+' : '') + d + ')' : ' (같음)'); };
     var right = (isDay ? '<span class="muted">매일 18:00 자동 작성</span><button class="sw is-on" type="button" data-action="ui.switch" aria-label="자동 작성"></button>' : '') +
-      '<button class="btn btn--sm btn--pri" type="button" data-action="' + (isDay ? 'report.daily' : 'ui.toast') + '"' + (isDay ? '' : ' data-msg="기간 보고서 A4 양식은 일일 보고서 양식을 기간용으로 늘려 만듭니다. (최종 단계)"') + '>' + (isDay ? '일일 보고서 A4 · PDF' : '기간 보고서 A4 · PDF') + '</button>';
-    var title = r.unit === 'day' ? '시간대별 감지' : r.unit === 'month' ? '날짜별 감지' : '월별 감지';
+      '<button class="btn btn--sm btn--pri" type="button" data-action="' + (isDay ? 'report.daily' : 'report.analysis') + '">' + (isDay ? '일일 보고서 A4 · PDF' : '기간 분석 보고서 작성') + '</button>';   // v100 기간 = 위험 분석의 발견으로 쓰는 분석 보고서
+    var title = r.unit === 'day' ? '시간대별 감지' : r.unit === 'week' ? '요일별 감지' : r.unit === 'month' ? '날짜별 감지' : '월별 감지';
     return periodBar(st, right) +
       '<div class="kpis"><div class="kpi"><small>총 감지</small><b class="num">' + t.n + '<em>건</em></b><div class="d">' + diff(t.n, pv.n) + '건</div></div>' +
         '<div class="kpi"><small>조치 완료</small><b class="num" style="color:var(--st-done-ink)">' + t.done + '<em>건</em></b><div class="d">완료율 ' + pct(t.done, t.n) + '%</div></div>' +
         '<div class="kpi"><small>미조치</small><b class="num"' + (t.open ? ' style="color:var(--st-open-ink)"' : '') + '>' + t.open + '<em>건</em></b><div class="d">오탐 ' + t.fls + '건 별도</div></div>' +
         '<div class="kpi"><small>평균 확인 시간</small><b class="num">' + t.ackAvg + '<em>분</em></b><div class="d">목표 5분 이내' + (pv.ackN ? ' · ' + r.short + ' ' + pv.ackAvg + '분' : '') + '</div></div></div>' +
       '<div class="daily"><div style="display:flex;flex-direction:column;gap:14px">' +
-        '<div class="card card--pad"><div class="cardh"><b class="h3">' + title + '</b><span class="muted">진한 막대 = 가장 많은 ' + (r.unit === 'day' ? '시간' : r.unit === 'month' ? '날' : '달') + '</span></div>' +
+        '<div class="card card--pad"><div class="cardh"><b class="h3">' + title + '</b><span class="muted">진한 막대 = 가장 많은 ' + (r.unit === 'day' ? '시간' : r.unit === 'week' || r.unit === 'month' ? '날' : '달') + '</span></div>' +
           '<div class="bars">' + s.map(function (x) { return '<div class="' + (x.v === mx && x.v ? 'is-max' : '') + '" style="height:' + (x.v / mx * 100) + '%" title="' + x.k + ' ' + x.v + '건">' + (x.v && s.length <= 24 ? '<span>' + x.v + '</span>' : '') + '</div>'; }).join('') + '</div>' +
           '<div class="bars-lbl">' + s.map(function (x) { return '<span>' + x.tick + '</span>'; }).join('') + '</div></div>' +
         '<div class="duo">' +
@@ -5554,7 +5900,11 @@ SC.screens.history = (function () {
     /* 기간 고르기 — 단위를 바꾸면 지금 보던 날이 들어 있는 기간으로 */
     'stat.unit': function (d) { var p = S.get().ui.period; p.unit = d.v; S.notify(); },
     'stat.move': function (d) { var p = S.get().ui.period, T = SC.stats; if (+d.d > 0 ? !T.canNext(p.unit, p.anchor) : !T.canPrev(p.unit, p.anchor)) return; p.anchor = T.shift(p.unit, p.anchor, +d.d); if (p.anchor > S.get().today) p.anchor = S.get().today; S.notify(); },
-    'stat.today': function () { S.get().ui.period.anchor = S.get().today; S.notify(); }
+    'stat.today': function () { S.get().ui.period.anchor = S.get().today; S.notify(); },
+    /* v100 위험 분석: 범위 · 발견 고르기 */
+    'an.scope': function (d, el) { S.get().ui.anScope = el.value; S.notify(); },
+    'an.pick': function (d, el) { var p = S.get().ui.anPicks, i = p.ids.indexOf(d.id); if (el.checked && i < 0) p.ids.push(d.id); if (!el.checked && i >= 0) p.ids.splice(i, 1); S.notify(); },
+    'an.all': function () { var A = AN.A; if (A) S.get().ui.anPicks.ids = A.list.map(function (f) { return f.id; }); S.notify(); }
   });
 
   return { render: render };
@@ -5603,7 +5953,7 @@ SC.screens.reports = (function () {
        작성 중 [인쇄 · PDF] [이어서 작성 →(파랑)]   ← 맨 오른쪽 = 다음에 할 일 */
   var FILT = [['', '전체'], ['draft', '작성 중'], ['done', '완성']];
   var PER = [['', '전체'], ['week', '이번 주'], ['month', '이번 달'], ['last', '지난달']];
-  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고 속보'], ['daily', '일일']];
+  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고 속보'], ['daily', '일일'], ['analysis', '기간 분석']];
   /** 기간 조건 → [from, to] (작성일 기준) */
   function perRange(st, v) {
     var t = st.today, d = new Date(t + 'T00:00:00'), f = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
@@ -5699,7 +6049,7 @@ SC.screens.reports = (function () {
     var st = S.get();
     /* 휴대폰: 펼친 줄을 접어도 페이지 높이가 갑자기 줄지 않게(맨 아래 근처에서 화면이 튀지 않게) 그때까지의 높이 유지 */
     root.innerHTML = '<div class="scroll"><div class="page"' + (phone() && st.ui.repMinH ? ' style="min-height:' + st.ui.repMinH + 'px"' : '') + '>' +
-      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일·기간 통계는 위험기록 › 기간별 통계)</p></div>' +
+      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일 보고서는 위험기록 › 기간별 통계, 기간 분석 보고서는 위험기록 › 위험 분석에서 시작)</p></div>' +
         (phone() ? '<span class="sp"></span>' + NEWBTN : SC.brand.mark('page')) + '</div>' +   // v93 PC: 제목 줄 오른쪽 위 = 회사 로고(위험기록·설정과 같은 자리), [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽
       reportsTab(st) + '</div></div>';
     syncCond();   // 조회 조건 판: 새로 그리지 않고 안쪽만
@@ -6517,7 +6867,7 @@ SC.report.phrases = {
 <script>
 /* js/report/templates.js */
 /* =========================================================
-   report/templates.js — 보고서 양식 정의 (4종)
+   report/templates.js — 보고서 양식 정의 (5종)
    양식 하나 = 이름 + 언제 쓰나 + 칸 목록(sections → fields)
    이 정의 하나로 [입력 화면]과 [A4 문서]가 함께 그려집니다.
    → 새 양식은 여기에 객체 하나만 추가하면 됩니다. (docs/03_보고서.md)
@@ -6692,6 +7042,37 @@ SC.report.templates = {
         { key: 'plan', label: '익일 조치 계획', type: 'textarea', ai: 1 }
       ]}
     ]
+  },
+
+  /* ---------------------------------------------------------- v100
+     기간 분석 보고서 — 위험기록 › 위험 분석의 "의미 있는 발견"(core/insights.js)을 골라 시작.
+     숫자·판정은 코드, 해석 문장은 규칙 문장(코드) 또는 AI 문장(선택, 숫자 대조). 발견은 작성 시점 값으로 굳혀 data._an 에 저장 */
+  analysis: {
+    id: 'analysis', code: 'AN', name: '기간 분석 보고서',
+    use: '한 주·한 달·분기·반기·한 해 동안 쌓인 감지를 묶어 추세와 문제 구역을 해석. 위험 분석 화면에서 발견을 골라 시작',
+    approvalTitle: '위 험 감 지  분 석 보 고 서',
+    sections: [
+      { title: '1. 분석 범위', fields: [
+        { key: 'period', label: '기간', type: 'text', req: 1, span: 1, ai: 1 },
+        { key: 'scope', label: '범위', type: 'text', span: 1, ai: 1 },
+        { key: 'kpi', label: '집계', type: 'computed', calc: 'anKpi' }
+      ]},
+      { title: '2. 핵심 요약', fields: [
+        { key: 'summary', label: '요약', type: 'textarea', req: 1, ai: 1 }
+      ]},
+      { title: '3. 주요 발견과 해석', fields: [
+        { key: 'findings', label: '발견', type: 'findings', wide: 1 }
+      ]},
+      { title: '4. 유형·카메라별 상위', fields: [
+        { key: 'tables', label: '상위', type: 'computed', calc: 'anTables', wide: 1 }
+      ]},
+      { title: '5. 다음 기간 중점 관리', fields: [
+        { key: 'plan', label: '할 일', type: 'textarea', ai: 1 }
+      ]},
+      { title: '6. 판정 기준', fields: [
+        { key: 'basis', label: '근거', type: 'computed', calc: 'anBasis' }
+      ]}
+    ]
   }
 };
 
@@ -6832,6 +7213,31 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
   }));
   return { line: line, external: !!def.external };
 };
+
+/* ---------------------------------------------------------
+   v100 기간 분석 보고서 채우기 — core/insights.js 결과를 굳혀 data._an 에 넣음
+   q = { unit, anchor, scope, picks:[발견 id] | null(보통 이상 자동) }
+   --------------------------------------------------------- */
+SC.report.prefillAnalysis = function (q) {
+  var I = SC.insights, A = I.analyze(q.unit, q.anchor, q.scope);
+  var picks = q.picks || A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; });
+  var an = I.snapshot(A, picks, false); an.q = { unit: q.unit, anchor: q.anchor, scope: q.scope, picks: picks }; an.aiMode = false; an.open = SC.stats.sum(A.r.from, A.r.end).open || 0;
+  var tx = SC.report.analysisTexts(an), data = { _an: an, period: an.label + ' (' + an.from + ' ~ ' + an.end + (an.run ? ', 진행 중' : '') + ')', scope: an.scopeName, summary: tx.summary, plan: tx.plan };
+  data.title = (q.scope === 'all' ? '' : an.scopeName + ' ') + an.label + ' 위험 감지 분석';
+  return { data: data, ai: { period: true, scope: true, summary: true, plan: true } };
+};
+/** 요약·할 일 — 고른 발견으로 다시 씀 (발견을 넣고 빼면 사람이 고치지 않은 칸만 따라 바뀜) */
+SC.report.analysisTexts = function (an) {
+  var plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); }, on = an.findings.filter(function (f) { return f.on; }), k = an.kpi;
+  var chg = k.prev ? Math.round((k.n - k.prev) / k.prev * 100) : 0;
+  var sum = [an.label + ' ' + an.scopeName + ' 감지(오탐 뺌)는 ' + k.n + '건' + (k.prev ? '으로 ' + k.prevName + '보다 ' + Math.abs(chg) + '% ' + (chg >= 0 ? '늘었습니다' : '줄었습니다') : '입니다') + '. 평균 확인 시간 ' + k.ack + '분.']
+    .concat(on.slice(0, 3).map(function (f) { return plain(f.title) + '.'; }));
+  if (!on.length) sum.push('평소와 크게 다른 점은 없었습니다.');
+  var todo = on.filter(function (f) { return f.kind !== 'down'; }).slice(0, 5).map(function (f) { return f.rec; });
+  on.filter(function (f) { return f.kind === 'down'; }).slice(0, 1).forEach(function (f) { todo.push(f.rec); });
+  if (an.open) todo.push('남은 미조치 ' + an.open + '건 마무리');
+  return { summary: sum.map(function (x) { return '· ' + x; }).join('\n'), plan: (todo.length ? todo : ['현재 관리 상태 유지']).map(function (x, i) { return (i + 1) + ') ' + x; }).join('\n') };
+};
 </script>
 <script>
 /* js/report/paper.js */
@@ -6885,12 +7291,42 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
         var g = v ? R.RISK.grade(v.l, v.s) : null;
         return g ? R.RISK.L_NAME + ' <b>' + v.l + '</b> × ' + R.RISK.S_NAME + ' <b>' + v.s + '</b> = <b>' + g.v + '</b> &nbsp;<span style="background:' + g.color + ';color:' + g.ink + ';padding:1px 8px;font-weight:900">' + g.label + '</span> &nbsp;' + U.esc(g.todo) : EMPTY;
       case 'computed': return computed(f.calc, data, rep);
+      case 'findings': return anFindings(data);
       default: return v ? U.esc(v) : EMPTY;
     }
   }
 
+  /* ---------- v100 기간 분석 보고서 칸 (data._an = 작성 시점에 굳힌 분석) ---------- */
+  function anText(f, an) { return f.text != null ? U.esc(f.text) : (an.aiMode ? f.ai : f.rule); }   // 문장은 코드가 만든 HTML(계산값 밑줄) · 사람이 고친 글은 글자 그대로
+  function anFindings(data) {
+    var an = data._an; if (!an) return EMPTY;
+    var on = an.findings.filter(function (f) { return f.on; });
+    if (!on.length) return '<div class="pre">이 기간에는 평소와 크게 다른 점이 없었습니다.</div>';
+    return on.map(function (f, i) {
+      return '<div class="anp"><div class="anp__t">3-' + (i + 1) + '. ' + f.title + ' <span class="anp__k">' + U.esc(f.tag) + '</span></div><div class="anp__b"><div><div>' + anText(f, an) + '</div>' +
+        '<div class="anp__rec"><b>권고</b> ' + U.esc(f.rec) + '</div></div>' + (f.spark || '') + '</div></div>';
+    }).join('') + '<div class="anp__note">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 정해진 규칙으로 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값</div>';
+  }
+  function anComputed(kind, an) {
+    if (!an) return EMPTY; var k = an.kpi;
+    if (kind === 'anKpi') {
+      var d = k.n - k.prev;
+      return '<span class="chkl"><span>감지(오탐 뺌) <b>' + k.n + '</b>건</span><span>' + U.esc(k.prevName) + ' <b>' + k.prev + '</b>건' + (k.prev ? ' (' + (d > 0 ? '+' : '') + d + ')' : '') + '</span><span>오탐 <b>' + k.fls + '</b>건</span><span>평균 확인 <b>' + k.ack + '</b>분</span>' + (an.open ? '<span>남은 미조치 <b>' + an.open + '</b>건</span>' : '') + '</span>';
+    }
+    if (kind === 'anTables') {
+      var t1 = '<table class="pt auto" style="margin:0 0 2mm"><tr><th style="width:auto">유형</th><th style="width:auto">건수</th><th style="width:auto">비중</th><th style="width:auto">평소 대비</th></tr>' +
+        an.types.map(function (x) { return '<tr><td>' + U.esc(x.name) + '</td><td class="c">' + x.n + '건</td><td class="c">' + x.share + '%</td><td class="c">' + (x.vs == null ? '-' : (x.vs > 0 ? '+' : '') + x.vs + '%') + '</td></tr>'; }).join('') + '</table>';
+      var t2 = an.cams.length ? '<table class="pt auto" style="margin:0"><tr><th style="width:auto">카메라</th><th style="width:auto">구역</th><th style="width:auto">건수</th><th style="width:auto">가장 많은 유형</th></tr>' +
+        an.cams.map(function (x) { return '<tr><td>' + U.esc(x.name) + '</td><td>' + U.esc(x.zone) + '</td><td class="c">' + x.n + '건</td><td>' + U.esc(x.top) + '</td></tr>'; }).join('') + '</table>' : '';
+      return t1 + t2;
+    }
+    if (kind === 'anBasis') return '<div class="pre" style="font-size:8.5pt">모든 숫자는 감지 기록에서 코드가 계산한 값입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 발견은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>';
+    return EMPTY;
+  }
+
   /* ---------- 계산 칸 (일일 보고서) ---------- */
   function computed(kind, data) {
+    if (/^an/.test(kind)) return anComputed(kind, data._an);
     var ids = data._dayEventIds || [];
     var evs = ids.map(S.sel.event).filter(Boolean);
     if (kind === 'kpi') {
@@ -6925,6 +7361,7 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
         h += '<tr><td colspan="2" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td><td colspan="2" style="padding:4px">' + photoHtml(data[n.key], n.label) + '</td></tr>'; i += 2; continue;
       }
       if (f.type === 'photo') { h += '<tr><td colspan="4" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td></tr>'; i++; continue; }
+      if (f.wide) { h += '<tr><td colspan="4">' + value(f, data, rep) + '</td></tr>'; i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 발견·표)
       if (f.span === 1 && n && n.span === 1 && n.type !== 'photo') {
         h += '<tr><th>' + U.esc(f.label) + '</th><td>' + value(f, data, rep) + '</td><th>' + U.esc(n.label) + '</th><td>' + value(n, data, rep) + '</td></tr>'; i += 2; continue;
       }
@@ -7023,7 +7460,7 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
     var e = w.eventIds.length ? S.sel.event(w.eventIds[0]) : null;
     var ask = e && R.ASK_INJURY.indexOf(e.type) >= 0;
     var rec = e ? R.recommend(e.type, w.injured) : null;
-    var list = ['nearmiss', 'corrective', 'accident', 'daily'];
+    var list = ['nearmiss', 'corrective', 'accident', 'daily', 'analysis'];
     return '<div class="tpl-q"><h1 class="h1" style="margin-bottom:6px">어떤 보고서를 쓸까요?</h1><p class="muted" style="margin-bottom:16px">감지 내용을 보고 맞는 양식을 추천했습니다. 다른 양식을 골라도 됩니다.</p>' +
       sourceCard(w) +   /* 담당자는 여기서 묻지 않음 — 작성 화면 맨 위 필수 칸 (먼저 고르라고 막지 않음) */
       (ask ? '<div class="tpl-ask"><b>다친 사람이 있나요?</b><div class="tpl-ask__btns">' +
@@ -7082,11 +7519,30 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
           '<div class="risk__out" style="background:' + (g ? g.color : 'var(--panel2)') + ';color:' + (g ? g.ink : 'var(--mute)') + '">' + (g ? g.v + '점 · ' + g.label : '등급') + '</div></div>' +
           '<div class="risk__help">' + (g ? U.esc(g.todo) : '1~20점 · 8점 이하 허용') + (v && (v.l || v.s) ? '<br>' + [v.l && R.RISK.likelihood[+v.l - 1], v.s && R.RISK.severity[+v.s - 1]].filter(Boolean).map(function (o) { return U.esc(o[1].slice(2) + ': ' + o[2]); }).join(' / ') : '') + '</div></div>';
       case 'photo': return photoSlot(w, f);
+      case 'findings': return anField(w);
       case 'computed':
+        if (/^an/.test(f.calc)) return '<div class="' + cls + '"><span class="field__label">' + U.esc(f.label) + ' <span class="ai">자동 집계</span></span><div class="boxrow">' + (f.calc === 'anKpi' ? '기간 감지·오탐·확인 시간을 자동으로 셉니다' : f.calc === 'anTables' ? '유형별·카메라별 상위 5개 표가 들어갑니다' : '판정 기준 설명이 자동으로 들어갑니다') + '</div></div>';
         var n = (w.data._dayEventIds || []).length;
         return '<div class="' + cls + '"><span class="field__label">' + U.esc(f.label) + ' <span class="ai">자동 집계</span></span><div class="boxrow">' + (f.calc === 'kpi' ? '감지 ' + n + '건의 처리 상태를 자동으로 셉니다' : '그날 감지 ' + n + '건이 표로 들어갑니다') + '</div></div>';
     }
     return '';
+  }
+
+  /* v100 기간 분석: 발견 고르기 + 해석 문장 (규칙 문장 / AI 문장 예시) — 보고서에 넣을 것만 체크, 문장은 바로 고침 */
+  function anField(w) {
+    var an = w.data._an, plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); };
+    if (!an) return '';
+    return '<div class="field full"><span class="field__label">보고서에 넣을 발견 <span class="ai">자동 판정</span></span>' +
+      '<div class="seg anmode" role="group" aria-label="해석 문장 쓰는 방식"><button type="button" class="' + (an.aiMode ? '' : 'is-on') + '" data-action="wiz.anMode" data-v="0">규칙 문장 (코드)</button><button type="button" class="' + (an.aiMode ? 'is-on' : '') + '" data-action="wiz.anMode" data-v="1">AI 문장 (예시)</button></div>' +
+      '<p class="muted anmode__note">' + (an.aiMode ? 'AI는 코드가 계산한 숫자와 발견만 받아 문장을 풀어 씁니다. 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌립니다. (지금 문장은 예시)' : '정해진 문장 틀에 계산값을 넣어 씁니다. 같은 기록이면 언제나 같은 문장입니다.') + '</p>' +
+      (an.findings.length ? an.findings.map(function (f, i) {
+        var tx = f.text != null ? f.text : plain(an.aiMode ? f.ai : f.rule);
+        return '<div class="anf' + (f.on ? ' is-on' : '') + '"><label class="anf__h"><input type="checkbox" class="chk" data-change="wiz.anOn" data-i="' + i + '"' + (f.on ? ' checked' : '') + '><span class="ank ank--' + f.kind + '">' + U.esc(f.tag) + '</span><span>' + plain(f.title) + '</span></label>' +
+          (f.on ? '<textarea class="inp" rows="3" aria-label="해석" data-input="wiz.anText" data-i="' + i + '">' + U.esc(tx) + '</textarea><label class="anf__rec"><b>권고</b><input class="inp" aria-label="권고" data-input="wiz.anRec" data-i="' + i + '" value="' + U.esc(f.rec) + '"></label>' : '') + '</div>';
+      }).join('') : '<div class="boxrow">이 기간에는 평소와 크게 다른 점이 없었습니다. 기간 개요만 들어갑니다.</div>') + '</div>';
+  }
+  function anRetext(w) {   /* 사람이 고치지 않은 요약·할 일만 고른 발견에 맞춰 다시 씀 */
+    var tx = R.analysisTexts(w.data._an); ['summary', 'plan'].forEach(function (k) { if (w.ai[k]) w.data[k] = tx[k]; });
   }
 
   /* 사진 칸: 조치 전 = 감지 스냅샷(프레임 고르기) / 조치 후 = 올리기 또는 현장에 요청 */
@@ -7192,8 +7648,8 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
     }); });
     return miss;
   }
-  function start(templateId, eventIds, step) {
-    var w = { step: step || 1, templateId: templateId || null, eventIds: eventIds || [], injured: null, data: {}, ai: {}, errors: [], line: [], external: false, reportId: null };
+  function start(templateId, eventIds, step, an) {
+    var w = { step: step || 1, templateId: templateId || null, eventIds: eventIds || [], injured: null, data: {}, ai: {}, errors: [], line: [], external: false, reportId: null, an: an || null };
     if (!templateId && w.eventIds.length) {
       var e = S.sel.event(w.eventIds[0]);
       if (R.ASK_INJURY.indexOf(e.type) < 0) w.templateId = R.recommend(e.type);
@@ -7202,10 +7658,12 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
     S.ui({ wizard: w });
   }
   function fill(w) {
-    var p = R.prefill(w.templateId, w.eventIds);
+    var p = w.templateId === 'analysis' ? R.prefillAnalysis(w.an || defaultAn()) : R.prefill(w.templateId, w.eventIds);
     w.data = p.data; w.ai = p.ai; w.errors = []; var dl = R.defaultLine(w.templateId, w.data, w.eventIds); w.line = dl.line; w.external = dl.external;
     w.owner = w.owner || ''; if (w.line[0] && w.line[0].role === '작성') w.line[0].userId = w.owner || null;   // 담당자는 사람이 직접 고름 (기본값 없음, 작성 화면 맨 위 필수 칸 — 고른 값 유지)
   }
+  /** 양식 고르기에서 기간 분석을 바로 고른 경우: 지난달 · 현장 전체 · 보통 이상 발견 */
+  function defaultAn() { var T = SC.stats, a = T.shift('month', S.get().today, -1); return { unit: 'month', anchor: a, scope: 'all', picks: null }; }
   function persist(w) {
     var rep = w.reportId ? S.sel.report(w.reportId) : { templateId: w.templateId, eventIds: w.eventIds };
     rep.templateId = w.templateId; rep.data = w.data; rep.eventIds = w.eventIds; rep.ownerId = w.owner || null;
@@ -7220,6 +7678,11 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
       var sel = S.get().ui.histSelected;
       if (!sel.length) { UI.toast('표에서 이벤트를 먼저 골라 주세요.'); return; }
       start(null, sel.slice());
+    },
+    /** v100 위험 분석 화면 [분석 보고서 만들기] — 고른 기간·범위·발견으로 바로 작성 화면 */
+    'report.analysis': function () {
+      var st = S.get(), p = st.ui.period, an = { unit: p.unit === 'day' ? 'week' : p.unit, anchor: p.anchor, scope: st.ui.anScope || 'all', picks: (st.ui.anPicks || {}).ids || null };
+      start('analysis', [], 2, an);
     },
     'report.daily': function () {
       /* 위험기록 › 기간별 통계에서 고른 날 (일별일 때) */
@@ -7300,7 +7763,19 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
       edited(d.key); S.notify();
     },
     'wiz.risk': function (d, el) { var r = W().data.risk = Object.assign({}, W().data.risk || {}); r[d.part] = el.value; edited('risk'); S.notify(); },
+    /* v100 기간 분석: 발견 넣기·빼기 · 문장 고치기 · 규칙/AI 문장 */
+    'wiz.anOn': function (d, el) { var w = W(); w.data._an.findings[+d.i].on = el.checked; anRetext(w); S.notify(); },
+    'wiz.anText': function (d, el) { W().data._an.findings[+d.i].text = el.value; refreshPreview(); },
+    'wiz.anRec': function (d, el) { var w = W(); w.data._an.findings[+d.i].rec = el.value; refreshPreview(); },
+    'wiz.anMode': function (d) {
+      var w = W(), an = w.data._an, ai = d.v === '1'; if (an.aiMode === ai) return;
+      var edited2 = an.findings.some(function (f) { return f.text != null; });
+      var go = function () { an.aiMode = ai; an.findings.forEach(function (f) { delete f.text; }); S.notify(); };
+      if (!edited2) { go(); return; }
+      UI.confirm({ title: '고친 해석 문장을 버릴까요?', msg: '문장 쓰는 방식을 바꾸면 직접 고친 해석 문장이 새 문장으로 바뀝니다.', cancel: '그대로 두기', ok: '바꾸기' }).then(function (y) { if (y) go(); });
+    },
     'wiz.aiRedo': function (d) {
+      if (W().templateId === 'analysis') { var w0 = W(), tx = R.analysisTexts(w0.data._an); if (tx[d.key] != null) { w0.data[d.key] = tx[d.key]; w0.ai[d.key] = true; S.notify(); UI.toast('고른 발견으로 다시 썼습니다.'); } return; }
       var p = R.prefill(W().templateId, W().eventIds);
       if (p.data[d.key] != null) { W().data[d.key] = p.data[d.key]; W().ai[d.key] = true; S.notify(); UI.toast('AI가 다시 썼습니다.'); }
     },

@@ -1,5 +1,5 @@
 /* =========================================================
-   report/templates.js — 보고서 양식 정의 (4종)
+   report/templates.js — 보고서 양식 정의 (5종)
    양식 하나 = 이름 + 언제 쓰나 + 칸 목록(sections → fields)
    이 정의 하나로 [입력 화면]과 [A4 문서]가 함께 그려집니다.
    → 새 양식은 여기에 객체 하나만 추가하면 됩니다. (docs/03_보고서.md)
@@ -172,6 +172,37 @@ SC.report.templates = {
       { title: '4. 특이사항과 계획', fields: [
         { key: 'notes', label: '특이사항', type: 'textarea', ai: 1 },
         { key: 'plan', label: '익일 조치 계획', type: 'textarea', ai: 1 }
+      ]}
+    ]
+  },
+
+  /* ---------------------------------------------------------- v100
+     기간 분석 보고서 — 위험기록 › 위험 분석의 "의미 있는 발견"(core/insights.js)을 골라 시작.
+     숫자·판정은 코드, 해석 문장은 규칙 문장(코드) 또는 AI 문장(선택, 숫자 대조). 발견은 작성 시점 값으로 굳혀 data._an 에 저장 */
+  analysis: {
+    id: 'analysis', code: 'AN', name: '기간 분석 보고서',
+    use: '한 주·한 달·분기·반기·한 해 동안 쌓인 감지를 묶어 추세와 문제 구역을 해석. 위험 분석 화면에서 발견을 골라 시작',
+    approvalTitle: '위 험 감 지  분 석 보 고 서',
+    sections: [
+      { title: '1. 분석 범위', fields: [
+        { key: 'period', label: '기간', type: 'text', req: 1, span: 1, ai: 1 },
+        { key: 'scope', label: '범위', type: 'text', span: 1, ai: 1 },
+        { key: 'kpi', label: '집계', type: 'computed', calc: 'anKpi' }
+      ]},
+      { title: '2. 핵심 요약', fields: [
+        { key: 'summary', label: '요약', type: 'textarea', req: 1, ai: 1 }
+      ]},
+      { title: '3. 주요 발견과 해석', fields: [
+        { key: 'findings', label: '발견', type: 'findings', wide: 1 }
+      ]},
+      { title: '4. 유형·카메라별 상위', fields: [
+        { key: 'tables', label: '상위', type: 'computed', calc: 'anTables', wide: 1 }
+      ]},
+      { title: '5. 다음 기간 중점 관리', fields: [
+        { key: 'plan', label: '할 일', type: 'textarea', ai: 1 }
+      ]},
+      { title: '6. 판정 기준', fields: [
+        { key: 'basis', label: '근거', type: 'computed', calc: 'anBasis' }
       ]}
     ]
   }

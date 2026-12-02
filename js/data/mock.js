@@ -80,7 +80,8 @@ SC.mock = {
     nearmiss:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
     corrective: { steps: [{ role: '조치 확인', pick: 'assignee', userId: 'u2' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
     accident:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: true },
-    daily:      { steps: [{ role: '승인', pick: 'fixed', userId: 'u4' }], external: false }
+    daily:      { steps: [{ role: '승인', pick: 'fixed', userId: 'u4' }], external: false },
+    analysis:   { steps: [{ role: '검토', pick: 'fixed', userId: 'u6' }, { role: '승인', pick: 'fixed', userId: 'u4' }], external: false }
   },
   /** 외부 확인(감리) — 결재란에서 "외부 확인"을 켜면 마지막 단계 */
   externalApproverId: 'u5',
@@ -213,7 +214,8 @@ SC.mock = {
    실제 서버: 하루가 끝나면 그날 감지를 한 줄로 집계해 두고(일별 집계 표),
    GET /api/stats?from=YYYY-MM-DD&to=YYYY-MM-DD 는 그 줄들을 더해 돌려줌 (docs/02 §통계).
    시안에서는 정해진 씨앗(seed)으로 매번 같은 값을 만듭니다.
-   하루 = { d, n, done, fls, ackSum, ackN, type:{유형:건수}, tf:{유형:오탐 건수}, hour:[24], cam:{카메라id:건수}, zh:{구역:[24]} }
+   하루 = { d, n, done, fls, ackSum, ackN, type:{유형:건수}, tf:{유형:오탐 건수}, hour:[24], cam:{카메라id:건수}, zh:{구역:[24]},
+          ct:{'카메라id:유형':건수(오탐 뺌)}, cf:{카메라id:오탐 건수}, za:{구역:[확인 분 합, 확인 건수]} }   ← v100 기간 분석용으로 추가
    --------------------------------------------------------- */
 SC.mock.statsDays = (function (m) {
   var seed = 20261022; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -234,14 +236,25 @@ SC.mock.statsDays = (function (m) {
     /* v76: 오탐 이유가 쌓일 때마다 매달 모델을 다시 학습 → 오탐률이 달마다 조금씩 줄어듦 (1.5배 → 0.7배). 위험 분석 "AI가 배우는 중" 카드에 보임 */
     var mi = (d.getFullYear() - 2025) * 12 + d.getMonth(), learn = Math.max(.7, 1.5 - mi * .045);
     var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var day = { d: ds, n: n, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {} };
-    for (var i = 0; i < n; i++) {
-      var t = pick(TYPES), cam = pickArr(CAMS[t]), h = +pick(HOUR.reduce(function (o, v, j) { if (v) o[j] = v; return o; }, {})), z = zoneOf[cam] || 'A';
-      day.type[t] = (day.type[t] || 0) + 1; day.hour[h]++; day.cam[cam] = (day.cam[cam] || 0) + 1;
+    var day = { d: ds, n: 0, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {} };
+    /* v100 기간 분석 시안용으로 심어 둔 패턴 (오늘 기준 며칠 전 ago) — 위험 분석 "의미 있는 발견"이 찾아내는지 확인용
+       ① 카메라 12 안전모 미착용: 최근 6개월 꾸준히 늘어남  ② A구역 카메라 9 침입: 최근 5개월 13~14시에 몰림
+       ③ 쓰러짐: 4개월 전 교육 뒤 줄어듦  ④ 카메라 13 불꽃: 2~3주 전 용접 기간에 잠깐 늘어남  ⑤ B구역: 최근 40일 확인이 늦음 */
+    var ago = Math.round((end - d) / 864e5), work = wd !== 0, list = [];
+    var hp = HOUR.reduce(function (o, v, j) { if (v) o[j] = v; return o; }, {});
+    for (var i = 0; i < n; i++) { var t0 = pick(TYPES); if (t0 === 'fall' && ago < 120 && rnd() < .7) continue; list.push([t0, pickArr(CAMS[t0]), +pick(hp)]); }
+    if (work && ago < 185) { var k1 = (185 - ago) / 185 * 2.6 * (wd === 6 ? .5 : 1), e1 = Math.floor(k1) + (rnd() < k1 % 1 ? 1 : 0); for (var a1 = 0; a1 < e1; a1++) list.push(['helmet', 12, +pick(hp)]); }
+    if (work && wd !== 6 && ago < 150 && rnd() < .85) list.push(['intrusion', 9, rnd() < .5 ? 13 : 14]);
+    if (work && ago >= 14 && ago <= 20) { var e4 = 1 + (rnd() < .5 ? 1 : 0); for (var a4 = 0; a4 < e4; a4++) list.push(['fire', 13, +pick(hp)]); }
+    list.forEach(function (x) {
+      var t = x[0], cam = x[1], h = x[2], z = zoneOf[cam] || 'A';
+      day.n++; day.type[t] = (day.type[t] || 0) + 1; day.hour[h]++; day.cam[cam] = (day.cam[cam] || 0) + 1;
       (day.zh[z] = day.zh[z] || new Array(24).fill(0))[h]++;
-      if (rnd() < FALSE[t] * learn) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; } else day.done++;
-      day.ackSum += Math.max(1, Math.round((t === 'fire' || t === 'fall' ? 2 : 4) + rnd() * 5)); day.ackN++;
-    }
+      if (rnd() < FALSE[t] * learn) { day.fls++; day.tf[t] = (day.tf[t] || 0) + 1; day.cf[cam] = (day.cf[cam] || 0) + 1; }
+      else { day.done++; day.ct[cam + ':' + t] = (day.ct[cam + ':' + t] || 0) + 1; }
+      var am = Math.max(1, Math.round((t === 'fire' || t === 'fall' ? 2 : 4) + rnd() * 5) + (z === 'B' && ago < 40 ? 7 + Math.round(rnd() * 6) : 0));
+      day.ackSum += am; day.ackN++; var za = day.za[z] = day.za[z] || [0, 0]; za[0] += am; za[1]++;
+    });
     out.push(day); d.setDate(d.getDate() + 1);
   }
   return out;

@@ -39,7 +39,7 @@ SC.screens.reports = (function () {
        작성 중 [인쇄 · PDF] [이어서 작성 →(파랑)]   ← 맨 오른쪽 = 다음에 할 일 */
   var FILT = [['', '전체'], ['draft', '작성 중'], ['done', '완성']];
   var PER = [['', '전체'], ['week', '이번 주'], ['month', '이번 달'], ['last', '지난달']];
-  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고 속보'], ['daily', '일일']];
+  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고 속보'], ['daily', '일일'], ['analysis', '기간 분석']];
   /** 기간 조건 → [from, to] (작성일 기준) */
   function perRange(st, v) {
     var t = st.today, d = new Date(t + 'T00:00:00'), f = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
@@ -135,7 +135,7 @@ SC.screens.reports = (function () {
     var st = S.get();
     /* 휴대폰: 펼친 줄을 접어도 페이지 높이가 갑자기 줄지 않게(맨 아래 근처에서 화면이 튀지 않게) 그때까지의 높이 유지 */
     root.innerHTML = '<div class="scroll"><div class="page"' + (phone() && st.ui.repMinH ? ' style="min-height:' + st.ui.repMinH + 'px"' : '') + '>' +
-      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일·기간 통계는 위험기록 › 기간별 통계)</p></div>' +
+      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일 보고서는 위험기록 › 기간별 통계, 기간 분석 보고서는 위험기록 › 위험 분석에서 시작)</p></div>' +
         (phone() ? '<span class="sp"></span>' + NEWBTN : SC.brand.mark('page')) + '</div>' +   // v93 PC: 제목 줄 오른쪽 위 = 회사 로고(위험기록·설정과 같은 자리), [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽
       reportsTab(st) + '</div></div>';
     syncCond();   // 조회 조건 판: 새로 그리지 않고 안쪽만

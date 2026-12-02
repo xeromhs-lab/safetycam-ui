@@ -65,7 +65,7 @@
     var e = w.eventIds.length ? S.sel.event(w.eventIds[0]) : null;
     var ask = e && R.ASK_INJURY.indexOf(e.type) >= 0;
     var rec = e ? R.recommend(e.type, w.injured) : null;
-    var list = ['nearmiss', 'corrective', 'accident', 'daily'];
+    var list = ['nearmiss', 'corrective', 'accident', 'daily', 'analysis'];
     return '<div class="tpl-q"><h1 class="h1" style="margin-bottom:6px">어떤 보고서를 쓸까요?</h1><p class="muted" style="margin-bottom:16px">감지 내용을 보고 맞는 양식을 추천했습니다. 다른 양식을 골라도 됩니다.</p>' +
       sourceCard(w) +   /* 담당자는 여기서 묻지 않음 — 작성 화면 맨 위 필수 칸 (먼저 고르라고 막지 않음) */
       (ask ? '<div class="tpl-ask"><b>다친 사람이 있나요?</b><div class="tpl-ask__btns">' +
@@ -124,11 +124,30 @@
           '<div class="risk__out" style="background:' + (g ? g.color : 'var(--panel2)') + ';color:' + (g ? g.ink : 'var(--mute)') + '">' + (g ? g.v + '점 · ' + g.label : '등급') + '</div></div>' +
           '<div class="risk__help">' + (g ? U.esc(g.todo) : '1~20점 · 8점 이하 허용') + (v && (v.l || v.s) ? '<br>' + [v.l && R.RISK.likelihood[+v.l - 1], v.s && R.RISK.severity[+v.s - 1]].filter(Boolean).map(function (o) { return U.esc(o[1].slice(2) + ': ' + o[2]); }).join(' / ') : '') + '</div></div>';
       case 'photo': return photoSlot(w, f);
+      case 'findings': return anField(w);
       case 'computed':
+        if (/^an/.test(f.calc)) return '<div class="' + cls + '"><span class="field__label">' + U.esc(f.label) + ' <span class="ai">자동 집계</span></span><div class="boxrow">' + (f.calc === 'anKpi' ? '기간 감지·오탐·확인 시간을 자동으로 셉니다' : f.calc === 'anTables' ? '유형별·카메라별 상위 5개 표가 들어갑니다' : '판정 기준 설명이 자동으로 들어갑니다') + '</div></div>';
         var n = (w.data._dayEventIds || []).length;
         return '<div class="' + cls + '"><span class="field__label">' + U.esc(f.label) + ' <span class="ai">자동 집계</span></span><div class="boxrow">' + (f.calc === 'kpi' ? '감지 ' + n + '건의 처리 상태를 자동으로 셉니다' : '그날 감지 ' + n + '건이 표로 들어갑니다') + '</div></div>';
     }
     return '';
+  }
+
+  /* v100 기간 분석: 발견 고르기 + 해석 문장 (규칙 문장 / AI 문장 예시) — 보고서에 넣을 것만 체크, 문장은 바로 고침 */
+  function anField(w) {
+    var an = w.data._an, plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); };
+    if (!an) return '';
+    return '<div class="field full"><span class="field__label">보고서에 넣을 발견 <span class="ai">자동 판정</span></span>' +
+      '<div class="seg anmode" role="group" aria-label="해석 문장 쓰는 방식"><button type="button" class="' + (an.aiMode ? '' : 'is-on') + '" data-action="wiz.anMode" data-v="0">규칙 문장 (코드)</button><button type="button" class="' + (an.aiMode ? 'is-on' : '') + '" data-action="wiz.anMode" data-v="1">AI 문장 (예시)</button></div>' +
+      '<p class="muted anmode__note">' + (an.aiMode ? 'AI는 코드가 계산한 숫자와 발견만 받아 문장을 풀어 씁니다. 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌립니다. (지금 문장은 예시)' : '정해진 문장 틀에 계산값을 넣어 씁니다. 같은 기록이면 언제나 같은 문장입니다.') + '</p>' +
+      (an.findings.length ? an.findings.map(function (f, i) {
+        var tx = f.text != null ? f.text : plain(an.aiMode ? f.ai : f.rule);
+        return '<div class="anf' + (f.on ? ' is-on' : '') + '"><label class="anf__h"><input type="checkbox" class="chk" data-change="wiz.anOn" data-i="' + i + '"' + (f.on ? ' checked' : '') + '><span class="ank ank--' + f.kind + '">' + U.esc(f.tag) + '</span><span>' + plain(f.title) + '</span></label>' +
+          (f.on ? '<textarea class="inp" rows="3" aria-label="해석" data-input="wiz.anText" data-i="' + i + '">' + U.esc(tx) + '</textarea><label class="anf__rec"><b>권고</b><input class="inp" aria-label="권고" data-input="wiz.anRec" data-i="' + i + '" value="' + U.esc(f.rec) + '"></label>' : '') + '</div>';
+      }).join('') : '<div class="boxrow">이 기간에는 평소와 크게 다른 점이 없었습니다. 기간 개요만 들어갑니다.</div>') + '</div>';
+  }
+  function anRetext(w) {   /* 사람이 고치지 않은 요약·할 일만 고른 발견에 맞춰 다시 씀 */
+    var tx = R.analysisTexts(w.data._an); ['summary', 'plan'].forEach(function (k) { if (w.ai[k]) w.data[k] = tx[k]; });
   }
 
   /* 사진 칸: 조치 전 = 감지 스냅샷(프레임 고르기) / 조치 후 = 올리기 또는 현장에 요청 */
@@ -234,8 +253,8 @@
     }); });
     return miss;
   }
-  function start(templateId, eventIds, step) {
-    var w = { step: step || 1, templateId: templateId || null, eventIds: eventIds || [], injured: null, data: {}, ai: {}, errors: [], line: [], external: false, reportId: null };
+  function start(templateId, eventIds, step, an) {
+    var w = { step: step || 1, templateId: templateId || null, eventIds: eventIds || [], injured: null, data: {}, ai: {}, errors: [], line: [], external: false, reportId: null, an: an || null };
     if (!templateId && w.eventIds.length) {
       var e = S.sel.event(w.eventIds[0]);
       if (R.ASK_INJURY.indexOf(e.type) < 0) w.templateId = R.recommend(e.type);
@@ -244,10 +263,12 @@
     S.ui({ wizard: w });
   }
   function fill(w) {
-    var p = R.prefill(w.templateId, w.eventIds);
+    var p = w.templateId === 'analysis' ? R.prefillAnalysis(w.an || defaultAn()) : R.prefill(w.templateId, w.eventIds);
     w.data = p.data; w.ai = p.ai; w.errors = []; var dl = R.defaultLine(w.templateId, w.data, w.eventIds); w.line = dl.line; w.external = dl.external;
     w.owner = w.owner || ''; if (w.line[0] && w.line[0].role === '작성') w.line[0].userId = w.owner || null;   // 담당자는 사람이 직접 고름 (기본값 없음, 작성 화면 맨 위 필수 칸 — 고른 값 유지)
   }
+  /** 양식 고르기에서 기간 분석을 바로 고른 경우: 지난달 · 현장 전체 · 보통 이상 발견 */
+  function defaultAn() { var T = SC.stats, a = T.shift('month', S.get().today, -1); return { unit: 'month', anchor: a, scope: 'all', picks: null }; }
   function persist(w) {
     var rep = w.reportId ? S.sel.report(w.reportId) : { templateId: w.templateId, eventIds: w.eventIds };
     rep.templateId = w.templateId; rep.data = w.data; rep.eventIds = w.eventIds; rep.ownerId = w.owner || null;
@@ -262,6 +283,11 @@
       var sel = S.get().ui.histSelected;
       if (!sel.length) { UI.toast('표에서 이벤트를 먼저 골라 주세요.'); return; }
       start(null, sel.slice());
+    },
+    /** v100 위험 분석 화면 [분석 보고서 만들기] — 고른 기간·범위·발견으로 바로 작성 화면 */
+    'report.analysis': function () {
+      var st = S.get(), p = st.ui.period, an = { unit: p.unit === 'day' ? 'week' : p.unit, anchor: p.anchor, scope: st.ui.anScope || 'all', picks: (st.ui.anPicks || {}).ids || null };
+      start('analysis', [], 2, an);
     },
     'report.daily': function () {
       /* 위험기록 › 기간별 통계에서 고른 날 (일별일 때) */
@@ -342,7 +368,19 @@
       edited(d.key); S.notify();
     },
     'wiz.risk': function (d, el) { var r = W().data.risk = Object.assign({}, W().data.risk || {}); r[d.part] = el.value; edited('risk'); S.notify(); },
+    /* v100 기간 분석: 발견 넣기·빼기 · 문장 고치기 · 규칙/AI 문장 */
+    'wiz.anOn': function (d, el) { var w = W(); w.data._an.findings[+d.i].on = el.checked; anRetext(w); S.notify(); },
+    'wiz.anText': function (d, el) { W().data._an.findings[+d.i].text = el.value; refreshPreview(); },
+    'wiz.anRec': function (d, el) { var w = W(); w.data._an.findings[+d.i].rec = el.value; refreshPreview(); },
+    'wiz.anMode': function (d) {
+      var w = W(), an = w.data._an, ai = d.v === '1'; if (an.aiMode === ai) return;
+      var edited2 = an.findings.some(function (f) { return f.text != null; });
+      var go = function () { an.aiMode = ai; an.findings.forEach(function (f) { delete f.text; }); S.notify(); };
+      if (!edited2) { go(); return; }
+      UI.confirm({ title: '고친 해석 문장을 버릴까요?', msg: '문장 쓰는 방식을 바꾸면 직접 고친 해석 문장이 새 문장으로 바뀝니다.', cancel: '그대로 두기', ok: '바꾸기' }).then(function (y) { if (y) go(); });
+    },
     'wiz.aiRedo': function (d) {
+      if (W().templateId === 'analysis') { var w0 = W(), tx = R.analysisTexts(w0.data._an); if (tx[d.key] != null) { w0.data[d.key] = tx[d.key]; w0.ai[d.key] = true; S.notify(); UI.toast('고른 발견으로 다시 썼습니다.'); } return; }
       var p = R.prefill(W().templateId, W().eventIds);
       if (p.data[d.key] != null) { W().data[d.key] = p.data[d.key]; W().ai[d.key] = true; S.notify(); UI.toast('AI가 다시 썼습니다.'); }
     },
