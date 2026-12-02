@@ -382,3 +382,6 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 .anfind__foot .sp{flex:1}
 @media (max-width:1400px){ .anl{grid-template-columns:minmax(0,1fr)} .anl__side{position:static;order:-1} }
 @media (max-width:600px){ .anc{grid-template-columns:24px minmax(0,1fr)} .anc .spark{grid-column:2;width:100%;height:48px} .an-scope{max-width:none;flex:1} }
+/* v101 학습 반영 시점 세로선 */
+.learn__mv{stroke:var(--pri);stroke-width:1.5;stroke-dasharray:3 3}
+.learn__mvt{font-size:9px;font-weight:800;fill:var(--pri)}

@@ -24,7 +24,8 @@ SC.store = (function () {
       approvalDefaults: m.approvalDefaults, externalApproverId: m.externalApproverId,
       rules: m.rules, defaultRule: m.defaultRule, defaultRuleByType: m.defaultRuleByType,
       recipients: m.recipients, recipientPool: m.recipientPool,
-      statsDays: m.statsDays,   // 지난 기록 일별 집계 (core/stats.js — GET /api/stats)
+      statsDays: m.statsDays,
+      modelVersions: m.modelVersions || [],   // v101 학습 반영 기록 (위험 분석 · 오탐 자료 카드)   // 지난 기록 일별 집계 (core/stats.js — GET /api/stats)
       trainingSamples: m.trainingSamples,   // 오탐 학습 자료 (백오피스 › AI 학습 데이터)
       escalation: m.escalation, siteMap: m.siteMap, topActions: m.topActions,   // v76: 윗사람 연락 · 현장 도면 · 자주 한 처리
       ptzPresets: m.ptzPresets, webhooks: m.webhooks,   // v82: PTZ 프리셋 · 웹훅

@@ -41,6 +41,7 @@
   });
   (m.reports || []).forEach(function (r) { if (r.createdAt) r.createdAt = addDays(r.createdAt); });
   (m.statsDays || []).forEach(function (x) { x.d = addDays(x.d); });
+  (m.modelVersions || []).forEach(function (v) { v.at = addDays(v.at); });
   (m.webhooks || []).forEach(function (w) { (w.last || []).forEach(function (l) { if (/^\d{2}:\d{2}$/.test(l.at)) l.at = hm(shiftDT(base.toISOString().slice(0, 10), l.at)); }); });
 })();
 

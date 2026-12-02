@@ -217,6 +217,12 @@ SC.mock = {
    하루 = { d, n, done, fls, ackSum, ackN, type:{유형:건수}, tf:{유형:오탐 건수}, hour:[24], cam:{카메라id:건수}, zh:{구역:[24]},
           ct:{'카메라id:유형':건수(오탐 뺌)}, cf:{카메라id:오탐 건수}, za:{구역:[확인 분 합, 확인 건수]} }   ← v100 기간 분석용으로 추가
    --------------------------------------------------------- */
+/* v101 학습 반영 기록 (모델 버전) — 실제: 백오피스 › 모델 관리에서 새 버전을 이 현장 카메라에 올릴 때 남김
+   GET /api/sites/{siteId}/model-versions → [{ ver, at:'YYYY-MM-DD', samples:학습에 쓴 오탐 장면 수 }]
+   지금은 반영한 적이 없으므로 빈 배열. 시안 주소 끝에 ?mv=1 을 붙이면 반영한 뒤 모습을 미리 봄 */
+SC.mock.MV_DEMO = /[?&]mv=1/.test(location.search) ? '2026-07-01' : null;
+SC.mock.modelVersions = SC.mock.MV_DEMO ? [{ ver: 'v2', at: SC.mock.MV_DEMO, samples: 412 }] : [];
+
 SC.mock.statsDays = (function (m) {
   var seed = 20261022; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
   var TYPES = { helmet: 30, vest: 15, ladder: 10, intrusion: 9, vehicle: 12, fire: 9, fall: 9, caught: 6 };
@@ -233,9 +239,10 @@ SC.mock.statsDays = (function (m) {
     base *= (wd === 1 ? 1.5 : 1) * (mo >= 5 && mo <= 7 ? 1.25 : mo === 0 || mo === 1 ? .8 : 1);   // 월요일·여름 많음, 한겨울 적음
     base *= 1 - Math.min(.35, (d - new Date('2025-01-01')) / 864e5 / 650 * .35);                // 교육 효과로 조금씩 줄어듦
     var n = Math.max(0, Math.round(base + (rnd() - .5) * base));
-    /* v76: 오탐 이유가 쌓일 때마다 매달 모델을 다시 학습 → 오탐률이 달마다 조금씩 줄어듦 (1.5배 → 0.7배). 위험 분석 "AI가 배우는 중" 카드에 보임 */
-    var mi = (d.getFullYear() - 2025) * 12 + d.getMonth(), learn = Math.max(.7, 1.5 - mi * .045);
+    /* v101: 예전에는 "달마다 재학습"을 흉내 내려 오탐률을 일부러 줄였음 → 없앰 (재학습이 실제로 없으므로).
+       시안 확인용 ?mv=1 일 때만 학습 반영(아래 modelVersions) 뒤 오탐률이 0.7배가 되는 모습을 보여 줌 */
     var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var learn = SC.mock.MV_DEMO && ds >= SC.mock.MV_DEMO ? .7 : 1;
     var day = { d: ds, n: 0, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {} };
     /* v100 기간 분석 시안용으로 심어 둔 패턴 (오늘 기준 며칠 전 ago) — 위험 분석 "의미 있는 발견"이 찾아내는지 확인용
        ① 카메라 12 안전모 미착용: 최근 6개월 꾸준히 늘어남  ② A구역 카메라 9 침입: 최근 5개월 13~14시에 몰림

@@ -161,30 +161,43 @@ SC.screens.history = (function () {
   function bars(r, t, maxV) { return '<div class="hbar"><span>' + U.esc(r) + '</span><span class="hbar__tr"><i style="width:' + (maxV ? t / maxV * 100 : 0) + '%"></i></span><b>' + t + '</b></div>'; }
   var TYPES = function (st) { return Object.keys(st.eventTypes); };
 
-  /* ---------- v76 AI가 배우는 중: 오탐 이유 입력이 실제로 오탐을 줄였다는 것을 숫자로 ----------
-     현장은 오탐 이유 입력을 귀찮은 일로 느낌 → "여러분이 알려 준 오탐으로 오탐률이 이만큼 줄었다"를 보여 줘서 입력할 이유를 줌.
-     모델은 달마다 다시 학습하므로 위 기간 고르기와 상관없이 늘 "최근 12개월 · 달별" (하루·한 주는 들쭉날쭉해 효과가 안 보임).
-     오탐률 = 오탐 ÷ 감지. 처음 달 → 지난달. 고객에게 "쓸수록 똑똑해지는 제품" 영업 자료로도 씀 (학습 보고서 PDF) */
+  /* ---------- v101 오탐 자료 → AI 학습 반영 (사실만) ----------
+     예전(v76) "AI가 배우는 중 — 달마다 다시 학습해 오탐이 X% 줄었습니다"는 실제 재학습이 없어 사실이 아니었음 → 고침.
+     · 반영한 모델 버전이 없으면: "오탐 자료 모으는 중" — 모은 오탐 장면 수 + 오탐률 추이(원인 말하지 않음)
+     · 버전이 있으면(store.modelVersions, 백오피스 › 모델 관리에서 이 현장에 반영 기록): "AI 학습 반영"
+       최근 버전 반영 전 3개월 vs 반영 뒤 달들(다 지난 달만) 오탐률 비교 + 그래프에 반영 시점 세로선
+     오탐률 = 오탐 ÷ 감지, 늘 최근 12개월 · 달별 (기간 고르기와 상관없음). 학습 파이프라인(VLM+YOLO) 연결 뒤 진짜 숫자가 됨 */
   function learnCard(st) {
     var by = {}, all = 0;
-    st.statsDays.forEach(function (d) { var k = d.d.slice(0, 7), m = by[k] = by[k] || { n: 0, f: 0 }; m.n += d.n; m.f += d.fls; all += d.fls; });
+    st.statsDays.forEach(function (d) { var k = d.d.slice(0, 7), m = by[k] = by[k] || { n: 0, f: 0 }; m.n += d.n; m.f += d.fls; });
     var cur = st.today.slice(0, 7), months = Object.keys(by).filter(function (k) { return k < cur && by[k].n; }).sort().slice(-12);
     if (months.length < 3) return '';
-    var rate = function (k) { return by[k].f / by[k].n * 100; }, rs = months.map(rate);
-    var first = rs[0], last = rs[rs.length - 1], down = last < first, dPct = down ? Math.round((first - last) / first * 100) : 0;
+    months.forEach(function (k) { all += by[k].f; });
+    var rate = function (k) { return by[k].f / by[k].n * 100; }, rs = months.map(rate), n = rs.length;
     var lab = function (k) { return k.slice(0, 4) + '년 ' + +k.slice(5) + '월'; }, sh = function (k) { return k.slice(2, 4) + '.' + +k.slice(5); };
-    var mx = Math.max.apply(null, rs) * 1.15, W = 260, H = 70, n = rs.length;
-    var xy = rs.map(function (v, i) { return [(i / (n - 1) * (W - 16) + 8).toFixed(1), (H - 14 - v / mx * (H - 24)).toFixed(1)]; });
-    var head = down ? '여러분이 알려 준 오탐 <b>' + all.toLocaleString() + '건</b>으로 AI를 달마다 다시 학습해, 오탐이 <b class="learn__good">' + dPct + '% 줄었습니다</b>'
-      : '여러분이 알려 준 오탐 <b>' + all.toLocaleString() + '건</b>이 다음 학습에 쓰입니다. 쌓일수록 오탐이 줄어듭니다';
-    return '<div class="card card--pad learn"><div class="learn__tx"><b class="h3 learn__t">AI가 배우는 중</b><p>' + head + '</p>' +
-        '<div class="learn__nums"><span>' + lab(months[0]) + ' <b class="num">' + first.toFixed(1) + '%</b></span><i aria-hidden="true">→</i><span>' + lab(months[n - 1]) + ' <b class="num">' + last.toFixed(1) + '%</b></span><small class="muted">오탐률 = 오탐 ÷ 감지 · 최근 12개월</small></div>' +
-        '<div class="learn__btns"><button class="btn btn--sm" type="button" data-action="nav.go" data-path="admin/training">학습 데이터 보기 →</button><button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="이번 달 학습 보고서(오탐 감소·학습 반영 건수)를 PDF로 만듭니다. 고객 보고·영업 자료용.">학습 보고서 PDF</button></div></div>' +
-      '<figure class="learn__ch"><figcaption class="muted">오탐률 · 달별</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 12개월 오탐률">' +
-        '<line x1="0" y1="' + (H - 14) + '" x2="' + W + '" y2="' + (H - 14) + '" class="learn__base"/>' +
-        '<polyline points="' + xy.map(function (p) { return p.join(','); }).join(' ') + '" class="learn__ln"/>' +
-        '<circle cx="' + xy[n - 1][0] + '" cy="' + xy[n - 1][1] + '" r="3.5" class="learn__pt"/>' +
-        '<text x="' + xy[0][0] + '" y="' + (H - 2) + '" class="learn__ax">' + sh(months[0]) + '</text><text x="' + xy[n - 1][0] + '" y="' + (H - 2) + '" text-anchor="end" class="learn__ax">' + sh(months[n - 1]) + '</text></svg></figure></div>';
+    var avg = function (ks) { var a = 0, b = 0; ks.forEach(function (k) { if (by[k]) { a += by[k].f; b += by[k].n; } }); return b ? a / b * 100 : null; };
+    var vs = (st.modelVersions || []).filter(function (v) { return v.at <= st.today; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; }), mv = vs[vs.length - 1];
+    var W = 260, H = 70, mx = Math.max.apply(null, rs) * 1.15 || 1;
+    var X = function (i) { return i / (n - 1) * (W - 16) + 8; }, xy = rs.map(function (v, i) { return [X(i).toFixed(1), (H - 14 - v / mx * (H - 24)).toFixed(1)]; });
+    var mark = '';
+    vs.forEach(function (v) { var i = months.indexOf(v.at.slice(0, 7)); if (i < 0) return; mark += '<line x1="' + X(i).toFixed(1) + '" y1="4" x2="' + X(i).toFixed(1) + '" y2="' + (H - 14) + '" class="learn__mv"/><text x="' + (X(i) + 3).toFixed(1) + '" y="11" class="learn__mvt">' + U.esc(v.ver) + '</text>'; });
+    var chart = '<figure class="learn__ch"><figcaption class="muted">오탐률 · 달별 · 최근 12개월' + (vs.length ? ' · 세로선 = 학습 반영' : '') + '</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 12개월 오탐률">' +
+      '<line x1="0" y1="' + (H - 14) + '" x2="' + W + '" y2="' + (H - 14) + '" class="learn__base"/>' + mark +
+      '<polyline points="' + xy.map(function (q) { return q.join(','); }).join(' ') + '" class="learn__ln"/><circle cx="' + xy[n - 1][0] + '" cy="' + xy[n - 1][1] + '" r="3.5" class="learn__pt"/>' +
+      '<text x="' + xy[0][0] + '" y="' + (H - 2) + '" class="learn__ax">' + sh(months[0]) + '</text><text x="' + xy[n - 1][0] + '" y="' + (H - 2) + '" text-anchor="end" class="learn__ax">' + sh(months[n - 1]) + '</text></svg></figure>';
+    var btns = '<div class="learn__btns"><button class="btn btn--sm" type="button" data-action="nav.go" data-path="admin/training">모은 오탐 자료 보기 →</button>';
+    var mvAfter = mv ? Object.keys(by).filter(function (k) { return k > mv.at.slice(0, 7) && k < cur; }).sort() : [];
+    if (!mv || !mvAfter.length) {   /* 아직 반영 없음 (또는 반영한 달이 아직 안 끝남) — 원인은 말하지 않음 */
+      return '<div class="card card--pad learn"><div class="learn__tx"><b class="h3 learn__t">오탐 자료 모으는 중</b>' +
+        '<p>여러분이 [오탐]으로 알려 준 장면 <b>' + all.toLocaleString() + '건</b>(최근 12개월)이 다음 AI 학습 자료로 모였습니다. ' + (mv ? U.esc(mv.ver) + ' 학습을 ' + U.esc(mv.at) + '에 반영했고, 그 달이 끝나면 반영 전·후 오탐률을 비교해 보여 드립니다.' : '학습이 반영되면 여기서 반영 전·후 오탐률을 비교해 보여 드립니다.') + '</p>' +
+        '<div class="learn__nums"><span>지난달 오탐률 <b class="num">' + rs[n - 1].toFixed(1) + '%</b></span><span>12개월 평균 <b class="num">' + avg(months).toFixed(1) + '%</b></span><small class="muted">오탐률 = 오탐 ÷ 감지</small></div>' +
+        btns + '</div></div>' + chart + '</div>';
+    }
+    var before = Object.keys(by).filter(function (k) { return k < mv.at.slice(0, 7); }).sort().slice(-3), b = avg(before), a = avg(mvAfter), down = b && a < b, dPct = down ? Math.round((b - a) / b * 100) : 0;
+    return '<div class="card card--pad learn"><div class="learn__tx"><b class="h3 learn__t">AI 학습 반영</b>' +
+      '<p><b>' + U.esc(mv.ver) + '</b> (' + U.esc(mv.at) + ' 반영 · 오탐 장면 <b>' + (mv.samples || 0).toLocaleString() + '건</b> 학습) ' + (down ? '뒤 오탐률이 <b class="learn__good">' + dPct + '% 줄었습니다</b>' : '뒤 오탐률은 아직 줄지 않았습니다') + '. 최근 12개월 오탐 장면 ' + all.toLocaleString() + '건은 다음 학습 자료로 모여 있습니다.</p>' +
+      '<div class="learn__nums"><span>반영 전 3개월 <b class="num">' + b.toFixed(1) + '%</b></span><i aria-hidden="true">→</i><span>반영 뒤 ' + mvAfter.length + '개월 <b class="num">' + a.toFixed(1) + '%</b></span><small class="muted">오탐률 = 오탐 ÷ 감지</small></div>' +
+      btns + '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="학습 반영 전·후 비교(모델 버전·학습 장면 수·오탐률)를 PDF로 만듭니다. 고객 보고·영업 자료용.">학습 효과 PDF</button></div></div>' + chart + '</div>';
   }
 
   /* ---------- 위험 분석: 언제·어디서 많은가 · 의미 있는 발견(v100) · AI 정확도 ----------
