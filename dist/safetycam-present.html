@@ -1431,8 +1431,16 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
   body{overflow:visible;background:#fff}
   body>*:not(.print-root){display:none!important}
   .print-root{display:block!important}
-  .paper{box-shadow:none;margin:0}
-  @page{size:A4;margin:0}
+  /* v103 여러 쪽 출력: 여백은 종이(@page)가 가짐 — 2쪽부터도 위·아래 여백이 생김 (예전: margin 0 + .paper 안쪽 여백이라 1쪽 위·마지막 쪽 아래에만 여백)
+     · 칸(줄)은 쪽 사이에서 잘리지 않음 · 구역 제목은 다음 줄과 같은 쪽에 · 특이사항 한 덩어리·사진·표 줄도 안 잘림
+     · 아래 가운데 "쪽 / 전체 쪽", 아래 왼쪽 문서번호 (paper.js R.print 가 @page 글을 넣음). 결재란은 1쪽에만 */
+  .paper{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}
+  @page{size:A4;margin:14mm 13mm 14mm;
+    @bottom-center{content:counter(page) " / " counter(pages);font:8pt "Pretendard","Malgun Gothic",sans-serif;color:#333}}
+  .paper .pt tr{break-inside:avoid;page-break-inside:avoid}
+  .paper .pt tr:has(>.sect){break-after:avoid;page-break-after:avoid}
+  .paper .anp,.paper .ankpi,.paper .antr,.paper .pimg{break-inside:avoid;page-break-inside:avoid}
+  .paper__foot{break-inside:avoid;break-before:avoid}
 }
 @media (max-width:1100px){
   .compose{grid-template-columns:1fr}
@@ -7542,8 +7550,7 @@ SC.report.analysisPlan = function (data) {
     var an = data._an; if (!an) return EMPTY;
     var on = an.findings.filter(function (f) { return f.on && f.kind !== 'down'; });
     if (!on.length) return '<div class="pre" style="min-height:0">이 기간에는 평소와 크게 다른 위험이 없었습니다.</div>';
-    return on.map(function (f, i) { return anBlock(f, an, '3-' + (i + 1) + '.'); }).join('') +
-      '<div class="anp__note">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 감지 기록에서 자동 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값 · 판정 근거는 부록</div>';
+    return on.map(function (f, i) { return anBlock(f, an, '3-' + (i + 1) + '.'); }).concat(['<div class="anp__note" style="border:0;padding:0">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 감지 기록에서 자동 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값 · 판정 근거는 부록</div>']);   // 배열 = 줄 여러 개 (rows 의 wide 칸)
   }
   /** 감지 추이 막대 (오탐 뺌) + 평소 평균 점선 */
   function anTrend(an) {
@@ -7583,7 +7590,7 @@ SC.report.analysisPlan = function (data) {
     }
     if (kind === 'anGood') {
       var g = an.findings.filter(function (f) { return f.on && f.kind === 'down'; });
-      return g.length ? g.map(function (f, i) { return anBlock(f, an, '4-' + (i + 1) + '.'); }).join('') : '<div class="pre" style="min-height:0;font-size:9pt">이번 기간에 뚜렷하게 줄어든 항목은 없습니다.</div>';
+      return g.length ? g.map(function (f, i) { return anBlock(f, an, '4-' + (i + 1) + '.'); }) : '<div class="pre" style="min-height:0;font-size:9pt">이번 기간에 뚜렷하게 줄어든 항목은 없습니다.</div>';
     }
     if (kind === 'anTables') {
       var t1 = '<table class="pt auto" style="margin:0 0 2mm"><tr><th style="width:auto">유형</th><th style="width:auto">건수</th><th style="width:auto">비중</th><th style="width:auto">평소 대비</th></tr>' +
@@ -7644,7 +7651,7 @@ SC.report.analysisPlan = function (data) {
         h += '<tr><td colspan="2" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td><td colspan="2" style="padding:4px">' + photoHtml(data[n.key], n.label) + '</td></tr>'; i += 2; continue;
       }
       if (f.type === 'photo') { h += '<tr><td colspan="4" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td></tr>'; i++; continue; }
-      if (f.wide) { h += '<tr><td colspan="4">' + value(f, data, rep) + '</td></tr>'; i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 특이사항·표)
+      if (f.wide) { [].concat(value(f, data, rep)).forEach(function (x) { h += '<tr><td colspan="4">' + x + '</td></tr>'; }); i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 특이사항·표)
       if (f.span === 1 && n && n.span === 1 && n.type !== 'photo') {
         h += '<tr><th>' + U.esc(f.label) + '</th><td>' + value(f, data, rep) + '</td><th>' + U.esc(n.label) + '</th><td>' + value(n, data, rep) + '</td></tr>'; i += 2; continue;
       }
@@ -7669,7 +7676,10 @@ SC.report.analysisPlan = function (data) {
   /** 인쇄 · PDF 저장 (브라우저 인쇄 창 → "PDF로 저장") */
   R.print = function (rep) {
     var box = document.createElement('div'); box.className = 'print-root'; box.style.display = 'none';
-    box.innerHTML = R.paper(rep); document.body.appendChild(box);
+    /* v103 여러 쪽일 때 쪽마다 아래 왼쪽에 문서번호 · 제목 (쪽 번호는 css/report.css @page) */
+    var esc = function (x) { return String(x || '').replace(/[\\"\n]/g, ' '); }, t = R.templates[rep.templateId];
+    box.innerHTML = '<style>@media print{@page{@bottom-left{content:"' + esc(rep.docNo) + (rep.docNo ? ' · ' : '') + esc((rep.data && rep.data.title) || t.name) + '";font:8pt "Pretendard","Malgun Gothic",sans-serif;color:#333}}}</style>' + R.paper(rep);
+    document.body.appendChild(box);
     setTimeout(function () { window.print(); document.body.removeChild(box); }, 50);
   };
 })();

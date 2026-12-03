@@ -114,8 +114,16 @@
   body{overflow:visible;background:#fff}
   body>*:not(.print-root){display:none!important}
   .print-root{display:block!important}
-  .paper{box-shadow:none;margin:0}
-  @page{size:A4;margin:0}
+  /* v103 여러 쪽 출력: 여백은 종이(@page)가 가짐 — 2쪽부터도 위·아래 여백이 생김 (예전: margin 0 + .paper 안쪽 여백이라 1쪽 위·마지막 쪽 아래에만 여백)
+     · 칸(줄)은 쪽 사이에서 잘리지 않음 · 구역 제목은 다음 줄과 같은 쪽에 · 특이사항 한 덩어리·사진·표 줄도 안 잘림
+     · 아래 가운데 "쪽 / 전체 쪽", 아래 왼쪽 문서번호 (paper.js R.print 가 @page 글을 넣음). 결재란은 1쪽에만 */
+  .paper{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}
+  @page{size:A4;margin:14mm 13mm 14mm;
+    @bottom-center{content:counter(page) " / " counter(pages);font:8pt "Pretendard","Malgun Gothic",sans-serif;color:#333}}
+  .paper .pt tr{break-inside:avoid;page-break-inside:avoid}
+  .paper .pt tr:has(>.sect){break-after:avoid;page-break-after:avoid}
+  .paper .anp,.paper .ankpi,.paper .antr,.paper .pimg{break-inside:avoid;page-break-inside:avoid}
+  .paper__foot{break-inside:avoid;break-before:avoid}
 }
 @media (max-width:1100px){
   .compose{grid-template-columns:1fr}
