@@ -284,7 +284,7 @@ SC.screens.admin = (function () {
     /* 삭제: 공통 확인창(빨간 제목·빨간 버튼) — 예전 줄 안 [정말 삭제] 두 번 누르기 대신 */
     'adm.deleteAsk': function (d) {
       var n = S.sel.user(d.id).name;
-      UI.confirm({ title: n + '님을 삭제할까요?', msg: '사용자 목록·담당자 고르기에서 빠집니다. 지난 기록의 이름은 남습니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.actions.run('adm.delete', d); });
+      UI.confirm({ title: n + '님을 삭제할까요?', msg: '사용자 목록·담당자 선택에서 빠집니다. 지난 기록의 이름은 남습니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.actions.run('adm.delete', d); });
     },
     'adm.delete': function (d) {
       var n = S.sel.user(d.id).name;

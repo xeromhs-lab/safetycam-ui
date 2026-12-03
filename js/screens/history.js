@@ -234,7 +234,7 @@ SC.screens.history = (function () {
     }).join('') : (A.K ? '<div class="empty" style="margin-top:10px">이 기간·범위에서는 평소와 크게 다른 점이 없습니다.<br><span class="muted">보고서는 기간 개요만으로도 만들 수 있습니다.</span></div>' : '');
     return '<div class="card card--pad anfind">' + head + body +
       '<div class="anfind__foot"><span class="muted">고른 발견 <b>' + ids.length + '</b>개</span><span class="sp"></span>' +
-        (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 고르기</button>' : '') +
+        (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 선택</button>' : '') +
         '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button></div></div>';
   }
   function analysisTab(st) {

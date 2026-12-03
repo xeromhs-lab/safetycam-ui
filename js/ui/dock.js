@@ -437,15 +437,15 @@ SC.dock = (function () {
   function workHtml(d, x) {
     var need = !x.acts.length && d.needAt;
     /* 담당자 고르기는 두지 않음 (로그인이 없어 남의 이름으로 기록될 수 있음 — 책임 소재). "누가"는 지금 이 화면을 쓰는 사람(헤더 [이름 ▾])으로 자동 기록. 보고서 작성 때 담당자를 고름 */
-    return '<div class="sec' + (need ? ' req-box' + UI.shake(d.needAt) : '') + '" id="dockActs"><div class="sec__l">한 일 <span class="req-tag">필수</span> <span class="muted" style="font-weight:600">눌러서 고르기</span></div>' +
+    return '<div class="sec' + (need ? ' req-box' + UI.shake(d.needAt) : '') + '" id="dockActs"><div class="sec__l">한 일 <span class="req-tag">필수</span> <span class="muted" style="font-weight:600">눌러서 선택</span></div>' +
         (need ? '<div class="req-msg">하나 이상 골라야 조치를 마칠 수 있어요 (보고서의 조치 내용이 됩니다)</div>' : '') +
         '<div class="pills">' + actsFor(d.type).map(function (a) { return '<button type="button" class="' + (x.acts.indexOf(a) >= 0 ? 'is-on' : '') + '" data-action="dock.act" data-v="' + a + '">' + a + '</button>'; }).join('') + '</div></div>' +
       '<div class="field"><label for="dockMemo">메모 (선택)</label><textarea id="dockMemo" class="inp" data-input="dock.memo" placeholder="현장 상황을 짧게">' + U.esc(x.memo) + '</textarea></div>' +
       photoHtml(x);
   }
   /* 조치 사진 (v63)
-     휴대폰·태블릿(손가락 화면) = 지금 이 기기로 바로: [📷 사진 찍기](카메라 바로 열림) [앨범에서 고르기](여러 장). 찍은 사진은 칸 아래 작은 그림 + ✕
-     PC = 카메라가 없으니 [내 휴대폰으로 링크](문자로 받은 링크로 현장에서 찍어 올림) + [파일에서 고르기]
+     휴대폰·태블릿(손가락 화면) = 지금 이 기기로 바로: [📷 사진 찍기](카메라 바로 열림) [앨범에서 선택](여러 장). 찍은 사진은 칸 아래 작은 그림 + ✕
+     PC = 카메라가 없으니 [내 휴대폰으로 링크](문자로 받은 링크로 현장에서 찍어 올림) + [파일에서 선택]
      올린 사진은 [조치 완료] 때 함께 기록 → 완료 증빙 · 보고서 "조치 후 사진"에 자동으로 들어감 */
   function photoHtml(x) {
     var touchUI = document.documentElement.classList.contains('is-touch');
@@ -453,8 +453,8 @@ SC.dock = (function () {
       return '<label class="btn btn--sm ' + cls + ' dock__pick"><input type="file" accept="image/*"' + (cap ? ' capture="environment"' : '') + (multi ? ' multiple' : '') + ' data-change="dock.photoAdd" hidden>' + label + '</label>';
     };
     var btns = touchUI
-      ? file('', '📷 사진 찍기', true) + file('', '🖼 앨범에서 고르기', false, true)
-      : '<button class="btn btn--sm" type="button" data-action="dock.photo">내 휴대폰으로 링크</button>' + file('', '파일에서 고르기', false, true);
+      ? file('', '📷 사진 찍기', true) + file('', '🖼 앨범에서 선택', false, true)
+      : '<button class="btn btn--sm" type="button" data-action="dock.photo">내 휴대폰으로 링크</button>' + file('', '파일에서 선택', false, true);
     var thumbs = x.photos.length ? '<div class="dock__thumbs">' + x.photos.map(function (p, i) {
       return '<span class="dock__th"><img src="' + U.esc(p.url) + '" alt="조치 사진 ' + (i + 1) + '"><button type="button" class="dock__thx" data-action="dock.photoDel" data-i="' + i + '" aria-label="사진 ' + (i + 1) + ' 빼기">✕</button></span>';
     }).join('') + '</div>' : '';

@@ -854,7 +854,7 @@ body.is-docked .demo{display:none}
    지금 보기는 보기 바꾸기에서 파랑으로, 감지 시각은 서랍 제목 줄에 있음 */
 @container (max-width:360px){ .dock__tag{display:none} }
 
-/* 조치 사진 (v63) — 휴대폰: [📷 사진 찍기][앨범에서 고르기] · PC: [내 휴대폰으로 링크][파일에서 고르기] */
+/* 조치 사진 (v63) — 휴대폰: [📷 사진 찍기][앨범에서 선택] · PC: [내 휴대폰으로 링크][파일에서 고르기] */
 .dock__photo-h{font-size:.86em;margin:-2px 0 8px}
 .dock__photo-b{display:flex;gap:6px;flex-wrap:wrap}
 .dock__photo-b .dock__pick{cursor:pointer}
@@ -4395,15 +4395,15 @@ SC.dock = (function () {
   function workHtml(d, x) {
     var need = !x.acts.length && d.needAt;
     /* 담당자 고르기는 두지 않음 (로그인이 없어 남의 이름으로 기록될 수 있음 — 책임 소재). "누가"는 지금 이 화면을 쓰는 사람(헤더 [이름 ▾])으로 자동 기록. 보고서 작성 때 담당자를 고름 */
-    return '<div class="sec' + (need ? ' req-box' + UI.shake(d.needAt) : '') + '" id="dockActs"><div class="sec__l">한 일 <span class="req-tag">필수</span> <span class="muted" style="font-weight:600">눌러서 고르기</span></div>' +
+    return '<div class="sec' + (need ? ' req-box' + UI.shake(d.needAt) : '') + '" id="dockActs"><div class="sec__l">한 일 <span class="req-tag">필수</span> <span class="muted" style="font-weight:600">눌러서 선택</span></div>' +
         (need ? '<div class="req-msg">하나 이상 골라야 조치를 마칠 수 있어요 (보고서의 조치 내용이 됩니다)</div>' : '') +
         '<div class="pills">' + actsFor(d.type).map(function (a) { return '<button type="button" class="' + (x.acts.indexOf(a) >= 0 ? 'is-on' : '') + '" data-action="dock.act" data-v="' + a + '">' + a + '</button>'; }).join('') + '</div></div>' +
       '<div class="field"><label for="dockMemo">메모 (선택)</label><textarea id="dockMemo" class="inp" data-input="dock.memo" placeholder="현장 상황을 짧게">' + U.esc(x.memo) + '</textarea></div>' +
       photoHtml(x);
   }
   /* 조치 사진 (v63)
-     휴대폰·태블릿(손가락 화면) = 지금 이 기기로 바로: [📷 사진 찍기](카메라 바로 열림) [앨범에서 고르기](여러 장). 찍은 사진은 칸 아래 작은 그림 + ✕
-     PC = 카메라가 없으니 [내 휴대폰으로 링크](문자로 받은 링크로 현장에서 찍어 올림) + [파일에서 고르기]
+     휴대폰·태블릿(손가락 화면) = 지금 이 기기로 바로: [📷 사진 찍기](카메라 바로 열림) [앨범에서 선택](여러 장). 찍은 사진은 칸 아래 작은 그림 + ✕
+     PC = 카메라가 없으니 [내 휴대폰으로 링크](문자로 받은 링크로 현장에서 찍어 올림) + [파일에서 선택]
      올린 사진은 [조치 완료] 때 함께 기록 → 완료 증빙 · 보고서 "조치 후 사진"에 자동으로 들어감 */
   function photoHtml(x) {
     var touchUI = document.documentElement.classList.contains('is-touch');
@@ -4411,8 +4411,8 @@ SC.dock = (function () {
       return '<label class="btn btn--sm ' + cls + ' dock__pick"><input type="file" accept="image/*"' + (cap ? ' capture="environment"' : '') + (multi ? ' multiple' : '') + ' data-change="dock.photoAdd" hidden>' + label + '</label>';
     };
     var btns = touchUI
-      ? file('', '📷 사진 찍기', true) + file('', '🖼 앨범에서 고르기', false, true)
-      : '<button class="btn btn--sm" type="button" data-action="dock.photo">내 휴대폰으로 링크</button>' + file('', '파일에서 고르기', false, true);
+      ? file('', '📷 사진 찍기', true) + file('', '🖼 앨범에서 선택', false, true)
+      : '<button class="btn btn--sm" type="button" data-action="dock.photo">내 휴대폰으로 링크</button>' + file('', '파일에서 선택', false, true);
     var thumbs = x.photos.length ? '<div class="dock__thumbs">' + x.photos.map(function (p, i) {
       return '<span class="dock__th"><img src="' + U.esc(p.url) + '" alt="조치 사진 ' + (i + 1) + '"><button type="button" class="dock__thx" data-action="dock.photoDel" data-i="' + i + '" aria-label="사진 ' + (i + 1) + ' 빼기">✕</button></span>';
     }).join('') + '</div>' : '';
@@ -5960,7 +5960,7 @@ SC.screens.history = (function () {
     }).join('') : (A.K ? '<div class="empty" style="margin-top:10px">이 기간·범위에서는 평소와 크게 다른 점이 없습니다.<br><span class="muted">보고서는 기간 개요만으로도 만들 수 있습니다.</span></div>' : '');
     return '<div class="card card--pad anfind">' + head + body +
       '<div class="anfind__foot"><span class="muted">고른 발견 <b>' + ids.length + '</b>개</span><span class="sp"></span>' +
-        (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 고르기</button>' : '') +
+        (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 선택</button>' : '') +
         '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button></div></div>';
   }
   function analysisTab(st) {
@@ -6862,7 +6862,7 @@ SC.screens.admin = (function () {
     /* 삭제: 공통 확인창(빨간 제목·빨간 버튼) — 예전 줄 안 [정말 삭제] 두 번 누르기 대신 */
     'adm.deleteAsk': function (d) {
       var n = S.sel.user(d.id).name;
-      UI.confirm({ title: n + '님을 삭제할까요?', msg: '사용자 목록·담당자 고르기에서 빠집니다. 지난 기록의 이름은 남습니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.actions.run('adm.delete', d); });
+      UI.confirm({ title: n + '님을 삭제할까요?', msg: '사용자 목록·담당자 선택에서 빠집니다. 지난 기록의 이름은 남습니다.', ok: '삭제', danger: true }).then(function (y) { if (y) SC.actions.run('adm.delete', d); });
     },
     'adm.delete': function (d) {
       var n = S.sel.user(d.id).name;
@@ -7249,7 +7249,7 @@ SC.report.templates = {
 
   /* ---------------------------------------------------------- v100 · v102
      기간 분석 보고서 — 한 주·한 달·분기·반기·한 해의 감지를 묶어 해석하고 다음 기간 관리로 잇는 보고서.
-     어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴) 작성 화면 1단계 "기간·발견 고르기"(wizard.js anStart)를 거침.
+     어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴) 작성 화면 1단계 "기간·발견 선택"(wizard.js anStart)를 거침.
      숫자·판정은 코드(core/insights.js), 발견·추이·핵심 숫자는 작성 시점 값으로 굳혀 data._an 에 저장.
      A4 순서 = 윗사람이 읽는 순서: 요약(결론·핵심 숫자·추이) → 지난 기간 중점 관리 결과 → 발견(대표 장면) → 개선된 점 → 상위 표 → 다음 기간 중점 관리(담당·기한) → 건의 사항 → 부록(판정 근거)
      작성 화면 입력칸은 이 정의가 아니라 wizard.js anForm (사람이 정하는 것만: 발견 · 결론 · 지난 결과 · 중점 관리 표 · 건의) */
@@ -7677,7 +7677,7 @@ SC.report.analysisPlan = function (data) {
 /* js/report/wizard.js */
 /* =========================================================
    report/wizard.js — 보고서 작성 흐름 (화면 전체를 덮는 4단계)
-     1 양식 고르기   감지 유형으로 추천 (쓰러짐 등은 "다친 사람 있나요?" 먼저 물음)
+     1 양식 선택   감지 유형으로 추천 (쓰러짐 등은 "다친 사람 있나요?" 먼저 물음)
      2 내용 확인     왼쪽 입력 / 오른쪽 A4 미리보기 (AI가 미리 채운 칸에 AI 칩)
      3 결재란        결재란에 들어갈 직위·사람 확인 (+감리 확인 칸) → 완성 · PDF
      4 완성          문서번호, [인쇄 · PDF] — 출력해서 결재란에 손으로 서명
@@ -7686,7 +7686,7 @@ SC.report.analysisPlan = function (data) {
    ========================================================= */
 (function () {
   var S = SC.store, U = SC.util, UI = SC.ui, R = SC.report;
-  var STEPS = ['양식 고르기', '내용 확인', '결재란', '완성'];
+  var STEPS = ['양식 선택', '내용 확인', '결재란', '완성'];
 
   function W() { return S.get().ui.wizard; }
   function setW(patch, silent) { var w = W(); Object.keys(patch).forEach(function (k) { w[k] = patch[k]; }); if (!silent) S.notify(); }
@@ -7700,14 +7700,14 @@ SC.report.analysisPlan = function (data) {
     var t = w.templateId ? R.templates[w.templateId] : null;
     root.innerHTML =
       '<div class="wiz__top"><b class="h2">' + (t ? t.name : '보고서 작성') + '</b>' +
-        '<ol class="wiz__steps">' + (w.templateId === 'analysis' ? ['기간·발견 고르기'].concat(STEPS.slice(1)) : STEPS).map(function (s, i) { var n = i + 1; return '<li class="' + (n < w.step ? 'is-done' : n === w.step ? 'is-cur' : '') + '"><i>' + (n < w.step ? '✓' : n) + '</i>' + s + '</li>'; }).join('') + '</ol>' +
+        '<ol class="wiz__steps">' + (w.templateId === 'analysis' ? ['기간·발견 선택'].concat(STEPS.slice(1)) : STEPS).map(function (s, i) { var n = i + 1; return '<li class="' + (n < w.step ? 'is-done' : n === w.step ? 'is-cur' : '') + '"><i>' + (n < w.step ? '✓' : n) + '</i>' + s + '</li>'; }).join('') + '</ol>' +
         '</div>' +
       '<div class="wiz__body">' + [step1, step2, step3, step4][w.step - 1](w) + '</div>' +
       (w.step === 2 || w.step === 3 ? '' : foot(w));   /* 2·3단계는 버튼 줄이 오른쪽 입력 기둥 맨 아래에 붙음 */
   }
 
   /* 버튼 줄: 누를 버튼은 전부 오른쪽 아래에 모음 (시선 한 곳) — 맨 오른쪽이 항상 "다음에 할 일"
-     새로 쓰기   2단계 [나중에 하기] [← 양식 다시 고르기] [다음: 결재란 →]
+     새로 쓰기   2단계 [나중에 하기] [← 양식 다시 선택] [다음: 결재란 →]
                 3단계 [나중에 하기] [← 내용 수정]       [완성 · PDF 만들기 →]
      수정   2단계 [취소] [저장]                    [다음: 결재란 →]       (목록의 [수정]·[이어서 작성]으로 연 경우)
                 3단계 [취소] [← 내용 수정]              [완성 · PDF 만들기 →]
@@ -7719,8 +7719,8 @@ SC.report.analysisPlan = function (data) {
     var later = edit
       ? '<button class="btn btn--lg btn--ghost" type="button" data-action="wiz.cancel">취소</button>'
       : '<button class="btn btn--lg btn--ghost" type="button" data-action="wiz.close">' + (w.step === 1 ? '닫기' : '나중에 하기') + '</button>';
-    var back = w.step === 2 ? (edit ? '<button class="btn btn--lg" type="button" data-action="wiz.save">저장</button>' : '<button class="btn btn--lg" type="button" data-action="wiz.back">' + (w.templateId === 'analysis' ? '← 기간·발견 다시 고르기' : '← 양식 다시 고르기') + '</button>')
-      : w.step === 1 && anOn1(w) && w.fromPicker ? '<button class="btn btn--lg" type="button" data-action="wiz.anBackTpl">← 다른 양식 고르기</button>'
+    var back = w.step === 2 ? (edit ? '<button class="btn btn--lg" type="button" data-action="wiz.save">저장</button>' : '<button class="btn btn--lg" type="button" data-action="wiz.back">' + (w.templateId === 'analysis' ? '← 기간·발견 다시 선택' : '← 양식 다시 선택') + '</button>')
+      : w.step === 1 && anOn1(w) && w.fromPicker ? '<button class="btn btn--lg" type="button" data-action="wiz.anBackTpl">← 다른 양식 선택</button>'
       : w.step === 3 ? '<button class="btn btn--lg" type="button" data-action="wiz.back">← 내용 수정</button>' : '';
     var next = w.step === 1 ? (anOn1(w) ? '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.next">이 내용으로 보고서 만들기 →</button>' : '')   /* 1단계: [작성] 버튼은 고른 양식 카드 안에 바로 뜸 (손이 덜 감). 기간 분석만 아래 버튼 */
       : w.step === 2 ? '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.next">다음: 결재란 →</button>'
@@ -7752,8 +7752,8 @@ SC.report.analysisPlan = function (data) {
         /* 답하면 맞는 양식으로 바로 작성 시작 (고르기 단계 건너뜀) */
         '<button type="button" class="btn btn--lg" data-action="wiz.injured" data-v="0">아니요, 다칠 뻔함 → <b>아차사고 보고서</b> 작성</button>' +
         '<button type="button" class="btn btn--lg btn--danger" data-action="wiz.injured" data-v="1">예, 다쳤어요 → <b>사고 속보</b> 작성</button></div>' +
-        '<button type="button" class="btn btn--ghost btn--sm" style="margin-top:10px" data-action="wiz.showAll">다른 양식 직접 고르기</button></div>' : '') +
-      /* 집중 규칙 E: "다친 사람이 있나요?"를 묻는 동안은 질문 하나만. 양식 카드는 [다른 양식 직접 고르기]를 눌러야 보임 */
+        '<button type="button" class="btn btn--ghost btn--sm" style="margin-top:10px" data-action="wiz.showAll">다른 양식 직접 선택</button></div>' : '') +
+      /* 집중 규칙 E: "다친 사람이 있나요?"를 묻는 동안은 질문 하나만. 양식 카드는 [다른 양식 직접 선택]를 눌러야 보임 */
       (ask && !w.showAll ? '' : '<div class="tpl-grid' + (ask ? ' flip-grow' : '') + '" data-flip="tplg">' + list.map(function (id) {
         var t = R.templates[id];
         var fields = [].concat.apply([], t.sections.map(function (s) { return s.fields; }));
@@ -7764,7 +7764,7 @@ SC.report.analysisPlan = function (data) {
           (rec === id ? '<span class="tpl__rec">추천</span>' : '') +
           '<span class="tpl__name">' + t.name + '</span><span class="tpl__use">' + t.use + '</span>' +
           '<span class="tpl__fields">' + t.sections.map(function (s) { return s.title.replace(/^\d+\.\s*/, ''); }).join(' · ') + ' — <b>' + aiN + '칸 자동 작성</b></span>' +
-          (on ? '<button type="button" class="btn btn--pri btn--lg tpl__go" data-action="' + (id === 'analysis' ? 'wiz.anPickTpl' : 'wiz.next') + '">' + (id === 'analysis' ? '기간·발견 고르기 →' : '이 양식으로 작성 →') + '</button>' : '') + '</div>';
+          (on ? '<button type="button" class="btn btn--pri btn--lg tpl__go" data-action="' + (id === 'analysis' ? 'wiz.anPickTpl' : 'wiz.next') + '">' + (id === 'analysis' ? '기간·발견 선택 →' : '이 양식으로 작성 →') + '</button>' : '') + '</div>';
       }).join('') + '</div>') + '</div>';
   }
 
@@ -7814,7 +7814,7 @@ SC.report.analysisPlan = function (data) {
   }
 
   /* ====================== v102 기간 분석 보고서 ======================
-     1단계 anStart = 기간·범위·넣을 발견 고르기 — 어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴 · 정기 보고서 줄) 이 화면을 거침
+     1단계 anStart = 기간·범위·넣을 발견 선택 — 어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴 · 정기 보고서 줄) 이 화면을 거침
      2단계 anForm  = 사람이 정하는 것만: 넣을 발견(접힘, 누르면 문장·권고 고치기) → 결론 → 지난 기간 결과 → 다음 기간 중점 관리 표 → 건의
                      기간·범위·핵심 숫자·추이·상위 표·부록은 계산값이라 입력칸 없이 종이에만 */
   var ANC = { key: '', A: null };
@@ -8036,7 +8036,7 @@ SC.report.analysisPlan = function (data) {
       if (!sel.length) { UI.toast('표에서 이벤트를 먼저 골라 주세요.'); return; }
       start(null, sel.slice());
     },
-    /** v102 [기간 분석 보고서 만들기] — 어디서 누르든 1단계 "기간·발견 고르기"부터.
+    /** v102 [기간 분석 보고서 만들기] — 어디서 누르든 1단계 "기간·발견 선택"부터.
      *  d.from: 'analysis' = 위험 분석(보던 기간·범위·고른 발견 그대로) / 'stats' = 기간별 통계(보던 기간) / d.unit+d.anchor = 정기 보고서 줄 · 그 밖 = 지난달 */
     'report.analysis': function (d) {
       var st = S.get(), p = st.ui.period, T = SC.stats, an = defaultAn();
@@ -8050,7 +8050,7 @@ SC.report.analysisPlan = function (data) {
     'report.daily': function () {
       /* 위험기록 › 기간별 통계에서 고른 날 (일별일 때) */
       var p = S.get().ui.period, dd = p && p.unit === 'day' ? p.anchor : S.get().today;
-      start('daily', S.get().events.filter(function (e) { return e.date === dd; }).map(function (e) { return e.id; }), 1);   // 양식 고르기부터 (담당자는 작성 화면에서)
+      start('daily', S.get().events.filter(function (e) { return e.date === dd; }).map(function (e) { return e.id; }), 1);   // 양식 선택부터 (담당자는 작성 화면에서)
     },
     'report.edit': function (d) {
       var r = S.sel.report(+d.id);
@@ -8069,8 +8069,8 @@ SC.report.analysisPlan = function (data) {
     'wiz.close': function () {
       var w = W();
       /* 담당자 없이 [나중에 하기]: 저장은 못 함 → 1번째 = 담당 칸 흔들기·안내, 한 번 더 = 저장하지 않고 닫기 */
-      if ((w.step === 2 || w.step === 3) && !w.owner) {   /* 공통 확인창: 고를 길(담당자 고르기)과 그만둘 길 둘 다 */
-        UI.confirm({ title: '저장하지 않고 닫을까요?', msg: '담당자가 없어 작성 중으로 저장할 수 없습니다. 담당자를 고르면 저장됩니다.', cancel: '담당자 고르기', ok: '저장 안 하고 닫기', danger: true })
+      if ((w.step === 2 || w.step === 3) && !w.owner) {   /* 공통 확인창: 고를 길(담당자 선택)과 그만둘 길 둘 다 */
+        UI.confirm({ title: '저장하지 않고 닫을까요?', msg: '담당자가 없어 작성 중으로 저장할 수 없습니다. 담당자를 고르면 저장됩니다.', cancel: '담당자 선택', ok: '저장 안 하고 닫기', danger: true })
           .then(function (y) { if (y) { S.ui({ wizard: null }); UI.toast('저장하지 않고 닫았습니다.'); } else needOwner(W(), '보고서 담당자를 골라 주세요. (작성 화면 맨 위 · 필수)'); });
         return;
       }

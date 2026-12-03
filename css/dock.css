@@ -128,7 +128,7 @@ body.is-docked .demo{display:none}
    지금 보기는 보기 바꾸기에서 파랑으로, 감지 시각은 서랍 제목 줄에 있음 */
 @container (max-width:360px){ .dock__tag{display:none} }
 
-/* 조치 사진 (v63) — 휴대폰: [📷 사진 찍기][앨범에서 고르기] · PC: [내 휴대폰으로 링크][파일에서 고르기] */
+/* 조치 사진 (v63) — 휴대폰: [📷 사진 찍기][앨범에서 선택] · PC: [내 휴대폰으로 링크][파일에서 고르기] */
 .dock__photo-h{font-size:.86em;margin:-2px 0 8px}
 .dock__photo-b{display:flex;gap:6px;flex-wrap:wrap}
 .dock__photo-b .dock__pick{cursor:pointer}
