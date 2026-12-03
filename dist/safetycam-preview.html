@@ -7672,14 +7672,63 @@ SC.report.analysisPlan = function (data) {
     '</div>';
   };
 
-  /** 인쇄 · PDF 저장 (브라우저 인쇄 창 → "PDF로 저장") */
+  /** 인쇄 · PDF 저장 (브라우저 인쇄 창 → "PDF로 저장")
+   *  v104 — 숨은 인쇄 틀(iframe)에서 인쇄
+   *  · 사파리는 화면이 서버와 연결을 열어 둔 동안(실시간 알림 EventSource · 읽는 중인 요청) window.print() 를 미룸 → 인쇄 창이 안 뜸.
+   *    틀은 자기 문서라 그 영향을 받지 않음 (크롬 · 엣지 · 사파리 같은 결과)
+   *  · 인쇄할 내용은 인쇄가 끝난 뒤 사용자가 화면을 다시 만질 때 지움 — 휴대폰은 print() 가 바로 돌아와, 곧바로 지우면 빈 종이
+   *  · 글꼴 · 사진이 다 온 뒤에 인쇄 (최대 3초)
+   *  · 틀이 아니라 이 화면이 찍히는 브라우저에서도 보고서가 나오게 이 화면에도 같은 내용을 둠(.print-root) */
+  function cleanPrint() {
+    [].forEach.call(document.querySelectorAll('body > .print-root, body > .print-frame'), function (n) { n.parentNode.removeChild(n); });
+  }
   R.print = function (rep) {
-    var box = document.createElement('div'); box.className = 'print-root'; box.style.display = 'none';
+    if (!rep) return;
+    var esc = function (x) { return String(x || '').replace(/[\\"\n\r<>]/g, ' '); }, t = R.templates[rep.templateId];
+    var name = (rep.data && rep.data.title) || (t && t.name) || '보고서';
     /* v103 여러 쪽일 때 쪽마다 아래 왼쪽에 문서번호 · 제목 (쪽 번호는 css/report.css @page) */
-    var esc = function (x) { return String(x || '').replace(/[\\"\n]/g, ' '); }, t = R.templates[rep.templateId];
-    box.innerHTML = '<style>@media print{@page{@bottom-left{content:"' + esc(rep.docNo) + (rep.docNo ? ' · ' : '') + esc((rep.data && rep.data.title) || t.name) + '";font:8pt "Pretendard","Malgun Gothic",sans-serif;color:#333}}}</style>' + R.paper(rep);
+    var foot = '<style>@media print{@page{@bottom-left{content:"' + esc(rep.docNo) + (rep.docNo ? ' · ' : '') + esc(name) + '";font:8pt "Pretendard","Malgun Gothic",sans-serif;color:#333}}}</style>';
+    var paper = R.paper(rep);
+    var css = [].map.call(document.querySelectorAll('link[rel="stylesheet"],style'), function (n) {
+      return n.tagName === 'LINK' ? '<link rel="stylesheet" href="' + U.esc(n.href) + '">' : '<style>' + n.textContent + '</style>';
+    }).join('');
+    cleanPrint();
+
+    var box = document.createElement('div'); box.className = 'print-root'; box.style.display = 'none';
+    box.innerHTML = foot + paper;
     document.body.appendChild(box);
-    setTimeout(function () { window.print(); document.body.removeChild(box); }, 50);
+
+    var f = document.createElement('iframe'); f.className = 'print-frame'; f.title = '인쇄'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;pointer-events:none';
+    document.body.appendChild(f);
+
+    var fired = false, w = null, d = null;
+    function fire() {
+      if (fired) return; fired = true;
+      try { w.focus(); w.print(); }
+      catch (e) { try { window.print(); } catch (x) { UI.toast('이 브라우저에서는 인쇄 창을 열 수 없습니다.', 'err'); } }
+      /* 인쇄 창이 닫힌 뒤 화면을 다시 만질 때 치움 (afterprint 는 휴대폰에서 너무 일찍 오기도 함) */
+      setTimeout(function () {
+        var off = function () { document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); cleanPrint(); };
+        document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true);
+      }, 1000);
+    }
+    try {
+      w = f.contentWindow; d = w.document;
+      d.open();
+      d.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="' + U.esc(document.baseURI) + '"><title>' + U.esc((rep.docNo ? rep.docNo + ' ' : '') + name) + '</title>' + css + foot + '</head><body><div class="print-root">' + paper + '</div></body></html>');
+      d.close();
+    } catch (e) { w = window; fire(); return; }
+
+    var waited = false;
+    function ready() {
+      if (waited) return; waited = true;
+      var ps = [].filter.call(d.images, function (i) { return !i.complete; }).map(function (i) { return new Promise(function (r) { i.addEventListener('load', r); i.addEventListener('error', r); }); });
+      if (d.fonts && d.fonts.ready) ps.push(d.fonts.ready);
+      Promise.race([Promise.all(ps), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () { setTimeout(fire, 50); }, fire);
+    }
+    if (d.readyState === 'complete') ready(); else w.addEventListener('load', ready);
+    setTimeout(ready, 4000);   // 글꼴 CDN 이 늦어 load 가 안 와도 인쇄는 됨
   };
 })();
 </script>
