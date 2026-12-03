@@ -351,8 +351,8 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 .wh__hint{flex-basis:100%;color:var(--mute)}
 @media (max-width:600px){ .wh .rule__row{flex-wrap:wrap} .wh .rule__tx{flex-basis:100%} }
 
-/* ---------- v100 위험 분석: 의미 있는 발견 (screens/history.js findCard · core/insights.js) ----------
-   왼쪽 = 기존 통계(열지도·정확도·학습), 오른쪽 = 발견 카드 기둥 (체크 → [분석 보고서 만들기]) */
+/* ---------- v100 위험 분석: 이 기간 특이사항 (screens/history.js findCard · core/insights.js) ----------
+   왼쪽 = 기존 통계(열지도·정확도·학습), 오른쪽 = 특이사항 카드 기둥 (체크 → [분석 보고서 만들기]) */
 .anl{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,.82fr);gap:14px;align-items:start}
 .anl__side{position:sticky;top:12px}
 .an-scope{min-height:40px;max-width:230px;font-weight:700}

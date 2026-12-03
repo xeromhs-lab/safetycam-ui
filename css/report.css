@@ -170,8 +170,8 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 .compose__prev.is-fit .paper{transform:scale(var(--fit,1));transform-origin:0 0;margin:0 calc((var(--fit,1) - 1) * var(--pw,794px)) calc((var(--fit,1) - 1) * var(--ph,1123px)) 0}
 
 /* ---------- v100 기간 분석 보고서 ---------- */
-/* 작성 화면: 발견 고르기 + 해석 문장 */
-/* 1단계: 기간·범위·넣을 발견 고르기 (wizard.js anStart) */
+/* 작성 화면: 특이사항 고르기 + 해석 문장 */
+/* 1단계: 기간·범위·넣을 특이사항 고르기 (wizard.js anStart) */
 .anst__bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .anst__bar .sp{flex:1}
 .anst__bar .pager{display:inline-flex;align-items:center;gap:4px}
@@ -185,7 +185,7 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 .anst__h .muted{font-weight:600;font-size:.85em}
 .anst .anc{background:var(--panel)}
 .anst{padding-bottom:28px}
-/* 2단계: 넣을 발견(접힘) · AI로 다듬기 · 지난 결과 · 중점 관리 표 (wizard.js anForm) */
+/* 2단계: 넣을 특이사항(접힘) · AI로 다듬기 · 지난 결과 · 중점 관리 표 (wizard.js anForm) */
 .anform__hint{font-size:.86em;margin:0 0 8px}
 .anai{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#F5F1FE;border:1px solid #DDD3FA;margin-bottom:4px}
 .anai.is-done{background:var(--st-done-wash);border-color:transparent}
@@ -217,7 +217,7 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 .anpl__d{grid-column:3}
 .anpl__add{margin-top:8px}
 @media (max-width:600px){ .anpv{grid-template-columns:minmax(0,1fr) auto} .anpv__t{grid-column:1/-1} .anst__lbl{min-width:0;flex:1} .anst__bar .seg{width:100%;display:flex} .anst__bar .seg button{flex:1;padding:0 4px} .anst__bar .pager{flex:1 0 100%;display:flex} .anst__bar .sp{display:none} .anst__bar .an-scope{flex:1 0 100%;max-width:none} .anai{flex-wrap:wrap} .anf__lab{flex-wrap:wrap} .anf__lab>span:last-child{flex-basis:100%} .anst__ex{flex-direction:column;align-items:stretch} }
-/* A4: 발견 하나 = 제목 줄 + [대표 장면 | 해석·권고 | 작은 추세선] (v102 사진 추가) */
+/* A4: 특이사항 하나 = 제목 줄 + [대표 장면 | 해석·권고 | 작은 추세선] (v102 사진 추가) */
 .paper .anp{margin:0 0 3.5mm;break-inside:avoid;page-break-inside:avoid}
 .paper .anp__t{font-weight:900;font-size:10pt;margin-bottom:1mm}
 .paper .anp__k{font-size:7.5pt;font-weight:700;border:1px solid #000;padding:0 3px;margin-left:2px;vertical-align:1px;white-space:nowrap}

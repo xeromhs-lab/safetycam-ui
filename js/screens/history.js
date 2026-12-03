@@ -200,8 +200,8 @@ SC.screens.history = (function () {
       btns + '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="학습 반영 전·후 비교(모델 버전·학습 장면 수·오탐률)를 PDF로 만듭니다. 고객 보고·영업 자료용.">학습 효과 PDF</button></div></div>' + chart + '</div>';
   }
 
-  /* ---------- 위험 분석: 언제·어디서 많은가 · 의미 있는 발견(v100) · AI 정확도 ----------
-     오른쪽 "의미 있는 발견" = core/insights.js (숫자·판정 전부 코드). 체크한 발견으로 [분석 보고서 만들기] → 기간 분석 보고서
+  /* ---------- 위험 분석: 언제·어디서 많은가 · 이 기간 특이사항(v100) · AI 정확도 ----------
+     오른쪽 "이 기간 특이사항" = core/insights.js (숫자·판정 전부 코드). 체크한 특이사항으로 [분석 보고서 만들기] → 기간 분석 보고서
      범위(현장 전체·구역·카메라)는 이 화면만. 기간은 기간별 통계와 같이 씀 */
   function anScopeSel(st) {
     var sc = st.ui.anScope || 'all';
@@ -219,10 +219,10 @@ SC.screens.history = (function () {
   }
   function findCard(st) {
     var I = SC.insights, A = anOf(st);
-    /* v102 [기간 분석 보고서 만들기]는 머리줄 오른쪽에 — 발견이 많아도 늘 보임 (예전: 목록 맨 아래라 스크롤해야 보였음) */
-    var head = '<div class="anfind__head"><span><b class="h3">의미 있는 발견</b>' + (A ? ' <span class="anf-cnt">' + A.list.length + '</span>' : '') + '<small class="muted">일시적 변동이 아닌 것만 · 강한 순 · 체크한 것이 보고서에 들어갑니다</small></span>' +
+    /* v102 [기간 분석 보고서 만들기]는 머리줄 오른쪽에 — 특이사항이 많아도 늘 보임 (예전: 목록 맨 아래라 스크롤해야 보였음) */
+    var head = '<div class="anfind__head"><span><b class="h3">이 기간 특이사항</b>' + (A ? ' <span class="anf-cnt">' + A.list.length + '</span>' : '') + '<small class="muted">일시적 변동이 아닌 것만 · 강한 순 · 체크한 것이 보고서에 들어갑니다</small></span>' +
       (A ? '<button class="btn btn--pri" type="button" data-action="report.analysis" data-from="analysis">기간 분석 보고서 만들기 →</button>' : '') + '</div>';
-    if (!A) return '<div class="card card--pad anfind">' + head + '<div class="empty" style="margin-top:10px"><b>하루 단위는 비교할 기준이 부족해 발견을 찾지 않습니다</b><p class="muted" style="margin:6px 0 10px">주 이상으로 보면 평소와 다른 점을 찾아 드립니다. 하루 정리는 일일 보고서를 쓰세요.</p><button class="btn btn--sm btn--pri" type="button" data-action="stat.unit" data-v="week">주별로 보기</button></div></div>';
+    if (!A) return '<div class="card card--pad anfind">' + head + '<div class="empty" style="margin-top:10px"><b>하루 단위는 비교할 기준이 부족해 특이사항을 찾지 않습니다</b><p class="muted" style="margin:6px 0 10px">주 이상으로 보면 평소와 다른 점을 찾아 드립니다. 하루 정리는 일일 보고서를 쓰세요.</p><button class="btn btn--sm btn--pri" type="button" data-action="stat.unit" data-v="week">주별로 보기</button></div></div>';
     var ids = st.ui.anPicks.ids;
     var body = !A.K ? '<div class="empty" style="margin-top:10px">비교할 지난 기간 기록이 없어 증가·감소는 찾지 않았습니다.</div>' : '';
     body += A.list.length ? A.list.map(function (f) {
@@ -233,9 +233,9 @@ SC.screens.history = (function () {
         '<details class="anc__why"><summary>어떻게 찾았나</summary><p>' + U.esc(I.why(f, A)) + '</p></details></span>' + (I.spark(f, 120, 56) || '<span></span>') + '</label>';
     }).join('') : (A.K ? '<div class="empty" style="margin-top:10px">이 기간·범위에서는 평소와 크게 다른 점이 없습니다.<br><span class="muted">보고서는 기간 개요만으로도 만들 수 있습니다.</span></div>' : '');
     return '<div class="card card--pad anfind">' + head + body +
-      '<div class="anfind__foot"><span class="muted">고른 발견 <b>' + ids.length + '</b>개</span><span class="sp"></span>' +
+      '<div class="anfind__foot"><span class="muted">고른 특이사항 <b>' + ids.length + '</b>건</span><span class="sp"></span>' +
         (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 선택</button>' : '') +
-        '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button></div></div>';
+        '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 특이사항으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button></div></div>';
   }
   function analysisTab(st) {
     var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to), sc = st.ui.anScope || 'all';
@@ -279,7 +279,7 @@ SC.screens.history = (function () {
   /* v102 기간별 통계
      · 감지 건수는 어디서나 "오탐 뺀 건수" (보고서·위험 분석과 같은 숫자). 오탐은 따로 적음 — 예전엔 여기만 오탐 포함이라 보고서와 10건씩 달랐음
      · 주 이상: 예전 "기간 요약 · 다음 기간 중점 관리" 글 상자(보고서와 따로 노는 두 번째 글)를 없애고 "이 기간 보고서" 카드로 —
-       이미 있으면 [열기], 없으면 주요 발견 3줄 + [기간 분석 보고서 만들기]. 일별은 일일 보고서 그대로 */
+       이미 있으면 [열기], 없으면 주요 특이사항 3줄 + [기간 분석 보고서 만들기]. 일별은 일일 보고서 그대로 */
   function periodRepCard(st, r) {
     var I = SC.insights, ex = SC.report.analysisFind(r.unit, r.from, 'all'), A = anOf(Object.assign({}, st, { ui: Object.assign({}, st.ui, { anScope: 'all' }) }), true);
     if (ex) return '<div class="card card--pad prep is-has"><b class="h3">이 기간 보고서</b> ' + UI.reportBadge(ex.status) +
@@ -288,7 +288,7 @@ SC.screens.history = (function () {
         : '<button class="btn btn--sm btn--pri" type="button" data-action="report.edit" data-id="' + ex.id + '">이어서 작성 →</button>') + '</div></div>';
     var top = A ? A.list.slice(0, 3) : [];
     return '<div class="card card--pad prep"><b class="h3">이 기간 보고서</b> <span class="badge badge--draft">아직 없음</span>' +
-      (top.length ? '<p class="muted prep__h">평소와 다른 점 ' + A.list.length + '개를 찾았습니다</p><ul class="prep__list">' + top.map(function (f) { return '<li><span class="ank ank--' + f.kind + '">' + I.KIND[f.kind] + '</span><span>' + I.title(f, A) + '</span></li>'; }).join('') + '</ul>'
+      (top.length ? '<p class="muted prep__h">특이사항 ' + A.list.length + '건을 찾았습니다</p><ul class="prep__list">' + top.map(function (f) { return '<li><span class="ank ank--' + f.kind + '">' + I.KIND[f.kind] + '</span><span>' + I.title(f, A) + '</span></li>'; }).join('') + '</ul>'
         : '<p class="muted prep__h">평소와 크게 다른 점은 없습니다. 기간 개요만으로도 보고서를 만들 수 있습니다.</p>') +
       '<div class="prep__btns"><button class="btn btn--sm btn--ghost" type="button" data-action="nav.go" data-path="history/analysis">위험 분석에서 자세히</button><button class="btn btn--sm btn--pri" type="button" data-action="report.analysis" data-from="stats">기간 분석 보고서 만들기 →</button></div></div>';
   }
@@ -363,7 +363,7 @@ SC.screens.history = (function () {
     'stat.unit': function (d) { var p = S.get().ui.period; p.unit = d.v; S.notify(); },
     'stat.move': function (d) { var p = S.get().ui.period, T = SC.stats; if (+d.d > 0 ? !T.canNext(p.unit, p.anchor) : !T.canPrev(p.unit, p.anchor)) return; p.anchor = T.shift(p.unit, p.anchor, +d.d); if (p.anchor > S.get().today) p.anchor = S.get().today; S.notify(); },
     'stat.today': function () { S.get().ui.period.anchor = S.get().today; S.notify(); },
-    /* v100 위험 분석: 범위 · 발견 고르기 */
+    /* v100 위험 분석: 범위 · 특이사항 고르기 */
     'an.scope': function (d, el) { S.get().ui.anScope = el.value; S.notify(); },
     'an.pick': function (d, el) { var p = S.get().ui.anPicks, i = p.ids.indexOf(d.id); if (el.checked && i < 0) p.ids.push(d.id); if (!el.checked && i >= 0) p.ids.splice(i, 1); S.notify(); },
     'an.all': function () { var A = AN.A; if (A) S.get().ui.anPicks.ids = A.list.map(function (f) { return f.id; }); S.notify(); }

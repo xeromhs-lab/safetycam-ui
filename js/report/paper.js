@@ -128,8 +128,8 @@
     }
     if (kind === 'anBasis') {
       var on = an.findings.filter(function (f) { return f.on; });
-      return '<div class="pre" style="min-height:0;font-size:8.5pt">모든 숫자는 감지 기록에서 계산한 값이며 감지 건수는 오탐을 뺀 것입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 발견은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>' +
-        (on.length ? '<table class="pt auto" style="margin:1mm 0 0;font-size:8.5pt"><tr><th style="width:auto">발견</th><th style="width:auto">근거</th></tr>' + on.map(function (f) { return '<tr><td style="font-size:8.5pt">' + f.title.replace(/<[^>]+>/g, '') + '</td><td style="font-size:8.5pt">' + U.esc(f.basis || '') + '</td></tr>'; }).join('') + '</table>' : '');
+      return '<div class="pre" style="min-height:0;font-size:8.5pt">모든 숫자는 감지 기록에서 계산한 값이며 감지 건수는 오탐을 뺀 것입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 특이사항은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>' +
+        (on.length ? '<table class="pt auto" style="margin:1mm 0 0;font-size:8.5pt"><tr><th style="width:auto">특이사항</th><th style="width:auto">근거</th></tr>' + on.map(function (f) { return '<tr><td style="font-size:8.5pt">' + f.title.replace(/<[^>]+>/g, '') + '</td><td style="font-size:8.5pt">' + U.esc(f.basis || '') + '</td></tr>'; }).join('') + '</table>' : '');
     }
     return EMPTY;
   }
@@ -171,7 +171,7 @@
         h += '<tr><td colspan="2" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td><td colspan="2" style="padding:4px">' + photoHtml(data[n.key], n.label) + '</td></tr>'; i += 2; continue;
       }
       if (f.type === 'photo') { h += '<tr><td colspan="4" style="padding:4px">' + photoHtml(data[f.key], f.label) + '</td></tr>'; i++; continue; }
-      if (f.wide) { h += '<tr><td colspan="4">' + value(f, data, rep) + '</td></tr>'; i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 발견·표)
+      if (f.wide) { h += '<tr><td colspan="4">' + value(f, data, rep) + '</td></tr>'; i++; continue; }   // v100 칸 이름 없이 한 줄 전체 (분석 보고서 특이사항·표)
       if (f.span === 1 && n && n.span === 1 && n.type !== 'photo') {
         h += '<tr><th>' + U.esc(f.label) + '</th><td>' + value(f, data, rep) + '</td><th>' + U.esc(n.label) + '</th><td>' + value(n, data, rep) + '</td></tr>'; i += 2; continue;
       }

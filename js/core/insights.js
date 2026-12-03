@@ -1,13 +1,13 @@
 /* =========================================================
-   core/insights.js — 기간 분석: "의미 있는 발견" 찾기 + 해석 문장 (v100)
-   위험기록 › 위험 분석 화면의 발견 카드와 "기간 분석 보고서"(report/templates.js analysis)가 같이 씀.
+   core/insights.js — 기간 분석: "이 기간 특이사항" 찾기 + 해석 문장 (v100)
+   위험기록 › 위험 분석 화면의 특이사항 카드와 "기간 분석 보고서"(report/templates.js analysis)가 같이 씀.
 
    원칙: 숫자와 판정은 전부 코드. 같은 기록이면 언제나 같은 결과 (보고서는 결재를 거치는 공식 문서)
      · 평소 = 직전 3개 기간 평균 (진행 중인 기간은 지난 날 비율만큼 줄여 비교)
      · 증가·감소 = 포아송 검정, 추세 = 최근 6개 기간 포아송 추세 검정
      · 여러 항목을 한꺼번에 보면 우연히 걸리는 게 생기므로 검사 수만큼 기준을 높임 (Benjamini-Hochberg 5%)
      · 몰림(카메라 비중) · 시간대(2시간 창) · 확인 늦음(구역 평균) · 오탐 많음(카메라)
-   AI 문장(선택): 발견 목록(숫자 포함)만 AI에 보내 문장으로 받고, 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌림.
+   AI 문장(선택): 특이사항 목록(숫자 포함)만 AI에 보내 문장으로 받고, 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌림.
      실제: POST /api/insights/phrase { findings } → { texts } . 시안은 para(f, true) 가 그 결과 예시.
    데이터: core/stats.js sum() 의 ct(카메라×유형, 오탐 뺌) · cf(카메라별 오탐) · za(구역별 확인 시간) · zh(구역×시간)
    ========================================================= */
@@ -217,7 +217,7 @@ SC.insights = (function () {
       '<text x="' + X(0) + '" y="' + (h - 2) + '">' + s[0].l + '</text><text x="' + X(N - 1) + '" y="' + (h - 2) + '" text-anchor="end">' + s[N - 1].l + '</text></svg>';
   }
   /* ---------- v102 보고서용: 비교값 · 대표 장면 · 추이 · 판정 근거 ---------- */
-  /** 발견을 한 숫자로 (다음 보고서의 "지난 기간 중점 관리 결과"에서 전·후 비교). row = { kind, k, h } */
+  /** 특이사항을 한 숫자로 (다음 보고서의 "지난 기간 중점 관리 결과"에서 전·후 비교). row = { kind, k, h } */
   function measure(A, row) {
     var C = A.C, p = String(row.k || '').split(':'), h;
     if (!row.k) return null;
@@ -238,7 +238,7 @@ SC.insights = (function () {
       return o;
     });
   }
-  /** 대표 장면: 발견이 가리키는 카메라·유형. 실제: 그 기간 그 카메라·유형의 가장 최근 감지 장면(snapshotUrl) */
+  /** 대표 장면: 특이사항이 가리키는 카메라·유형. 실제: 그 기간 그 카메라·유형의 가장 최근 감지 장면(snapshotUrl) */
   function photoOf(f, A) {
     if (f.kind === 'time' || f.kind === 'slow' || f.kind === 'fls' || f.kind === 'down') return null;
     var p = f.k.split(':'), type = keyType(f.k), C = A.C, c = null, best = 0, types = Object.keys(S.get().eventTypes);
@@ -293,7 +293,7 @@ SC.insights = (function () {
       types: types.slice(0, 5).map(function (x) { var l = A.lam('t:' + x[0]); return { name: tn(x[0]), n: x[1], share: pct(x[1], C.real), vs: A.K && l ? Math.round((x[1] - l) / l * 100) : null }; }),
       cams: cams,
       findings: A.list.map(function (f) {
-        return { id: f.id, kind: f.kind, k: f.k, h: f.h, tag: KIND[f.kind], s: f.s, src: '감지 통계',   // src: 나중에 '현장 상황 판단(VLM)' 발견도 같은 모양으로 이 목록에
+        return { id: f.id, kind: f.kind, k: f.k, h: f.h, tag: KIND[f.kind], s: f.s, src: '감지 통계',   // src: 나중에 '현장 상황 판단(VLM)' 특이사항도 같은 모양으로 이 목록에
           title: title(f, A), rule: para(f, A, false), ai: para(f, A, true), rec: rec(f), spark: spark(f, 170, 66),
           base: measure(A, { kind: f.kind, k: f.k, h: f.h }), photo: photoOf(f, A), basis: basis(f, A), on: picks.indexOf(f.id) >= 0 };
       })

@@ -129,7 +129,7 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
 
 /* ---------------------------------------------------------
    v100 · v102 기간 분석 보고서 채우기 — core/insights.js 결과를 굳혀 data._an 에 넣음
-   q = { unit, anchor, scope, picks:[발견 id] | null(보통 이상 자동) }
+   q = { unit, anchor, scope, picks:[특이사항 id] | null(보통 이상 자동) }
    data = { _an(굳힌 분석), title, summary(결론), planRows[{text, ownerId, due, kind, k, h, base}], ask(건의), prevResult }
    --------------------------------------------------------- */
 SC.report.prefillAnalysis = function (q) {
@@ -151,7 +151,7 @@ SC.report.analysisPrev = function (A) {
   if (!rep || rep.status !== 'done' || !(rep.data.planRows || []).length) return null;
   return { label: rep.data._an.label, docNo: rep.docNo || '', rows: SC.insights.followUp(A, rep.data.planRows) };
 };
-/** 결론 — 첫 줄 = 전체 숫자, 다음 = 고른 발견(나쁜 것 먼저, 개선은 한 줄), 지난 기간 결과 한 줄 */
+/** 결론 — 첫 줄 = 전체 숫자, 다음 = 고른 특이사항(나쁜 것 먼저, 개선은 한 줄), 지난 기간 결과 한 줄 */
 SC.report.analysisSummary = function (data) {
   var an = data._an, k = an.kpi, plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); }, on = an.findings.filter(function (f) { return f.on; });
   var chg = k.prev ? Math.round((k.n - k.prev) / k.prev * 100) : 0;
@@ -163,7 +163,7 @@ SC.report.analysisSummary = function (data) {
   var pr = data.prevResult; if (pr) { var g = pr.rows.filter(function (r) { return r.verdict === '개선' || r.verdict === '유지' || r.verdict === '완료'; }).length; out.push('지난 기간 중점 관리 ' + pr.rows.length + '건 중 ' + g + '건 개선·유지.'); }
   return out.map(function (x) { return '· ' + x; }).join('\n');
 };
-/** 다음 기간 중점 관리 표 — 고른 발견의 권고가 한 줄씩 (담당·기한은 사람이). 다음 보고서가 kind·k·base 로 결과를 자동 비교 */
+/** 다음 기간 중점 관리 표 — 고른 특이사항의 권고가 한 줄씩 (담당·기한은 사람이). 다음 보고서가 kind·k·base 로 결과를 자동 비교 */
 SC.report.analysisPlan = function (data) {
   var an = data._an, on = an.findings.filter(function (f) { return f.on; }), due = an.to ? SC.insights.rangeOf(an.unit, SC.stats.shift(an.unit, an.from, 1)).to : '';
   var rows = on.filter(function (f) { return f.kind !== 'down'; }).slice(0, 5).concat(on.filter(function (f) { return f.kind === 'down'; }).slice(0, 1))

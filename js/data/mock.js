@@ -244,7 +244,7 @@ SC.mock.statsDays = (function (m) {
     var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var learn = SC.mock.MV_DEMO && ds >= SC.mock.MV_DEMO ? .7 : 1;
     var day = { d: ds, n: 0, done: 0, fls: 0, ackSum: 0, ackN: 0, type: {}, tf: {}, hour: new Array(24).fill(0), cam: {}, zh: {}, ct: {}, cf: {}, za: {} };
-    /* v100 기간 분석 시안용으로 심어 둔 패턴 (오늘 기준 며칠 전 ago) — 위험 분석 "의미 있는 발견"이 찾아내는지 확인용
+    /* v100 기간 분석 시안용으로 심어 둔 패턴 (오늘 기준 며칠 전 ago) — 위험 분석 "이 기간 특이사항"이 찾아내는지 확인용
        ① 카메라 12 안전모 미착용: 최근 6개월 꾸준히 늘어남  ② A구역 카메라 9 침입: 최근 5개월 13~14시에 몰림
        ③ 쓰러짐: 4개월 전 교육 뒤 줄어듦  ④ 카메라 13 불꽃: 2~3주 전 용접 기간에 잠깐 늘어남  ⑤ B구역: 최근 40일 확인이 늦음 */
     var ago = Math.round((end - d) / 864e5), work = wd !== 0, list = [];
