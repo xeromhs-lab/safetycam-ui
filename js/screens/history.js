@@ -210,16 +210,18 @@ SC.screens.history = (function () {
       st.cameras.map(function (c) { return '<option value="c:' + c.id + '"' + (sc === 'c:' + c.id ? ' selected' : '') + '>' + U.esc(c.name) + ' (' + U.esc(S.sel.zoneName(c.zone)) + ')</option>'; }).join('') + '</select>';
   }
   var AN = { key: '', A: null };   // 같은 기간·범위면 다시 계산하지 않음
-  function anOf(st) {
+  function anOf(st, peek) {
     var p = st.ui.period, sc = st.ui.anScope || 'all', key = p.unit + '|' + p.anchor + '|' + sc + '|' + st.today + '|' + st.events.length;
     if (p.unit === 'day') return null;
     if (AN.key !== key) { AN.key = key; AN.A = SC.insights.analyze(p.unit, p.anchor, sc); }
-    var pk = st.ui.anPicks; if (!pk || pk.key !== p.unit + '|' + p.anchor + '|' + sc) st.ui.anPicks = { key: p.unit + '|' + p.anchor + '|' + sc, ids: AN.A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; }) };
+    if (!peek) { var pk = st.ui.anPicks; if (!pk || pk.key !== p.unit + '|' + p.anchor + '|' + sc) st.ui.anPicks = { key: p.unit + '|' + p.anchor + '|' + sc, ids: AN.A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; }) }; }
     return AN.A;
   }
   function findCard(st) {
     var I = SC.insights, A = anOf(st);
-    var head = '<div class="toolrow" style="margin-bottom:4px"><b class="h3">의미 있는 발견</b>' + (A ? '<span class="anf-cnt">' + A.list.length + '</span>' : '') + '<span class="sp"></span><span class="muted" style="font-size:.86em">우연으로 보기 어려운 것만 · 강한 순</span></div>';
+    /* v102 [기간 분석 보고서 만들기]는 머리줄 오른쪽에 — 발견이 많아도 늘 보임 (예전: 목록 맨 아래라 스크롤해야 보였음) */
+    var head = '<div class="anfind__head"><span><b class="h3">의미 있는 발견</b>' + (A ? ' <span class="anf-cnt">' + A.list.length + '</span>' : '') + '<small class="muted">일시적 변동이 아닌 것만 · 강한 순 · 체크한 것이 보고서에 들어갑니다</small></span>' +
+      (A ? '<button class="btn btn--pri" type="button" data-action="report.analysis" data-from="analysis">기간 분석 보고서 만들기 →</button>' : '') + '</div>';
     if (!A) return '<div class="card card--pad anfind">' + head + '<div class="empty" style="margin-top:10px"><b>하루 단위는 비교할 기준이 부족해 발견을 찾지 않습니다</b><p class="muted" style="margin:6px 0 10px">주 이상으로 보면 평소와 다른 점을 찾아 드립니다. 하루 정리는 일일 보고서를 쓰세요.</p><button class="btn btn--sm btn--pri" type="button" data-action="stat.unit" data-v="week">주별로 보기</button></div></div>';
     var ids = st.ui.anPicks.ids;
     var body = !A.K ? '<div class="empty" style="margin-top:10px">비교할 지난 기간 기록이 없어 증가·감소는 찾지 않았습니다.</div>' : '';
@@ -233,8 +235,7 @@ SC.screens.history = (function () {
     return '<div class="card card--pad anfind">' + head + body +
       '<div class="anfind__foot"><span class="muted">고른 발견 <b>' + ids.length + '</b>개</span><span class="sp"></span>' +
         (A.list.length ? '<button class="btn btn--sm btn--ghost" type="button" data-action="an.all">모두 고르기</button>' : '') +
-        '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button>' +
-        '<button class="btn btn--pri" type="button" data-action="report.analysis">분석 보고서 만들기 →</button></div></div>';
+        '<button class="btn btn--sm" type="button" data-action="ui.toast" data-msg="고른 발견으로 안전톡 TBM 주제를 만듭니다. (안전톡 연동)">TBM 주제로</button></div></div>';
   }
   function analysisTab(st) {
     var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to), sc = st.ui.anScope || 'all';
@@ -253,7 +254,7 @@ SC.screens.history = (function () {
     return periodBar(st, anScopeSel(st)) +
       (t.n ? '' : '<div class="empty" style="margin-bottom:14px"><b>이 기간에는 감지가 없습니다</b></div>') +
       '<div class="anl"><div class="anl__main">' +
-        '<div class="card card--pad" style="margin-bottom:14px"><div class="toolrow" style="margin-bottom:10px"><b class="h3">언제, 어디서 위험이 많은가</b><span class="sp"></span><span class="muted">구역 × 시간대 · 감지 ' + t.n + '건' + (zsel ? ' · ' + U.esc(S.sel.zoneName(zsel)) : '') + ' · TBM·안전교육 주제 정할 때 쓰세요</span></div>' +
+        '<div class="card card--pad" style="margin-bottom:14px"><div class="toolrow" style="margin-bottom:10px"><b class="h3">언제, 어디서 위험이 많은가</b><span class="sp"></span><span class="muted">구역 × 시간대' + (zsel ? ' · ' + U.esc(S.sel.zoneName(zsel)) : '') + ' · TBM·안전교육 주제 정할 때 쓰세요</span></div>' +
           '<div class="heat" style="grid-template-columns:90px repeat(' + HRS.length + ',minmax(0,1fr))">' + hm + '</div></div>' +
         '<div class="card card--pad" style="margin-bottom:14px"><b class="h3" style="display:block;margin-bottom:10px">AI 정확도 <span class="muted" style="font-weight:600;font-size:.8em">오탐 피드백 반영 · (감지 − 오탐) ÷ 감지</span></b>' +
           acc.map(function (a) { return '<div class="hbar' + (a[2] ? ' hbar--low' : '') + '"><span>' + U.esc(a[0]) + '</span><span class="hbar__tr"><i style="width:' + a[1] + '%"></i></span><b>' + a[1] + '%' + (a[2] ? ' ⚠' : '') + '</b></div>'; }).join('') +
@@ -275,26 +276,45 @@ SC.screens.history = (function () {
       '\n' + (types.length > 2 ? '3) ' : '') + 'TBM 주제: ' + ((P.of(types[0]).education || [])[0] || '감지 사례 공유');
     return { notes: notes, plan: plan };
   }
+  /* v102 기간별 통계
+     · 감지 건수는 어디서나 "오탐 뺀 건수" (보고서·위험 분석과 같은 숫자). 오탐은 따로 적음 — 예전엔 여기만 오탐 포함이라 보고서와 10건씩 달랐음
+     · 주 이상: 예전 "기간 요약 · 다음 기간 중점 관리" 글 상자(보고서와 따로 노는 두 번째 글)를 없애고 "이 기간 보고서" 카드로 —
+       이미 있으면 [열기], 없으면 주요 발견 3줄 + [기간 분석 보고서 만들기]. 일별은 일일 보고서 그대로 */
+  function periodRepCard(st, r) {
+    var I = SC.insights, ex = SC.report.analysisFind(r.unit, r.from, 'all'), A = anOf(Object.assign({}, st, { ui: Object.assign({}, st.ui, { anScope: 'all' }) }), true);
+    if (ex) return '<div class="card card--pad prep is-has"><b class="h3">이 기간 보고서</b> ' + UI.reportBadge(ex.status) +
+      '<p class="prep__t">' + U.esc(ex.data.title || '기간 분석 보고서') + '<small class="muted">' + (ex.docNo ? U.esc(ex.docNo) + ' · ' : '') + '작성 ' + U.esc(ex.createdAt || '') + '</small></p>' +
+      '<div class="prep__btns">' + (ex.status === 'done' ? '<button class="btn btn--sm" type="button" data-action="report.print" data-id="' + ex.id + '">인쇄 · PDF</button><button class="btn btn--sm btn--pri" type="button" data-action="rep.open" data-id="' + ex.id + '">보고서 열기 →</button>'
+        : '<button class="btn btn--sm btn--pri" type="button" data-action="report.edit" data-id="' + ex.id + '">이어서 작성 →</button>') + '</div></div>';
+    var top = A ? A.list.slice(0, 3) : [];
+    return '<div class="card card--pad prep"><b class="h3">이 기간 보고서</b> <span class="badge badge--draft">아직 없음</span>' +
+      (top.length ? '<p class="muted prep__h">평소와 다른 점 ' + A.list.length + '개를 찾았습니다</p><ul class="prep__list">' + top.map(function (f) { return '<li><span class="ank ank--' + f.kind + '">' + I.KIND[f.kind] + '</span><span>' + I.title(f, A) + '</span></li>'; }).join('') + '</ul>'
+        : '<p class="muted prep__h">평소와 크게 다른 점은 없습니다. 기간 개요만으로도 보고서를 만들 수 있습니다.</p>') +
+      '<div class="prep__btns"><button class="btn btn--sm btn--ghost" type="button" data-action="nav.go" data-path="history/analysis">위험 분석에서 자세히</button><button class="btn btn--sm btn--pri" type="button" data-action="report.analysis" data-from="stats">기간 분석 보고서 만들기 →</button></div></div>';
+  }
   function statsTab(st) {
     var p = st.ui.period, r = SC.stats.range(p.unit, p.anchor), t = SC.stats.sum(r.from, r.to);
-    var pr = SC.stats.prev(r), pv = SC.stats.sum(pr.from, pr.to), s = SC.stats.series(r);
+    var pr = SC.stats.prev(r), pv = SC.stats.sum(pr.from, pr.to), isDay = r.unit === 'day';
+    var real = t.n - t.fls, pReal = pv.n - pv.fls;
+    /* 막대·유형·카메라 모두 오탐 뺀 건수. (일별 시간대 막대만 서버 집계에 시간대별 오탐이 없어 전체 — 제목에 적음) */
+    var s = SC.stats.series(r, true);
     var mx = Math.max.apply(null, s.map(function (x) { return x.v; }).concat([1]));
-    var types = TYPES(st).map(function (k) { return [S.sel.typeName(k), t.type[k] || 0]; });
+    var types = TYPES(st).map(function (k) { return [S.sel.typeName(k), (t.type[k] || 0) - (t.tf[k] || 0)]; });
     var tmax = Math.max.apply(null, types.map(function (x) { return x[1]; }).concat([1]));
-    var cams = Object.keys(t.cam).sort(function (a, b) { return t.cam[b] - t.cam[a]; }).slice(0, 8).map(function (id) { var c = S.sel.camera(+id); return [S.sel.zoneName(c.zone).replace('구역', '') + ' · ' + c.name, t.cam[id]]; });
-    var cmax = cams.length ? cams[0][1] : 1;
-    var sm = summary(st, r, t), isDay = r.unit === 'day';
+    var cn = function (id) { return (t.cam[id] || 0) - ((t.cf || {})[id] || 0); };
+    var cams = Object.keys(t.cam).sort(function (a, b) { return cn(b) - cn(a); }).slice(0, 8).map(function (id) { var c = S.sel.camera(+id); return [S.sel.zoneName(c.zone).replace('구역', '') + ' · ' + c.name, cn(id)]; });
+    var cmax = cams.length ? Math.max(cams[0][1], 1) : 1;
+    var sm = summary(st, r, t);
     var diff = function (a, b) { var d = a - b; return r.short + ' ' + b + (d ? ' (' + (d > 0 ? '+' : '') + d + ')' : ' (같음)'); };
-    var right = (isDay ? '<span class="muted">매일 18:00 자동 작성</span><button class="sw is-on" type="button" data-action="ui.switch" aria-label="자동 작성"></button>' : '') +
-      '<button class="btn btn--sm btn--pri" type="button" data-action="' + (isDay ? 'report.daily' : 'report.analysis') + '">' + (isDay ? '일일 보고서 A4 · PDF' : '기간 분석 보고서 작성') + '</button>';   // v100 기간 = 위험 분석의 발견으로 쓰는 분석 보고서
+    var right = isDay ? '<span class="muted">매일 18:00 자동 작성</span><button class="sw is-on" type="button" data-action="ui.switch" aria-label="자동 작성"></button><button class="btn btn--sm btn--pri" type="button" data-action="report.daily">일일 보고서 A4 · PDF</button>' : '';
     var title = r.unit === 'day' ? '시간대별 감지' : r.unit === 'week' ? '요일별 감지' : r.unit === 'month' ? '날짜별 감지' : '월별 감지';
     return periodBar(st, right) +
-      '<div class="kpis"><div class="kpi"><small>총 감지</small><b class="num">' + t.n + '<em>건</em></b><div class="d">' + diff(t.n, pv.n) + '건</div></div>' +
-        '<div class="kpi"><small>조치 완료</small><b class="num" style="color:var(--st-done-ink)">' + t.done + '<em>건</em></b><div class="d">완료율 ' + pct(t.done, t.n) + '%</div></div>' +
-        '<div class="kpi"><small>미조치</small><b class="num"' + (t.open ? ' style="color:var(--st-open-ink)"' : '') + '>' + t.open + '<em>건</em></b><div class="d">오탐 ' + t.fls + '건 별도</div></div>' +
+      '<div class="kpis"><div class="kpi"><small>감지 (오탐 뺌)</small><b class="num">' + real + '<em>건</em></b><div class="d">' + diff(real, pReal) + '건</div></div>' +
+        '<div class="kpi"><small>조치 완료</small><b class="num" style="color:var(--st-done-ink)">' + t.done + '<em>건</em></b><div class="d">완료율 ' + pct(t.done, real) + '%</div></div>' +
+        '<div class="kpi"><small>남은 미조치</small><b class="num"' + (t.open ? ' style="color:var(--st-open-ink)"' : '') + '>' + t.open + '<em>건</em></b><div class="d">오탐 ' + t.fls + '건 별도</div></div>' +
         '<div class="kpi"><small>평균 확인 시간</small><b class="num">' + t.ackAvg + '<em>분</em></b><div class="d">목표 5분 이내' + (pv.ackN ? ' · ' + r.short + ' ' + pv.ackAvg + '분' : '') + '</div></div></div>' +
       '<div class="daily"><div style="display:flex;flex-direction:column;gap:14px">' +
-        '<div class="card card--pad"><div class="cardh"><b class="h3">' + title + '</b><span class="muted">진한 막대 = 가장 많은 ' + (r.unit === 'day' ? '시간' : r.unit === 'week' || r.unit === 'month' ? '날' : '달') + '</span></div>' +
+        '<div class="card card--pad"><div class="cardh"><b class="h3">' + title + (isDay ? ' <small class="muted" style="font-weight:600">오탐 포함</small>' : '') + '</b><span class="muted">진한 막대 = 가장 많은 ' + (r.unit === 'day' ? '시간' : r.unit === 'week' || r.unit === 'month' ? '날' : '달') + '</span></div>' +
           '<div class="bars">' + s.map(function (x) { return '<div class="' + (x.v === mx && x.v ? 'is-max' : '') + '" style="height:' + (x.v / mx * 100) + '%" title="' + x.k + ' ' + x.v + '건">' + (x.v && s.length <= 24 ? '<span>' + x.v + '</span>' : '') + '</div>'; }).join('') + '</div>' +
           '<div class="bars-lbl">' + s.map(function (x) { return '<span>' + x.tick + '</span>'; }).join('') + '</div></div>' +
         '<div class="duo">' +
@@ -302,8 +322,10 @@ SC.screens.history = (function () {
           '<div class="card card--pad"><b class="h3" style="display:block;margin-bottom:12px">카메라별</b>' + (cams.length ? cams.map(function (x) { return bars(x[0], x[1], cmax); }).join('') : '<p class="muted">감지 없음</p>') + '</div></div></div>' +
         '<div style="display:flex;flex-direction:column;gap:14px">' +
           (t.open ? '<div class="card card--pad" style="border-left:6px solid var(--st-open)"><b class="h3">남은 미조치 ' + t.open + '건</b><p class="muted" style="margin:6px 0 10px">이 기간 감지 중 아직 끝나지 않은 일</p><button class="btn btn--sm btn--pri" type="button" data-action="nav.go" data-path="history/list" data-status="open">감지 목록에서 처리 →</button></div>' : '') +
-          '<div class="card card--pad"><b class="h3">' + (isDay ? '특이사항' : '기간 요약') + '</b> <span class="ai">AI 초안</span><textarea class="inp" style="margin-top:8px;min-height:150px">' + U.esc(sm.notes) + '</textarea></div>' +
-          '<div class="card card--pad"><b class="h3">' + (isDay ? '익일 조치 계획' : '다음 기간 중점 관리') + '</b> <span class="ai">AI 초안</span><textarea class="inp" style="margin-top:8px;min-height:110px">' + U.esc(sm.plan) + '</textarea></div>' +
+          (isDay
+            ? '<div class="card card--pad"><b class="h3">특이사항</b> <span class="ai">AI 초안</span><textarea class="inp" style="margin-top:8px;min-height:150px">' + U.esc(sm.notes) + '</textarea></div>' +
+              '<div class="card card--pad"><b class="h3">익일 조치 계획</b> <span class="ai">AI 초안</span><textarea class="inp" style="margin-top:8px;min-height:110px">' + U.esc(sm.plan) + '</textarea></div>'
+            : periodRepCard(st, r)) +
         '</div></div>';
   }
 

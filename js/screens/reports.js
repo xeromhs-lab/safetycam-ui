@@ -32,6 +32,21 @@ SC.screens.reports = (function () {
       (l.length > 3 ? '<button type="button" data-flip="tmore" class="btn btn--sm btn--ghost rtodo__more" data-action="rep.todoAll">' + (more ? '접기 ▴' : '나머지 ' + (l.length - 3) + '건 더 보기 ▾') + '</button>' : '') + '</div>';
   }
 
+  /** v102 정기 보고서 — 지난주·지난달(분기가 막 끝났으면 지난 분기) 기간 분석 보고서가 있는지. 없으면 [만들기] → 작성 화면 1단계(그 기간이 골라진 채)
+   *  "써야 할 보고서"(감지 한 건짜리) 바로 아래. 주기적으로 쓰는 습관이 들게 */
+  function periCard(st) {
+    var T = SC.stats, R = SC.report, list = [['week', '지난주', '주간 분석'], ['month', '지난달', '월간 분석']];
+    var q = T.range('quarter', st.today); if ((T.parse(st.today) - T.parse(q.from)) / 864e5 < 31) list.push(['quarter', '지난', '분기 분석']);
+    return '<div class="rperi"><div class="rtodo__h"><b class="h3">정기 보고서</b><span class="muted">끝난 기간의 감지를 묶어 해석한 기간 분석 보고서</span></div><div class="rtodo__list">' + list.map(function (x) {
+      var a = T.shift(x[0], st.today, -1), r = T.range(x[0], a); if (r.to < T.FIRST) return '';
+      var ex = R.analysisFind(x[0], r.from, 'all');
+      return '<div class="rtodo__it rperi__it"><div class="rtodo__t"><b>' + x[1] + ' ' + x[2] + '</b><small class="muted">' + U.esc(r.label) + '</small></div>' +
+        (!ex ? '<span class="badge badge--draft">아직 없음</span><button class="btn btn--sm btn--pri" type="button" data-action="report.analysis" data-unit="' + x[0] + '" data-anchor="' + a + '">만들기</button>'
+          : ex.status === 'done' ? UI.reportBadge('done') + '<button class="btn btn--sm" type="button" data-action="rep.open" data-id="' + ex.id + '">열기</button>'
+          : UI.reportBadge('draft') + '<button class="btn btn--sm btn--pri" type="button" data-action="report.edit" data-id="' + ex.id + '">이어서 작성</button>') + '</div>';
+    }).join('') + '</div></div>';
+  }
+
   /* ---------- 보고서 목록 + 미리보기 ----------
      왼쪽 = 보는 곳(A4 문서), 오른쪽 = 고르는 곳(목록).
      고른 보고서 줄이 그 자리에서 펼쳐지고, 그 안에 이 문서의 버튼 (규칙 A: 고른 그 자리에 다음 버튼)
@@ -39,7 +54,7 @@ SC.screens.reports = (function () {
        작성 중 [인쇄 · PDF] [이어서 작성 →(파랑)]   ← 맨 오른쪽 = 다음에 할 일 */
   var FILT = [['', '전체'], ['draft', '작성 중'], ['done', '완성']];
   var PER = [['', '전체'], ['week', '이번 주'], ['month', '이번 달'], ['last', '지난달']];
-  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고 속보'], ['daily', '일일'], ['analysis', '기간 분석']];
+  var TPLS = [['', '전체'], ['nearmiss', '아차사고'], ['corrective', '시정조치'], ['accident', '사고'], ['daily', '일일'], ['analysis', '기간 분석']];   // 6개가 한 줄에 다 보이게 '사고 속보' → '사고'
   /** 기간 조건 → [from, to] (작성일 기준) */
   function perRange(st, v) {
     var t = st.today, d = new Date(t + 'T00:00:00'), f = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
@@ -70,7 +85,7 @@ SC.screens.reports = (function () {
     list.forEach(function (r) { var m = r.createdAt.slice(0, 7); if (!gm[m]) { gm[m] = []; groups.push(m); } gm[m].push(r); });
     return '<div class="replist">' +
       '<div class="replist__doc">' + (cur ? '<div class="replist__tap" role="button" tabindex="0" data-action="rep.view" data-id="' + cur.id + '" aria-label="문서 크게 보기">' + SC.report.paper(cur) + '<span class="replist__zoom">🔍 눌러서 크게 보기</span></div>' : '<div class="empty"><b>' + (st.reports.length ? '조건에 맞는 보고서가 없습니다' : '아직 보고서가 없습니다') + '</b><span class="muted">' + (st.reports.length ? '<span class="t-pc">오른쪽</span><span class="t-m">위</span> 상태·기간·양식을 [전체]로 바꿔 보세요.' : '<span class="t-pc">오른쪽 위</span><span class="t-m">맨 위</span> "써야 할 보고서"에서 [작성]을 누르세요.') + '</span></div>') + '</div>' +
-      '<div class="replist__side">' + (phone() ? '' : '<div class="replist__new">' + NEWBTN + '</div>') + todoCard(st) +
+      '<div class="replist__side">' + (phone() ? '' : '<div class="replist__new">' + NEWBTN + '</div>') + todoCard(st) + periCard(st) +
         (phone() ? phoneFind(st, fs, per, tpl, cnt, list.length) :
         /* 찾기 (v61): 글자 검색 없음(제목이 자동으로 정해져 고르기만으로 충분) · 끌어내림 없음 · 모두 칩.
            한 줄 = 이름(작게) + 칩(넘치면 옆으로 밀기). [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽(v93 — 제목 줄 오른쪽은 회사 로고 자리, 휴대폰은 제목 줄 그대로). 각 줄 "전체"가 그 조건 지우기 */
@@ -135,7 +150,7 @@ SC.screens.reports = (function () {
     var st = S.get();
     /* 휴대폰: 펼친 줄을 접어도 페이지 높이가 갑자기 줄지 않게(맨 아래 근처에서 화면이 튀지 않게) 그때까지의 높이 유지 */
     root.innerHTML = '<div class="scroll"><div class="page"' + (phone() && st.ui.repMinH ? ' style="min-height:' + st.ui.repMinH + 'px"' : '') + '>' +
-      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (일일 보고서는 위험기록 › 기간별 통계, 기간 분석 보고서는 위험기록 › 위험 분석에서 시작)</p></div>' +
+      '<div class="page-head"><div><h1 class="h1">보고서</h1><p>감지·조치 기록을 현장 양식 그대로 문서로 만들어 PDF로 출력합니다. (주간·월간 같은 기간 분석 보고서는 오른쪽 「정기 보고서」나 위험기록에서 시작)</p></div>' +
         (phone() ? '<span class="sp"></span>' + NEWBTN : SC.brand.mark('page')) + '</div>' +   // v93 PC: 제목 줄 오른쪽 위 = 회사 로고(위험기록·설정과 같은 자리), [+ 새 보고서]는 오른쪽 기둥 맨 위 왼쪽
       reportsTab(st) + '</div></div>';
     syncCond();   // 조회 조건 판: 새로 그리지 않고 안쪽만

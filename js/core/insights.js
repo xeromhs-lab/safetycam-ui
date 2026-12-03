@@ -20,7 +20,7 @@ SC.insights = (function () {
 
   function per(n, u) { return u === 'month' ? n + '개월' : u === 'week' ? n + '주' : u === 'year' ? n + '년' : n + '개 ' + UN[u]; }
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
-  function cam(id) { return S.sel.camera(+id) || { name: '카메라 ' + id, zone: 'A' }; }
+  function cam(id) { var l = S.get().cameras; for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(id)) return l[i]; return { id: id, name: '카메라 ' + id, zone: 'A' }; }   // id 가 숫자든 글자(CAM_000001)든
   function zn(z) { return S.sel.zoneName(z); }
   function tn(t) { return S.sel.typeName(t); }
   /** 받침에 맞는 조사 (숫자로 끝나면 읽는 소리로) */
@@ -159,8 +159,8 @@ SC.insights = (function () {
   }
   function nums(f, A) {
     var u = A.r.unit, at = f.parts ? [['어디서', f.parts.join('·')]] : [];
-    if (f.kind === 'rise') return [['처음 ' + per(3, u) + ' 평균', f.first.toFixed(1) + '건'], ['이번', f.x + '건'], ['우연일 확률', pWord(f.p)]].concat(at);
-    if (f.kind === 'up' || f.kind === 'down') return [['이번', f.x + '건'], ['평소(직전 ' + per(A.K, u) + ' 평균)', f.l.toFixed(1) + '건'], ['우연일 확률', pWord(f.p)]].concat(at);
+    if (f.kind === 'rise') return [['처음 ' + per(3, u) + ' 평균', f.first.toFixed(1) + '건'], ['이번', f.x + '건']].concat(at);
+    if (f.kind === 'up' || f.kind === 'down') return [['이번', f.x + '건'], ['평소(직전 ' + per(A.K, u) + ' 평균)', f.l.toFixed(1) + '건']].concat(at);
     if (f.kind === 'hot') return [['이 카메라', f.x + '건'], ['범위 전체', f.N + '건'], ['평소 비중', Math.round(f.e * 100) + '%']];
     if (f.kind === 'time') return [['이 시간대', f.x + '건'], ['구역 7~19시', f.N + '건'], ['고르게 나오면', '17%']];
     if (f.kind === 'slow') return [['이 구역 평균', Math.round(f.a) + '분'], ['다른 구역 평균', f.oa.toFixed(1) + '분'], ['확인 건수', f.n + '건']];
@@ -168,8 +168,8 @@ SC.insights = (function () {
   }
   function why(f, A) {
     var u = A.r.unit, mt = ' 이번에 ' + A.m + '개 항목을 함께 살펴서, 우연히 걸리는 것을 막도록 그만큼 기준을 높였습니다.', run = A.r.run ? ' 진행 중인 기간이라 평소 값을 지난 날 비율(' + Math.round(A.r.frac * 100) + '%)만큼 줄여 비교했습니다.' : '';
-    if (f.kind === 'rise') return '최근 ' + per(f.xs.length, u) + ' 건수(' + f.show.join(' → ') + '건' + (A.r.run ? ', 마지막은 진행 중 — 날 비율로 늘려 비교' : '') + ')가 한 방향으로 늘었는지 추세 검정. 마지막이 처음 ' + per(3, u) + ' 평균의 1.8배 이상이고, 그 전 두 기간도 이미 늘어 있을 때만 올립니다.' + mt;
-    if (f.kind === 'up' || f.kind === 'down') return '직전 ' + per(A.K, u) + ' 같은 항목 평균(' + f.l.toFixed(1) + '건)을 "평소"로 놓고, 이번 ' + f.x + '건이 우연히 나올 확률을 셈(포아송). ' + (f.kind === 'up' ? '1.5배 이상 · 5건 이상' : '40% 이상 감소 · 평소 6건 이상') + '일 때만 올립니다.' + run + mt;
+    if (f.kind === 'rise') return '최근 ' + per(f.xs.length, u) + ' 건수(' + f.show.join(' → ') + '건' + (A.r.run ? ', 마지막은 진행 중 — 날 비율로 늘려 비교' : '') + ')가 한 방향으로 늘었는지 추세 검정. 마지막이 처음 ' + per(3, u) + ' 평균의 1.8배 이상이고, 그 전 두 기간도 이미 늘어 있을 때만 올립니다. 우연일 확률 ' + pWord(f.p) + '.' + mt;
+    if (f.kind === 'up' || f.kind === 'down') return '직전 ' + per(A.K, u) + ' 같은 항목 평균(' + f.l.toFixed(1) + '건)을 "평소"로 놓고, 이번 ' + f.x + '건이 우연히 나올 확률을 셈(포아송). ' + (f.kind === 'up' ? '1.5배 이상 · 5건 이상' : '40% 이상 감소 · 평소 6건 이상') + '일 때만 올립니다. 우연일 확률 ' + pWord(f.p) + '.' + run + mt;
     if (f.kind === 'hot') return '범위 안 카메라별 평소 비중으로 기대 건수(' + Math.round(f.N * f.e) + '건)를 셈. 이번 ' + f.x + '건이 기대의 1.8배 이상이고 통계적으로 뚜렷할 때만 올립니다.';
     if (f.kind === 'time') return '7~19시를 2시간씩 밀며 가장 몰린 창을 찾음. 고르게 나오면 17%여야 하는데 ' + pct(f.x, f.N) + '%가 몰림(30% 이상이고 뚜렷할 때만 올림).';
     if (f.kind === 'slow') return '감지부터 확인까지 걸린 시간을 구역별로 평균해 다른 구역 평균과 비교. 1.6배 이상이고 8분을 넘을 때만 올립니다.';
@@ -179,8 +179,8 @@ SC.insights = (function () {
   function para(f, A, ai) {
     var T2 = keyName(f.k), u = A.r.unit, w = keyWhere(f.k), ty = keyType(f.k), L = A.r.label, seq = f.show ? f.show.join(' → ') + (A.r.run ? '(진행 중)' : '') : '';
     if (!ai) {
-      if (f.kind === 'rise') return T2 + ' 건수는 최근 ' + n(per(f.xs.length, u)) + ' 동안 ' + n(seq, '건') + '으로 꾸준히 늘었습니다. 처음 ' + per(3, u) + ' 평균 ' + n(f.first.toFixed(1), '건') + '에서 이번 ' + n(f.x, '건') + '이 되었고, 우연히 이런 추세가 나올 확률은 ' + n(pWord(f.p)) + '입니다.' + (f.share ? ' ' + share(f) + '가 여기서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
-      if (f.kind === 'up') return L + ' ' + josa(T2, '은', '는') + ' ' + n(f.x, '건') + '으로, 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '입니다. 우연히 이만큼 늘어날 확률은 ' + n(pWord(f.p)) + '입니다.' + (f.share ? ' ' + share(f) + '가 이 카메라에서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
+      if (f.kind === 'rise') return T2 + ' 건수는 최근 ' + n(per(f.xs.length, u)) + ' 동안 ' + n(seq, '건') + '으로 꾸준히 늘었습니다. 처음 ' + per(3, u) + ' 평균 ' + n(f.first.toFixed(1), '건') + '에서 이번 ' + n(f.x, '건') + '이 되었습니다. 일시적인 변동으로 보기 어렵습니다.' + (f.share ? ' ' + share(f) + '가 여기서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
+      if (f.kind === 'up') return L + ' ' + josa(T2, '은', '는') + ' ' + n(f.x, '건') + '으로, 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '입니다. 일시적인 변동으로 보기 어려운 수준입니다.' + (f.share ? ' ' + share(f) + '가 이 카메라에서 나왔습니다.' : '') + (f.parts ? ' ' + f.parts.join('·') + '에서 고루 늘었습니다.' : '');
       if (f.kind === 'down') return L + ' ' + josa(T2, '은', '는') + ' ' + n(f.x, '건') + '으로 직전 평균 ' + n(f.l.toFixed(1), '건') + '보다 ' + n(pct(f.l - f.x, f.l), '%') + ' 줄었습니다.';
       if (f.kind === 'hot') return T2 + '(' + zn(cam(f.k.slice(2)).zone) + ')에서 ' + n(f.x, '건') + '이 감지되어 범위 전체의 ' + n(pct(f.x, f.N), '%') + '를 차지했습니다. 평소 비중 ' + n(Math.round(f.e * 100), '%') + '보다 크게 높습니다.';
       if (f.kind === 'time') return zn(f.k.slice(2)) + ' 감지 ' + n(f.N, '건') + ' 가운데 ' + n(f.x, '건') + '(' + n(pct(f.x, f.N), '%') + ')이 ' + n(f.h + '~' + (f.h + 2) + '시') + '에 나왔습니다.';
@@ -189,7 +189,7 @@ SC.insights = (function () {
     }
     /* AI 문장 예시 — 같은 숫자를 받아 문장만 풀어 씀 */
     if (f.kind === 'rise') return w + '의 ' + josa(ty ? tn(ty) : '감지', '이', '가') + ' 한두 번 튄 것이 아니라 ' + n(per(f.xs.length, u)) + ' 내내 늘어 왔습니다(' + n(seq, '건') + '). 일시적인 일보다는 이 위치의 작업 방식이나 관리 상태가 바뀐 것으로 보이며, ' + (f.share ? share(f) + '가 이곳에서 나온 만큼 ' : f.parts ? f.parts.join('·') + ' 모두에서 늘어난 만큼 구역 전체의 공통 원인을 보고 ' : '') + '원인을 현장에서 직접 확인할 필요가 있습니다.';
-    if (f.kind === 'up') return L + ' ' + n(f.x, '건') + '이 감지되어 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '에 이릅니다. 우연한 변동으로 보기는 어렵고(우연일 확률 ' + n(pWord(f.p)) + '), ' + (f.share ? share(f) + '가 이곳에서 나온 만큼 이 위치의 작업 환경이나 출입 동선에 바뀐 점이 있는지 확인이 필요합니다.' : '같은 기간 작업 공정이나 투입 인원 변화와 함께 살펴볼 필요가 있습니다.');
+    if (f.kind === 'up') return L + ' ' + n(f.x, '건') + '이 감지되어 직전 ' + per(A.K, u) + ' 평균 ' + n(f.l.toFixed(1), '건') + '의 ' + n((f.x / f.l).toFixed(1), '배') + '에 이릅니다. 우연한 변동으로 보기는 어렵고, ' + (f.share ? share(f) + '가 이곳에서 나온 만큼 이 위치의 작업 환경이나 출입 동선에 바뀐 점이 있는지 확인이 필요합니다.' : '같은 기간 작업 공정이나 투입 인원 변화와 함께 살펴볼 필요가 있습니다.');
     if (f.kind === 'down') return T2 + '는 ' + n(f.x, '건') + '으로 직전 평균 ' + n(f.l.toFixed(1), '건') + '보다 ' + n(pct(f.l - f.x, f.l), '%') + ' 줄었습니다. 이 기간 앞뒤로 시행한 교육이나 작업 방식 변경이 있었다면 그 효과로 볼 수 있어, 그 조치를 계속 유지하는 것이 좋겠습니다.';
     if (f.kind === 'hot') return '범위 안 감지의 ' + n(pct(f.x, f.N), '%') + '(' + n(f.x, '건') + ')가 ' + T2 + ' 한 곳에서 나왔습니다. 평소 이 카메라의 비중은 ' + n(Math.round(f.e * 100), '%') + ' 정도여서, 이 위치에 위험이 몰리는 원인을 따로 점검할 만합니다.';
     if (f.kind === 'time') return zn(f.k.slice(2)) + '에서는 ' + n(f.h + '~' + (f.h + 2) + '시') + '에 감지의 ' + n(pct(f.x, f.N), '%') + '가 몰립니다. 점심 뒤 작업을 다시 시작하는 때처럼 통제가 느슨해지는 시간대인지 살펴볼 필요가 있습니다.';
@@ -216,9 +216,67 @@ SC.insights = (function () {
       s.map(function (p, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (i === N - 1 ? 3.5 : 2) + '" fill="' + (i === N - 1 ? col : '#AEB8C7') + '"/>'; }).join('') +
       '<text x="' + X(0) + '" y="' + (h - 2) + '">' + s[0].l + '</text><text x="' + X(N - 1) + '" y="' + (h - 2) + '" text-anchor="end">' + s[N - 1].l + '</text></svg>';
   }
+  /* ---------- v102 보고서용: 비교값 · 대표 장면 · 추이 · 판정 근거 ---------- */
+  /** 발견을 한 숫자로 (다음 보고서의 "지난 기간 중점 관리 결과"에서 전·후 비교). row = { kind, k, h } */
+  function measure(A, row) {
+    var C = A.C, p = String(row.k || '').split(':'), h;
+    if (!row.k) return null;
+    if (row.kind === 'time') { var H = C.sum.zh[p[1]], N = 0; if (!H) return null; for (h = 7; h <= 18; h++) N += H[h]; return N ? { v: Math.round((H[row.h] + H[row.h + 1]) / N * 100), u: '%' } : null; }
+    if (row.kind === 'slow') { var a = C.sum.za[p[1]]; return a && a[1] ? { v: Math.round(a[0] / a[1]), u: '분' } : null; }
+    if (row.kind === 'fls') { var n2 = C.sum.cam[p[1]] || 0, f2 = C.sum.cf[p[1]] || 0; return n2 ? { v: Math.round(f2 / n2 * 100), u: '%' } : null; }
+    return { v: Math.round((C.m[row.k] || 0) / (A.r.run ? A.r.frac : 1)), u: '건', est: !!A.r.run };   // 진행 중이면 기간 끝까지 같은 속도로 본 값
+  }
+  /** 지난 보고서의 중점 관리 항목 → 이번 기간 결과. 줄어야 좋은 항목: 15% 이상 줄면 개선 · 늘면 악화 / 감소(유지) 항목: 다시 늘지 않으면 유지 */
+  function followUp(A, rows) {
+    return rows.map(function (r) {
+      var o = { text: r.text, ownerId: r.ownerId || '', base: '', now: '', verdict: '', auto: false };
+      var now = r.base ? measure(A, r) : null;
+      if (!now) return o;
+      o.auto = true; o.base = r.base.v + r.base.u; o.now = now.v + now.u + (now.est ? '(예상)' : '');
+      var lo = r.base.v * .85, hi = r.base.v * 1.15;
+      o.verdict = r.kind === 'down' ? (now.v <= hi ? '유지' : '다시 늘어남') : now.v <= lo ? '개선' : now.v >= hi ? '악화' : '비슷';
+      return o;
+    });
+  }
+  /** 대표 장면: 발견이 가리키는 카메라·유형. 실제: 그 기간 그 카메라·유형의 가장 최근 감지 장면(snapshotUrl) */
+  function photoOf(f, A) {
+    if (f.kind === 'time' || f.kind === 'slow' || f.kind === 'fls' || f.kind === 'down') return null;
+    var p = f.k.split(':'), type = keyType(f.k), C = A.C, c = null, best = 0, types = Object.keys(S.get().eventTypes);
+    if (p[0] === 'c' || p[0] === 'ct') c = cam(p[1]);
+    else S.get().cameras.forEach(function (x) {
+      if (!inScope(x, A.sc) || ((p[0] === 'z' || p[0] === 'zt') && x.zone !== p[1])) return;
+      var v = type ? (C.m['ct:' + x.id + ':' + type] || 0) : (C.m['c:' + x.id] || 0); if (v > best) { best = v; c = x; }
+    });
+    if (!c) return null;
+    if (!type) type = types.sort(function (a, b) { return (C.m['ct:' + c.id + ':' + b] || 0) - (C.m['ct:' + c.id + ':' + a] || 0); })[0];
+    var ev = S.get().events.filter(function (e) { return String(e.cameraId) === String(c.id) && e.type === type && e.status !== 'false' && e.date >= A.r.from && e.date <= A.r.end; })[0];
+    return { cameraId: c.id, type: type, eventId: ev ? ev.id : null, box: ev ? ev.box : [40, 30, 15, 36], cap: c.name + ' · ' + tn(type) };
+  }
+  /** 기간 안 감지 추이 (오탐 뺌). 주·월 = 날, 분기 = 주, 반기·년 = 달. 아직 오지 않은 칸은 v:null */
+  function trend(A) {
+    var r = A.r, out = [], to = T.parse(r.to), end = T.parse(r.end), cur = T.parse(r.from), step = r.unit === 'week' || r.unit === 'month' ? 'd' : r.unit === 'quarter' ? 'w' : 'm';
+    while (cur <= to) {
+      var a = new Date(cur), b = step === 'd' ? new Date(a) : step === 'w' ? new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6) : new Date(a.getFullYear(), a.getMonth() + 1, 0);
+      if (b > to) b = to;
+      out.push({ l: step === 'd' ? (r.unit === 'week' ? '월화수목금토일'[out.length] : String(a.getDate())) : step === 'w' ? (a.getMonth() + 1) + '.' + a.getDate() : (a.getMonth() + 1) + '월',
+        v: a > end ? null : counts({ from: T.fmt(a), end: T.fmt(b > end ? end : b) }, A.sc).real });
+      cur = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
+    }
+    var pb = 0; for (var k = 1; k <= A.K; k++) pb += counts(back(r, k), A.sc).real;
+    return { bars: out, avg: A.K ? pb / A.K / out.length : 0, per: step === 'd' ? '하루' : step === 'w' ? '한 주' : '한 달' };
+  }
+  /** 부록에 넣을 판정 근거 한 줄 */
+  function basis(f, A) {
+    if (f.kind === 'rise') return f.show.join(' → ') + '건 · 우연일 확률 ' + pWord(f.p);
+    if (f.kind === 'up' || f.kind === 'down') return '이번 ' + f.x + '건 · 평소 ' + f.l.toFixed(1) + '건 · 우연일 확률 ' + pWord(f.p);
+    if (f.kind === 'hot') return f.x + '건 / 전체 ' + f.N + '건 · 평소 비중 ' + Math.round(f.e * 100) + '%';
+    if (f.kind === 'time') return f.x + '건 / 7~19시 ' + f.N + '건 · 고르게 나오면 17%';
+    if (f.kind === 'slow') return '평균 ' + Math.round(f.a) + '분 · 다른 구역 ' + f.oa.toFixed(1) + '분 · ' + f.n + '건';
+    if (f.kind === 'fls') return '오탐 ' + f.f + ' / 감지 ' + f.n + '건 · 현장 오탐률 ' + Math.round(f.orate * 100) + '%';
+  }
   /** 보고서에 넣을 모양으로 굳힘 (나중에 기록이 늘어도 보고서는 그대로) */
-  function snapshot(A, picks, ai) {
-    var r = A.r, C = A.C, s = C.sum;
+  function snapshot(A, picks) {
+    var r = A.r, C = A.C, s = C.sum, all = A.sc === 'all', zs = A.sc[0] === 'z' ? s.za[A.sc.slice(2)] : null;
     var types = Object.keys(S.get().eventTypes).map(function (k) { return [k, C.m['t:' + k] || 0]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
     var cams = A.sc[0] === 'c' ? [] : S.get().cameras.filter(function (c) { return inScope(c, A.sc); }).map(function (c) {
       var top = Object.keys(S.get().eventTypes).sort(function (a, b) { return (C.m['ct:' + c.id + ':' + b] || 0) - (C.m['ct:' + c.id + ':' + a] || 0); })[0];
@@ -226,13 +284,21 @@ SC.insights = (function () {
     }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
     var pv = counts(back(r, 1), A.sc).real * (r.run ? r.frac : 1);
     return {
-      unit: r.unit, label: r.label, from: r.from, end: r.end, run: r.run, scope: A.sc, scopeName: scopeName(A.sc), K: A.K, m: A.m,
-      kpi: { n: C.real, prev: Math.round(pv), prevName: PREV[r.unit] + (r.run ? ' 같은 기간' : ''), fls: C.fls, ack: s.ackN ? Math.round(s.ackSum / s.ackN * 10) / 10 : 0 },
+      unit: r.unit, label: r.label, from: r.from, to: r.to, end: r.end, run: r.run, scope: A.sc, scopeName: scopeName(A.sc), K: A.K, m: A.m,
+      /* 핵심 숫자 — 감지는 어디서나 "오탐 뺀 건수". 조치 완료율·미조치는 현장 전체일 때만 (구역·카메라별 값은 서버 집계에 없음) */
+      kpi: { n: C.real, prev: Math.round(pv), prevName: PREV[r.unit] + (r.run ? ' 같은 기간' : ''), fls: C.fls,
+        ack: all ? (s.ackN ? Math.round(s.ackSum / s.ackN * 10) / 10 : 0) : zs && zs[1] ? Math.round(zs[0] / zs[1] * 10) / 10 : null,
+        done: all ? Math.min(s.done, C.real) : null, open: all ? (s.open || 0) : null },
+      trend: trend(A),
       types: types.slice(0, 5).map(function (x) { var l = A.lam('t:' + x[0]); return { name: tn(x[0]), n: x[1], share: pct(x[1], C.real), vs: A.K && l ? Math.round((x[1] - l) / l * 100) : null }; }),
       cams: cams,
-      findings: A.list.map(function (f) { return { id: f.id, kind: f.kind, tag: KIND[f.kind], s: f.s, title: title(f, A), rule: para(f, A, false), ai: para(f, A, true), rec: rec(f), spark: spark(f, 170, 66), on: picks.indexOf(f.id) >= 0 }; })
+      findings: A.list.map(function (f) {
+        return { id: f.id, kind: f.kind, k: f.k, h: f.h, tag: KIND[f.kind], s: f.s, src: '감지 통계',   // src: 나중에 '현장 상황 판단(VLM)' 발견도 같은 모양으로 이 목록에
+          title: title(f, A), rule: para(f, A, false), ai: para(f, A, true), rec: rec(f), spark: spark(f, 170, 66),
+          base: measure(A, { kind: f.kind, k: f.k, h: f.h }), photo: photoOf(f, A), basis: basis(f, A), on: picks.indexOf(f.id) >= 0 };
+      })
     };
   }
 
-  return { analyze: analyze, title: title, nums: nums, why: why, para: para, rec: rec, spark: spark, snapshot: snapshot, scopeName: scopeName, KIND: KIND, STR: STR, PREV: PREV, per: per, pct: pct };
+  return { analyze: analyze, title: title, nums: nums, why: why, para: para, rec: rec, spark: spark, snapshot: snapshot, followUp: followUp, rangeOf: rangeOf, scopeName: scopeName, KIND: KIND, STR: STR, PREV: PREV, per: per, pct: pct };
 })();

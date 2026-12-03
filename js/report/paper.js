@@ -53,22 +53,64 @@
     }
   }
 
-  /* ---------- v100 기간 분석 보고서 칸 (data._an = 작성 시점에 굳힌 분석) ---------- */
+  /* ---------- v100 · v102 기간 분석 보고서 칸 (data._an = 작성 시점에 굳힌 분석) ---------- */
   function anText(f, an) { return f.text != null ? U.esc(f.text) : (an.aiMode ? f.ai : f.rule); }   // 문장은 코드가 만든 HTML(계산값 밑줄) · 사람이 고친 글은 글자 그대로
+  /** 대표 장면 — 실제: 그 감지의 snapshotUrl. 시안: 카메라 장면 + 감지 박스 */
+  function anPhoto(ph) {
+    var c = S.sel.camera(ph.cameraId); if (!c) return '';
+    return '<figure class="anp__ph"><div class="anp__img">' + UI.scene(c) + UI.det(ph.box, '') + '</div><figcaption>' + U.esc(ph.cap) + '</figcaption></figure>';
+  }
+  function anBlock(f, an, no) {
+    var ph = f.photo && !f.noPhoto ? anPhoto(f.photo) : '';
+    return '<div class="anp"><div class="anp__t">' + no + ' ' + f.title + ' <span class="anp__k">' + U.esc(f.tag) + '</span></div>' +
+      '<div class="anp__b' + (ph ? ' has-ph' : '') + (f.spark ? ' has-sp' : '') + '">' + ph + '<div><div>' + anText(f, an) + '</div><div class="anp__rec"><b>' + (f.kind === 'down' ? '유지' : '권고') + '</b> ' + U.esc(f.rec) + '</div></div>' + (f.spark || '') + '</div></div>';
+  }
   function anFindings(data) {
     var an = data._an; if (!an) return EMPTY;
-    var on = an.findings.filter(function (f) { return f.on; });
-    if (!on.length) return '<div class="pre">이 기간에는 평소와 크게 다른 점이 없었습니다.</div>';
-    return on.map(function (f, i) {
-      return '<div class="anp"><div class="anp__t">3-' + (i + 1) + '. ' + f.title + ' <span class="anp__k">' + U.esc(f.tag) + '</span></div><div class="anp__b"><div><div>' + anText(f, an) + '</div>' +
-        '<div class="anp__rec"><b>권고</b> ' + U.esc(f.rec) + '</div></div>' + (f.spark || '') + '</div></div>';
-    }).join('') + '<div class="anp__note">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 정해진 규칙으로 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값</div>';
+    var on = an.findings.filter(function (f) { return f.on && f.kind !== 'down'; });
+    if (!on.length) return '<div class="pre" style="min-height:0">이 기간에는 평소와 크게 다른 위험이 없었습니다.</div>';
+    return on.map(function (f, i) { return anBlock(f, an, '3-' + (i + 1) + '.'); }).join('') +
+      '<div class="anp__note">' + (an.aiMode ? '해석 문장: AI가 다듬음 (숫자는 계산값과 대조함)' : '해석 문장: 감지 기록에서 자동 작성') + ' · 밑줄 숫자 = 감지 기록에서 계산한 값 · 판정 근거는 부록</div>';
   }
-  function anComputed(kind, an) {
-    if (!an) return EMPTY; var k = an.kpi;
+  /** 감지 추이 막대 (오탐 뺌) + 평소 평균 점선 */
+  function anTrend(an) {
+    var t = an.trend; if (!t || !t.bars.length) return EMPTY;
+    var W = 680, H = 118, B = t.bars, n = B.length, mx = Math.max.apply(null, B.map(function (x) { return x.v || 0; }).concat([t.avg, 1])), top = 14, base = H - 16, bw = (W - 8) / n;
+    var y = function (v) { return base - v / mx * (base - top); }, peak = Math.max.apply(null, B.map(function (x) { return x.v || 0; }));
+    var every = n > 16 ? 5 : 1;
+    return '<svg class="antr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + U.esc(an.label) + ' 감지 추이">' +
+      B.map(function (x, i) {
+        var X = 4 + i * bw, lab = every === 1 || i === 0 || (+x.l % every === 0) ? '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" class="antr__ax">' + U.esc(x.l) + '</text>' : '';
+        if (x.v == null) return '<rect x="' + (X + 1).toFixed(1) + '" y="' + (base - 2) + '" width="' + (bw - 2).toFixed(1) + '" height="2" fill="#DDD"/>' + lab;
+        return '<rect x="' + (X + 1).toFixed(1) + '" y="' + y(x.v).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + (base - y(x.v)).toFixed(1) + '" fill="' + (x.v === peak && peak ? '#111' : '#9AA3AE') + '"/>' +
+          (n <= 16 && x.v ? '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (y(x.v) - 2).toFixed(1) + '" text-anchor="middle" class="antr__v">' + x.v + '</text>' : '') + lab;
+      }).join('') +
+      '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="#000" stroke-width="1"/>' +
+      (t.avg ? '<line x1="0" y1="' + y(t.avg).toFixed(1) + '" x2="' + W + '" y2="' + y(t.avg).toFixed(1) + '" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/><text x="' + (W - 2) + '" y="' + (y(t.avg) - 3).toFixed(1) + '" text-anchor="end" class="antr__ax antr__avg">평소 ' + t.per + ' 평균 ' + (Math.round(t.avg * 10) / 10) + '건</text>' : '') +
+      '</svg><div class="anp__note" style="border:0;padding:0">검은 막대 = 가장 많은 때 · 점선 = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? ' · 진행 중인 기간(오늘까지)' : '') + '</div>';
+  }
+  function anComputed(kind, data) {
+    var an = data._an; if (!an) return EMPTY; var k = an.kpi, P = SC.insights.pct;
+    if (kind === 'anPeriod') return U.esc(an.label) + ' <span style="font-size:8.5pt">(' + an.from + ' ~ ' + an.end + (an.run ? ', 진행 중' : '') + ')</span>';
+    if (kind === 'anScope') return U.esc(an.scopeName);
     if (kind === 'anKpi') {
-      var d = k.n - k.prev;
-      return '<span class="chkl"><span>감지(오탐 뺌) <b>' + k.n + '</b>건</span><span>' + U.esc(k.prevName) + ' <b>' + k.prev + '</b>건' + (k.prev ? ' (' + (d > 0 ? '+' : '') + d + ')' : '') + '</span><span>오탐 <b>' + k.fls + '</b>건</span><span>평균 확인 <b>' + k.ack + '</b>분</span>' + (an.open ? '<span>남은 미조치 <b>' + an.open + '</b>건</span>' : '') + '</span>';
+      var d = k.n - k.prev, box = function (l, v, u, sub) { return '<div class="ankpi__c"><small>' + l + '</small><b>' + v + '<em>' + u + '</em></b><span>' + sub + '</span></div>'; };
+      return '<div class="ankpi">' + box('감지 (오탐 뺌)', k.n, '건', U.esc(k.prevName) + ' ' + k.prev + '건' + (k.prev ? ' (' + (d > 0 ? '+' : '') + d + ')' : '')) +
+        (k.done != null ? box('조치 완료율', P(k.done, k.n), '%', '완료 ' + k.done + '건') : '') +
+        (k.ack != null ? box('평균 확인 시간', k.ack, '분', '목표 5분 이내') : '') +
+        (k.open != null ? box('남은 미조치', k.open, '건', '오탐 ' + k.fls + '건 별도') : box('오탐', k.fls, '건', '감지에서 뺌')) + '</div>';
+    }
+    if (kind === 'anTrend') return anTrend(an);
+    if (kind === 'anPrev') {
+      var pr = data.prevResult;
+      if (!pr) return '<div class="pre" style="min-height:0;font-size:9pt">바로 앞 기간의 분석 보고서가 없어 비교하지 않았습니다. 이번 「6. 다음 기간 중점 관리」 항목은 다음 보고서에서 결과가 자동으로 나옵니다.</div>';
+      return '<div class="anp__note" style="border:0;padding:0 0 1mm">지난 보고서: ' + U.esc(pr.label) + (pr.docNo ? ' (' + U.esc(pr.docNo) + ')' : '') + '</div>' +
+        '<table class="pt auto" style="margin:0"><tr><th style="width:auto">지난 기간에 정한 일</th><th style="width:22mm">담당</th><th style="width:18mm">그때</th><th style="width:24mm">이번</th><th style="width:20mm">결과</th></tr>' +
+        pr.rows.map(function (r) { var u = r.ownerId ? S.sel.user(r.ownerId) : null; return '<tr><td>' + U.esc(r.text) + '</td><td class="c">' + U.esc(u ? u.name : '') + '</td><td class="c">' + U.esc(r.base || '-') + '</td><td class="c">' + U.esc(r.now || '-') + '</td><td class="c"><b>' + U.esc(r.verdict || '') + '</b></td></tr>'; }).join('') + '</table>';
+    }
+    if (kind === 'anGood') {
+      var g = an.findings.filter(function (f) { return f.on && f.kind === 'down'; });
+      return g.length ? g.map(function (f, i) { return anBlock(f, an, '4-' + (i + 1) + '.'); }).join('') : '<div class="pre" style="min-height:0;font-size:9pt">이번 기간에 뚜렷하게 줄어든 항목은 없습니다.</div>';
     }
     if (kind === 'anTables') {
       var t1 = '<table class="pt auto" style="margin:0 0 2mm"><tr><th style="width:auto">유형</th><th style="width:auto">건수</th><th style="width:auto">비중</th><th style="width:auto">평소 대비</th></tr>' +
@@ -77,13 +119,24 @@
         an.cams.map(function (x) { return '<tr><td>' + U.esc(x.name) + '</td><td>' + U.esc(x.zone) + '</td><td class="c">' + x.n + '건</td><td>' + U.esc(x.top) + '</td></tr>'; }).join('') + '</table>' : '';
       return t1 + t2;
     }
-    if (kind === 'anBasis') return '<div class="pre" style="font-size:8.5pt">모든 숫자는 감지 기록에서 코드가 계산한 값입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 발견은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>';
+    if (kind === 'anPlan') {
+      var rows = (data.planRows || []).filter(function (r) { return (r.text || '').trim(); });
+      if (!rows.length) return EMPTY;
+      return '<table class="pt auto" style="margin:0"><tr><th style="width:8mm">#</th><th style="width:auto">할 일</th><th style="width:24mm">담당</th><th style="width:24mm">기한</th></tr>' +
+        rows.map(function (r, i) { var u = r.ownerId ? S.sel.user(r.ownerId) : null; return '<tr><td class="c">' + (i + 1) + '</td><td>' + U.esc(r.text) + '</td><td class="c">' + U.esc(u ? u.name : '') + '</td><td class="c">' + U.esc(r.due || '') + '</td></tr>'; }).join('') + '</table>' +
+        '<div class="anp__note" style="border:0;padding:1mm 0 0">이 표의 항목은 다음 기간 보고서 「지난 기간 중점 관리 결과」에 숫자로 비교되어 나옵니다.</div>';
+    }
+    if (kind === 'anBasis') {
+      var on = an.findings.filter(function (f) { return f.on; });
+      return '<div class="pre" style="min-height:0;font-size:8.5pt">모든 숫자는 감지 기록에서 계산한 값이며 감지 건수는 오탐을 뺀 것입니다. "평소" = 직전 ' + SC.insights.per(an.K, an.unit) + ' 평균' + (an.run ? '(진행 중인 기간은 지난 날 비율만큼 줄여 비교)' : '') + '. 발견은 우연일 확률 5% 미만이고, 이번에 함께 살핀 ' + an.m + '개 항목만큼 기준을 높여 고른 것입니다. 같은 기록이면 언제나 같은 결과가 나옵니다.</div>' +
+        (on.length ? '<table class="pt auto" style="margin:1mm 0 0;font-size:8.5pt"><tr><th style="width:auto">발견</th><th style="width:auto">근거</th></tr>' + on.map(function (f) { return '<tr><td style="font-size:8.5pt">' + f.title.replace(/<[^>]+>/g, '') + '</td><td style="font-size:8.5pt">' + U.esc(f.basis || '') + '</td></tr>'; }).join('') + '</table>' : '');
+    }
     return EMPTY;
   }
 
   /* ---------- 계산 칸 (일일 보고서) ---------- */
   function computed(kind, data) {
-    if (/^an/.test(kind)) return anComputed(kind, data._an);
+    if (/^an/.test(kind)) return anComputed(kind, data);
     var ids = data._dayEventIds || [];
     var evs = ids.map(S.sel.event).filter(Boolean);
     if (kind === 'kpi') {

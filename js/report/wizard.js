@@ -23,7 +23,7 @@
     var t = w.templateId ? R.templates[w.templateId] : null;
     root.innerHTML =
       '<div class="wiz__top"><b class="h2">' + (t ? t.name : '보고서 작성') + '</b>' +
-        '<ol class="wiz__steps">' + STEPS.map(function (s, i) { var n = i + 1; return '<li class="' + (n < w.step ? 'is-done' : n === w.step ? 'is-cur' : '') + '"><i>' + (n < w.step ? '✓' : n) + '</i>' + s + '</li>'; }).join('') + '</ol>' +
+        '<ol class="wiz__steps">' + (w.templateId === 'analysis' ? ['기간·발견 고르기'].concat(STEPS.slice(1)) : STEPS).map(function (s, i) { var n = i + 1; return '<li class="' + (n < w.step ? 'is-done' : n === w.step ? 'is-cur' : '') + '"><i>' + (n < w.step ? '✓' : n) + '</i>' + s + '</li>'; }).join('') + '</ol>' +
         '</div>' +
       '<div class="wiz__body">' + [step1, step2, step3, step4][w.step - 1](w) + '</div>' +
       (w.step === 2 || w.step === 3 ? '' : foot(w));   /* 2·3단계는 버튼 줄이 오른쪽 입력 기둥 맨 아래에 붙음 */
@@ -42,9 +42,10 @@
     var later = edit
       ? '<button class="btn btn--lg btn--ghost" type="button" data-action="wiz.cancel">취소</button>'
       : '<button class="btn btn--lg btn--ghost" type="button" data-action="wiz.close">' + (w.step === 1 ? '닫기' : '나중에 하기') + '</button>';
-    var back = w.step === 2 ? (edit ? '<button class="btn btn--lg" type="button" data-action="wiz.save">저장</button>' : '<button class="btn btn--lg" type="button" data-action="wiz.back">← 양식 다시 고르기</button>')
+    var back = w.step === 2 ? (edit ? '<button class="btn btn--lg" type="button" data-action="wiz.save">저장</button>' : '<button class="btn btn--lg" type="button" data-action="wiz.back">' + (w.templateId === 'analysis' ? '← 기간·발견 다시 고르기' : '← 양식 다시 고르기') + '</button>')
+      : w.step === 1 && anOn1(w) && w.fromPicker ? '<button class="btn btn--lg" type="button" data-action="wiz.anBackTpl">← 다른 양식 고르기</button>'
       : w.step === 3 ? '<button class="btn btn--lg" type="button" data-action="wiz.back">← 내용 수정</button>' : '';
-    var next = w.step === 1 ? ''   /* 1단계: [작성] 버튼은 고른 양식 카드 안에 바로 뜸 (손이 덜 감) */
+    var next = w.step === 1 ? (anOn1(w) ? '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.next">이 내용으로 보고서 만들기 →</button>' : '')   /* 1단계: [작성] 버튼은 고른 양식 카드 안에 바로 뜸 (손이 덜 감). 기간 분석만 아래 버튼 */
       : w.step === 2 ? '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.next">다음: 결재란 →</button>'
       : w.step === 3 ? '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.submit">' + (r && r.status === 'done' ? '다시 완성 · PDF 만들기 →' : '완성 · PDF 만들기 →') + '</button>'
       : '<button class="btn btn--pri btn--lg wiz__go" type="button" data-action="wiz.print">인쇄 · PDF</button>';
@@ -61,7 +62,9 @@
     return '<div class="tpl-src"><div class="thumb">' + UI.shot(c, e) + '</div><div><b>' + S.sel.typeName(e.type) + '</b> ' + UI.badge(e.status) +
       '<div class="muted">' + U.esc(c.name) + ' · ' + U.esc(S.sel.zoneName(c.zone)) + ' · ' + e.date + ' ' + e.time + (w.eventIds.length > 1 ? ' · 외 ' + (w.eventIds.length - 1) + '건 함께' : '') + '</div></div></div>';
   }
+  function anOn1(w) { return w.templateId === 'analysis' && !!w.an; }
   function step1(w) {
+    if (anOn1(w)) return anStart(w);
     var e = w.eventIds.length ? S.sel.event(w.eventIds[0]) : null;
     var ask = e && R.ASK_INJURY.indexOf(e.type) >= 0;
     var rec = e ? R.recommend(e.type, w.injured) : null;
@@ -84,7 +87,7 @@
           (rec === id ? '<span class="tpl__rec">추천</span>' : '') +
           '<span class="tpl__name">' + t.name + '</span><span class="tpl__use">' + t.use + '</span>' +
           '<span class="tpl__fields">' + t.sections.map(function (s) { return s.title.replace(/^\d+\.\s*/, ''); }).join(' · ') + ' — <b>' + aiN + '칸 자동 작성</b></span>' +
-          (on ? '<button type="button" class="btn btn--pri btn--lg tpl__go" data-action="wiz.next">이 양식으로 작성 →</button>' : '') + '</div>';
+          (on ? '<button type="button" class="btn btn--pri btn--lg tpl__go" data-action="' + (id === 'analysis' ? 'wiz.anPickTpl' : 'wiz.next') + '">' + (id === 'analysis' ? '기간·발견 고르기 →' : '이 양식으로 작성 →') + '</button>' : '') + '</div>';
       }).join('') + '</div>') + '</div>';
   }
 
@@ -94,11 +97,11 @@
     return '<div class="risk__row"><span class="risk__l">' + U.esc(name) + '</span><div class="pills pills--sm" role="radiogroup" aria-label="' + U.esc(name) + '">' + list.map(function (o) {
       return '<button type="button" role="radio" aria-checked="' + (cur === o[0]) + '" class="' + (cur === o[0] ? 'is-on' : '') + '" data-action="wiz.riskPick" data-part="' + part + '" data-v="' + o[0] + '" title="' + U.esc(o[2]) + '">' + U.esc(o[1]) + '</button>'; }).join('') + '</div></div>';
   }
-  function aiChip(w, f) { return w.ai[f.key] ? '<span class="ai">AI 작성</span>' : ''; }
+  function aiChip(w, f) { return w.ai[f.key] ? '<span class="ai">' + (w.templateId === 'analysis' ? '자동 작성' : 'AI 작성') + '</span>' : ''; }   // 기간 분석은 계산으로 채우므로 AI라고 쓰지 않음
   function fieldHtml(w, f) {
     var v = w.data[f.key], err = w.errors.indexOf(f.key) >= 0 ? ' is-err' : '', id = 'wf-' + f.key;
     var lab = '<span class="field__label"><label for="' + id + '">' + U.esc(f.label) + '</label>' + (f.req ? '<span class="req-tag">필수</span>' : '') + aiChip(w, f) +
-      (f.ai && (f.type === 'textarea' || f.type === 'text') ? '<button type="button" class="ai-btn" data-action="wiz.aiRedo" data-key="' + f.key + '">↻ AI로 다시 쓰기</button>' : '') + '</span>';
+      (f.ai && (f.type === 'textarea' || f.type === 'text') ? '<button type="button" class="ai-btn" data-action="wiz.aiRedo" data-key="' + f.key + '">' + (w.templateId === 'analysis' ? '↻ 다시 쓰기' : '↻ AI로 다시 쓰기') + '</button>' : '') + '</span>';
     var gmsg = err ? '<div class="req-msg">골라 주세요</div>' : '';
     var hint = f.hint ? '<span class="muted" style="font-size:.82em">' + U.esc(f.hint) + '</span>' : '';
     var cls = 'field' + (f.span === 1 ? '' : ' full') + (err && ['radio', 'checks', 'risk', 'select'].indexOf(f.type) >= 0 ? ' req-box' : '');
@@ -133,21 +136,85 @@
     return '';
   }
 
-  /* v100 기간 분석: 발견 고르기 + 해석 문장 (규칙 문장 / AI 문장 예시) — 보고서에 넣을 것만 체크, 문장은 바로 고침 */
-  function anField(w) {
-    var an = w.data._an, plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); };
-    if (!an) return '';
-    return '<div class="field full"><span class="field__label">보고서에 넣을 발견 <span class="ai">자동 판정</span></span>' +
-      '<div class="seg anmode" role="group" aria-label="해석 문장 쓰는 방식"><button type="button" class="' + (an.aiMode ? '' : 'is-on') + '" data-action="wiz.anMode" data-v="0">규칙 문장 (코드)</button><button type="button" class="' + (an.aiMode ? 'is-on' : '') + '" data-action="wiz.anMode" data-v="1">AI 문장 (예시)</button></div>' +
-      '<p class="muted anmode__note">' + (an.aiMode ? 'AI는 코드가 계산한 숫자와 발견만 받아 문장을 풀어 씁니다. 문장 속 숫자가 계산값과 다르면 규칙 문장으로 되돌립니다. (지금 문장은 예시)' : '정해진 문장 틀에 계산값을 넣어 씁니다. 같은 기록이면 언제나 같은 문장입니다.') + '</p>' +
-      (an.findings.length ? an.findings.map(function (f, i) {
-        var tx = f.text != null ? f.text : plain(an.aiMode ? f.ai : f.rule);
-        return '<div class="anf' + (f.on ? ' is-on' : '') + '"><label class="anf__h"><input type="checkbox" class="chk" data-change="wiz.anOn" data-i="' + i + '"' + (f.on ? ' checked' : '') + '><span class="ank ank--' + f.kind + '">' + U.esc(f.tag) + '</span><span>' + plain(f.title) + '</span></label>' +
-          (f.on ? '<textarea class="inp" rows="3" aria-label="해석" data-input="wiz.anText" data-i="' + i + '">' + U.esc(tx) + '</textarea><label class="anf__rec"><b>권고</b><input class="inp" aria-label="권고" data-input="wiz.anRec" data-i="' + i + '" value="' + U.esc(f.rec) + '"></label>' : '') + '</div>';
-      }).join('') : '<div class="boxrow">이 기간에는 평소와 크게 다른 점이 없었습니다. 기간 개요만 들어갑니다.</div>') + '</div>';
+  /* ====================== v102 기간 분석 보고서 ======================
+     1단계 anStart = 기간·범위·넣을 발견 고르기 — 어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴 · 정기 보고서 줄) 이 화면을 거침
+     2단계 anForm  = 사람이 정하는 것만: 넣을 발견(접힘, 누르면 문장·권고 고치기) → 결론 → 지난 기간 결과 → 다음 기간 중점 관리 표 → 건의
+                     기간·범위·핵심 숫자·추이·상위 표·부록은 계산값이라 입력칸 없이 종이에만 */
+  var ANC = { key: '', A: null };
+  function anA(q) {
+    var st = S.get(), key = q.unit + '|' + q.anchor + '|' + q.scope + '|' + st.today + '|' + st.events.length + '|' + st.reports.length;
+    if (ANC.key !== key) { ANC.key = key; ANC.A = SC.insights.analyze(q.unit, q.anchor, q.scope); }
+    return ANC.A;
   }
-  function anRetext(w) {   /* 사람이 고치지 않은 요약·할 일만 고른 발견에 맞춰 다시 씀 */
-    var tx = R.analysisTexts(w.data._an); ['summary', 'plan'].forEach(function (k) { if (w.ai[k]) w.data[k] = tx[k]; });
+  var AN_UNITS = [['week', '주간'], ['month', '월간'], ['quarter', '분기'], ['half', '반기'], ['year', '연간']];
+  var plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); };
+  function anStart(w) {
+    var I = SC.insights, T = SC.stats, st = S.get(), q = w.an, A = anA(q), r = A.r;
+    if (!q.picks) q.picks = A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; });
+    var ex = R.analysisFind(r.unit, r.from, q.scope), pv = R.analysisPrev(A), bad = A.list.filter(function (f) { return f.kind !== 'down'; }), good = A.list.filter(function (f) { return f.kind === 'down'; });
+    var row = function (f) {
+      var on = q.picks.indexOf(f.id) >= 0;
+      return '<label class="anc anc--sm' + (on ? ' is-on' : '') + '"><input type="checkbox" class="chk" data-change="wiz.anPick" data-id="' + U.esc(f.id) + '"' + (on ? ' checked' : '') + ' aria-label="보고서에 넣기">' +
+        '<span class="anc__b"><span class="anc__tag"><span class="ank ank--' + f.kind + '">' + I.KIND[f.kind] + '</span><span class="anstr" title="판정 세기"><i>' + [1, 2, 3].map(function (i) { return '<b class="' + (i <= f.s ? 'on' : '') + '"></b>'; }).join('') + '</i>' + I.STR[f.s] + '</span></span>' +
+        '<span class="anc__t">' + I.title(f, A) + '</span><span class="anc__n">' + I.nums(f, A).map(function (x) { return '<span>' + U.esc(x[0]) + ' <b>' + U.esc(x[1]) + '</b></span>'; }).join('') + '</span></span>' + (I.spark(f, 120, 56) || '<span></span>') + '</label>';
+    };
+    return '<div class="tpl-q anst"><h1 class="h1" style="margin-bottom:6px">어느 기간을 보고할까요?</h1><p class="muted" style="margin-bottom:16px">기간과 범위를 고르면 평소와 다른 점을 찾아 드립니다. 보고서에 넣을 것만 체크하세요. 문장은 다음 화면에서 고칠 수 있습니다.</p>' +
+      '<div class="anst__bar"><div class="seg" role="group" aria-label="기간 단위">' + AN_UNITS.map(function (u) { return '<button type="button" class="' + (q.unit === u[0] ? 'is-on' : '') + '" data-action="wiz.anUnit" data-v="' + u[0] + '">' + u[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="pager"><button type="button" data-action="wiz.anMove" data-d="-1" aria-label="이전 기간"' + (T.canPrev(q.unit, q.anchor) ? '' : ' disabled') + '>‹</button><b class="anst__lbl">' + U.esc(r.label) + '</b><button type="button" data-action="wiz.anMove" data-d="1" aria-label="다음 기간"' + (T.canNext(q.unit, q.anchor) ? '' : ' disabled') + '>›</button></div>' +
+        (r.run ? '<span class="badge badge--draft">진행 중 — 오늘까지</span>' : '') + '<span class="sp"></span>' +
+        '<select class="inp inp--sm an-scope" aria-label="범위" data-change="wiz.anScope"><option value="all">현장 전체</option>' +
+          st.zones.map(function (z) { return '<option value="z:' + z.id + '"' + (q.scope === 'z:' + z.id ? ' selected' : '') + '>' + U.esc(z.name) + ' 전체</option>'; }).join('') +
+          st.cameras.map(function (c) { return '<option value="c:' + c.id + '"' + (q.scope === 'c:' + c.id ? ' selected' : '') + '>' + U.esc(c.name) + ' (' + U.esc(S.sel.zoneName(c.zone)) + ')</option>'; }).join('') + '</select></div>' +
+      (ex ? '<div class="notice anst__ex"><span><b>이 기간 보고서가 이미 있습니다</b> — ' + U.esc(ex.data.title || '') + ' · ' + (ex.status === 'done' ? '완성' : '작성 중') + (ex.docNo ? ' · ' + U.esc(ex.docNo) : '') + '</span><button class="btn btn--sm" type="button" data-action="wiz.anOpenEx" data-id="' + ex.id + '">' + (ex.status === 'done' ? '열어 보기' : '이어서 작성') + '</button></div>' : '') +
+      '<div class="anst__sum"><span>감지 <b class="num">' + A.C.real + '</b>건 <small class="muted">오탐 ' + A.C.fls + '건 뺌</small></span><span>찾은 발견 <b class="num">' + A.list.length + '</b>개</span><span>고른 발견 <b class="num">' + q.picks.length + '</b>개</span>' +
+        '<span class="muted">' + (pv ? '지난 보고서(' + U.esc(pv.label) + ')의 중점 관리 ' + pv.rows.length + '건 결과가 함께 들어갑니다' : '바로 앞 기간 보고서가 없어 지난 결과 비교는 빠집니다') + '</span></div>' +
+      (!A.K ? '<div class="empty">비교할 지난 기간 기록이 없어 증가·감소는 찾지 않았습니다.</div>' : '') +
+      (bad.length ? '<div class="anst__h">위험 · 살펴볼 점 <span class="muted">강한 순</span></div>' + bad.map(row).join('') : (A.K ? '<div class="empty">이 기간·범위에서는 평소와 크게 다른 위험이 없습니다. 보고서는 기간 개요만으로도 만들 수 있습니다.</div>' : '')) +
+      (good.length ? '<div class="anst__h">개선된 점</div>' + good.map(row).join('') : '') + '</div>';
+  }
+  /** 고른 발견이 바뀌면: 사람이 고치지 않은 결론·중점 관리 표만 따라 바뀜 */
+  function anRetext(w) {
+    if (w.ai.summary) w.data.summary = R.analysisSummary(w.data);
+    if (w.ai.planRows) w.data.planRows = R.analysisPlan(w.data);
+  }
+  function anForm(w) {
+    var an = w.data._an, d = w.data, mem = SC.directory.members(), open = w.anOpen || {};
+    var polished = an.aiMode, nOn = an.findings.filter(function (f) { return f.on; }).length;
+    var aiBox = '<div class="anai' + (polished ? ' is-done' : '') + '">' + (w.anBusy
+        ? '<span class="anai__t"><b>AI가 해석을 다듬는 중…</b><small>숫자는 그대로 두고 문장만 바꿉니다</small></span>'
+        : polished ? '<span class="anai__t"><b>✓ AI가 해석 ' + nOn + '개를 다듬었습니다</b><small>숫자는 계산값과 대조해 모두 같습니다 · 아래에서 더 고칠 수 있습니다</small></span><button type="button" class="btn btn--sm btn--ghost" data-action="wiz.anPolish" data-v="0">기본 문장으로</button>'
+        : '<span class="anai__t"><b>AI로 해석 다듬기</b><small>숫자는 그대로 두고, 왜 중요한지·무엇을 봐야 하는지 읽기 좋게 풀어 씁니다</small></span><button type="button" class="btn btn--sm btn--pri" data-action="wiz.anPolish" data-v="1"' + (nOn ? '' : ' disabled') + '>✨ AI로 다듬기</button>') + '</div>';
+    var order = an.findings.map(function (f, i) { return i; }).sort(function (a, b) { return (an.findings[a].kind === 'down') - (an.findings[b].kind === 'down') || a - b; });   // 위험 먼저, 개선된 점은 뒤에 (종이 순서와 같게)
+    var firstGood = order.filter(function (i) { return an.findings[i].kind === 'down'; })[0];
+    var finds = an.findings.length ? order.map(function (i) {
+      var f = an.findings[i], tx = f.text != null ? f.text : plain(an.aiMode ? f.ai : f.rule), op = f.on && open[f.id];
+      return (i === firstGood ? '<div class="anf__sep">개선된 점</div>' : '') + '<div class="anf' + (f.on ? ' is-on' : '') + '"><div class="anf__h"><label class="anf__lab"><input type="checkbox" class="chk" data-change="wiz.anOn" data-i="' + i + '"' + (f.on ? ' checked' : '') + '><span class="ank ank--' + f.kind + '">' + U.esc(f.tag) + '</span><span>' + plain(f.title) + '</span></label>' +
+        (f.on ? '<button type="button" class="btn btn--sm btn--ghost anf__ed" data-action="wiz.anOpen" data-id="' + U.esc(f.id) + '" aria-expanded="' + !!op + '">' + (op ? '접기 ▴' : '고치기 ▾') + '</button>' : '') + '</div>' +
+        (op ? '<label class="anf__l">해석' + (f.text != null ? ' <small class="muted">직접 고침</small>' : an.aiMode ? ' <small class="muted">AI가 다듬음</small>' : '') + '</label><textarea class="inp" rows="4" aria-label="해석" data-input="wiz.anText" data-i="' + i + '">' + U.esc(tx) + '</textarea>' +
+          '<label class="anf__l">' + (f.kind === 'down' ? '유지할 일' : '권고') + '</label><input class="inp" aria-label="권고" data-input="wiz.anRec" data-i="' + i + '" value="' + U.esc(f.rec) + '">' +
+          (f.photo ? '<label class="anf__ph"><input type="checkbox" class="chk" data-change="wiz.anPhoto" data-i="' + i + '"' + (f.noPhoto ? '' : ' checked') + '><span>대표 장면 사진 넣기 <small class="muted">' + U.esc(f.photo.cap) + '</small></span></label>' : '') : '') + '</div>';
+    }).join('') : '<div class="boxrow">이 기간에는 평소와 크게 다른 점이 없었습니다. 기간 개요만 들어갑니다.</div>';
+    var pr = d.prevResult, VER = ['완료', '진행 중', '못 함'];
+    var prev = pr ? '<p class="muted anform__hint">' + U.esc(pr.label) + ' 보고서에서 정한 일입니다. 숫자로 비교되는 항목은 결과가 자동으로 나오고, 나머지는 골라 주세요.</p>' + pr.rows.map(function (r, i) {
+        return '<div class="anpv"><span class="anpv__t">' + U.esc(r.text) + '</span>' + (r.auto
+          ? '<span class="anpv__n">' + U.esc(r.base) + ' → <b>' + U.esc(r.now) + '</b></span><span class="anv anv--' + ({ '개선': 'good', '유지': 'good', '악화': 'bad', '다시 늘어남': 'bad' }[r.verdict] || 'mid') + '">' + U.esc(r.verdict) + '</span>'
+          : '<span class="pills pills--sm" role="radiogroup" aria-label="결과">' + VER.map(function (v) { return '<button type="button" role="radio" aria-checked="' + (r.verdict === v) + '" class="' + (r.verdict === v ? 'is-on' : '') + '" data-action="wiz.anVerdict" data-i="' + i + '" data-v="' + v + '">' + v + '</button>'; }).join('') + '</span>') + '</div>';
+      }).join('')
+      : '<p class="muted anform__hint">바로 앞 기간의 분석 보고서가 없어 비교할 것이 없습니다. 아래 중점 관리 표를 채워 두면 다음 보고서에서 결과가 자동으로 나옵니다.</p>';
+    var plan = (d.planRows || []).map(function (r, i) {
+      return '<div class="anpl"><span class="anpl__no">' + (i + 1) + '</span><input class="inp anpl__t" aria-label="할 일" placeholder="할 일" data-input="wiz.planText" data-i="' + i + '" value="' + U.esc(r.text || '') + '">' +
+        '<select class="inp anpl__o" aria-label="담당" data-change="wiz.planOwner" data-i="' + i + '"><option value="">담당</option>' + mem.map(function (m) { return '<option value="' + m.id + '"' + (r.ownerId === m.id ? ' selected' : '') + '>' + U.esc(m.name) + '</option>'; }).join('') + '</select>' +
+        '<input class="inp anpl__d" type="date" aria-label="기한" data-change="wiz.planDue" data-i="' + i + '" value="' + U.esc(r.due || '') + '">' +
+        '<button type="button" class="btn btn--sm btn--ghost anpl__x" data-action="wiz.planDel" data-i="' + i + '" aria-label="' + (i + 1) + '번째 줄 지우기">✕</button></div>';
+    }).join('');
+    var sum = fieldHtml(w, { key: 'summary', label: '결론 (윗분이 가장 먼저 읽는 곳)', type: 'textarea', req: 1, ai: 1 }).replace('rows="4"', 'rows="6"');
+    var ask = fieldHtml(w, { key: 'ask', label: '건의 사항', type: 'textarea', hint: '인원·예산·설비처럼 윗선의 결정이 필요한 것. 없으면 비워 두세요' });
+    return '<div class="fsec"><div class="fsec__t">보고서에 넣을 발견 <span class="ai">자동 판정</span></div>' + aiBox + finds + '</div>' +
+      '<div class="fsec"><div class="fsec__t">결론</div><div class="fgrid">' + sum + '</div></div>' +
+      '<div class="fsec"><div class="fsec__t">지난 기간 중점 관리 결과' + (pr ? ' <span class="ai">자동 비교</span>' : '') + '</div>' + prev + '</div>' +
+      '<div class="fsec"><div class="fsec__t">다음 기간 중점 관리' + (w.ai.planRows ? ' <span class="ai">자동 작성</span>' : '') + '</div><p class="muted anform__hint">할 일마다 담당과 기한을 정하세요. 다음 보고서에서 결과가 숫자로 비교됩니다.</p>' + plan +
+        '<button type="button" class="btn btn--sm anpl__add" data-action="wiz.planAdd">+ 줄 추가</button></div>' +
+      '<div class="fsec"><div class="fsec__t">건의 사항</div><div class="fgrid">' + ask + '</div></div>';
   }
 
   /* 사진 칸: 조치 전 = 감지 스냅샷(프레임 고르기) / 조치 후 = 올리기 또는 현장에 요청 */
@@ -200,10 +267,11 @@
       '<div class="compose__side"><div class="compose__form' + (UI.shake(w.shakeAt) ? ' errs-' + UI.shake(w.shakeAt).trim() : '') + '">' +
       (w.mode === 'edit'
         ? '<div class="boxrow" style="margin-bottom:16px"><span style="font-size:.92em"><b>수정</b> — 바꾼 뒤 아래 <b>[저장]</b>을 누르면 반영됩니다. <b>[취소]</b>는 바꾼 것을 버립니다.</span></div>'
+        : w.templateId === 'analysis' ? '<div class="boxrow" style="margin-bottom:16px;background:#F5F1FE;border-color:#DDD3FA"><span class="ai">자동 작성</span><span style="font-size:.92em">감지 기록에서 계산해 초안을 썼습니다. 숫자·그래프·표는 왼쪽 종이에 자동으로 들어가고, 여기서는 <b>넣을 발견과 결론, 할 일</b>만 확인하면 됩니다.</span></div>'
         : '<div class="boxrow" style="margin-bottom:16px;background:#F5F1FE;border-color:#DDD3FA"><span class="ai">AI 작성</span><span style="font-size:.92em">' + (aiN ? '감지 기록으로 <b>' + aiN + '칸</b>을 미리 채웠습니다. 맞는지 확인하고 수정해 주세요. ' : '연결된 감지가 없어 직접 채워 주세요. ') + '<span class="req-tag">필수</span> 칸은 꼭 채워야 완성됩니다.</span></div>') +
-      errBox + ownerField(w) + t.sections.map(function (s) {
+      errBox + ownerField(w) + (w.templateId === 'analysis' ? anForm(w) : t.sections.map(function (s) {
         return '<div class="fsec"><div class="fsec__t">' + U.esc(s.title) + '</div><div class="fgrid">' + s.fields.map(function (f) { return fieldHtml(w, f); }).join('') + '</div></div>';
-      }).join('') +
+      }).join('')) +
       (t.notice ? '<div class="notice" style="font-weight:600">※ ' + U.esc(t.notice) + '</div>' : '') +
       '</div>' + foot(w) + '</div></div>';
   }
@@ -259,6 +327,7 @@
       var e = S.sel.event(w.eventIds[0]);
       if (R.ASK_INJURY.indexOf(e.type) < 0) w.templateId = R.recommend(e.type);
     }
+    if (w.templateId === 'analysis' && !w.an) w.an = defaultAn();
     if (w.step >= 2) fill(w);
     S.ui({ wizard: w });
   }
@@ -267,8 +336,14 @@
     w.data = p.data; w.ai = p.ai; w.errors = []; var dl = R.defaultLine(w.templateId, w.data, w.eventIds); w.line = dl.line; w.external = dl.external;
     w.owner = w.owner || ''; if (w.line[0] && w.line[0].role === '작성') w.line[0].userId = w.owner || null;   // 담당자는 사람이 직접 고름 (기본값 없음, 작성 화면 맨 위 필수 칸 — 고른 값 유지)
   }
-  /** 양식 고르기에서 기간 분석을 바로 고른 경우: 지난달 · 현장 전체 · 보통 이상 발견 */
+  /** 기간을 정하지 않고 시작한 경우: 지난달 · 현장 전체 · 보통 이상 발견 (1단계에서 바꿈) */
   function defaultAn() { var T = SC.stats, a = T.shift('month', S.get().today, -1); return { unit: 'month', anchor: a, scope: 'all', picks: null }; }
+  /** 1단계 → 2단계. 같은 기간·범위로 돌아왔으면 고친 글은 그대로 두고 고른 발견만 맞춤, 바뀌었으면 새로 채움 */
+  function anFill(w) {
+    var q = w.an, an = w.data && w.data._an;
+    if (an && an.q.unit === q.unit && an.q.anchor === q.anchor && an.q.scope === q.scope) { an.findings.forEach(function (f) { f.on = q.picks.indexOf(f.id) >= 0; }); anRetext(w); return; }
+    fill(w);
+  }
   function persist(w) {
     var rep = w.reportId ? S.sel.report(w.reportId) : { templateId: w.templateId, eventIds: w.eventIds };
     rep.templateId = w.templateId; rep.data = w.data; rep.eventIds = w.eventIds; rep.ownerId = w.owner || null;
@@ -284,10 +359,16 @@
       if (!sel.length) { UI.toast('표에서 이벤트를 먼저 골라 주세요.'); return; }
       start(null, sel.slice());
     },
-    /** v100 위험 분석 화면 [분석 보고서 만들기] — 고른 기간·범위·발견으로 바로 작성 화면 */
-    'report.analysis': function () {
-      var st = S.get(), p = st.ui.period, an = { unit: p.unit === 'day' ? 'week' : p.unit, anchor: p.anchor, scope: st.ui.anScope || 'all', picks: (st.ui.anPicks || {}).ids || null };
-      start('analysis', [], 2, an);
+    /** v102 [기간 분석 보고서 만들기] — 어디서 누르든 1단계 "기간·발견 고르기"부터.
+     *  d.from: 'analysis' = 위험 분석(보던 기간·범위·고른 발견 그대로) / 'stats' = 기간별 통계(보던 기간) / d.unit+d.anchor = 정기 보고서 줄 · 그 밖 = 지난달 */
+    'report.analysis': function (d) {
+      var st = S.get(), p = st.ui.period, T = SC.stats, an = defaultAn();
+      if (d && d.unit) an = { unit: d.unit, anchor: d.anchor, scope: 'all', picks: null };
+      else if (d && (d.from === 'analysis' || d.from === 'stats') && p.unit !== 'day') {
+        an = { unit: p.unit, anchor: p.anchor, scope: d.from === 'analysis' ? (st.ui.anScope || 'all') : 'all', picks: null };
+        var pk = st.ui.anPicks; if (d.from === 'analysis' && pk && pk.key === p.unit + '|' + p.anchor + '|' + an.scope) an.picks = pk.ids.slice();
+      }
+      start('analysis', [], 1, an);
     },
     'report.daily': function () {
       /* 위험기록 › 기간별 통계에서 고른 날 (일별일 때) */
@@ -320,7 +401,15 @@
       S.ui({ wizard: null });
     },
     'wiz.injured': function (d) { var inj = d.v === '1'; setW({ injured: inj, templateId: R.recommend(S.sel.event(W().eventIds[0]).type, inj) }, true); SC.actions.run('wiz.next'); },
-    'wiz.tpl': function (d) { setW({ templateId: d.id }); },
+    'wiz.tpl': function (d) { setW({ templateId: d.id, an: null }); },
+    /* v102 기간 분석 1단계 */
+    'wiz.anPickTpl': function () { setW({ an: defaultAn(), fromPicker: true }); },
+    'wiz.anBackTpl': function () { setW({ an: null }); },
+    'wiz.anUnit': function (d) { var w = W(); w.an = { unit: d.v, anchor: SC.stats.shift(d.v, S.get().today, -1), scope: w.an.scope, picks: null }; S.notify(); },   // 단위를 바꾸면 "지난 주·달·분기…"(다 끝난 기간)부터
+    'wiz.anMove': function (d) { var q = W().an; q.anchor = SC.stats.shift(q.unit, q.anchor, +d.d); q.picks = null; S.notify(); },
+    'wiz.anScope': function (d, el) { var q = W().an; q.scope = el.value; q.picks = null; S.notify(); },
+    'wiz.anPick': function (d, el) { var p = W().an.picks, i = p.indexOf(d.id); if (el.checked && i < 0) p.push(d.id); if (!el.checked && i >= 0) p.splice(i, 1); S.notify(); },
+    'wiz.anOpenEx': function (d) { var r = S.sel.report(+d.id); S.ui({ wizard: null }, true); if (r.status === 'done') { S.ui({ reportId: r.id, repOpen: r.id }, true); SC.router.go('reports/docs'); UI.flash('#screen-reports .ritem[data-flip="r' + r.id + '"]'); } else SC.actions.run('report.edit', { id: r.id }); },
     'wiz.showAll': function () { SC.ui.flip('.wiz', function () { setW({ showAll: true }); }); },
     'wiz.back': function () { setW({ step: W().step - 1, errors: [] }); },
     /** 수정: 취소 = 바꾼 게 없으면 바로 닫고, 있으면 공통 확인창 "수정한 내용을 버릴까요?" */
@@ -345,7 +434,8 @@
     'wiz.next': function () {
       var w = W();
       if (w.step === 1) {
-        fill(w); setW({ step: 2 }); return;
+        if (w.templateId === 'analysis') anFill(w); else fill(w);
+        setW({ step: 2 }); return;
       }
       if (w.step === 2) {
         var miss = validate(w);
@@ -368,19 +458,32 @@
       edited(d.key); S.notify();
     },
     'wiz.risk': function (d, el) { var r = W().data.risk = Object.assign({}, W().data.risk || {}); r[d.part] = el.value; edited('risk'); S.notify(); },
-    /* v100 기간 분석: 발견 넣기·빼기 · 문장 고치기 · 규칙/AI 문장 */
+    /* v102 기간 분석 2단계: 발견 넣기·빼기 · 펼쳐 고치기 · AI로 다듬기 · 지난 결과 · 중점 관리 표 */
     'wiz.anOn': function (d, el) { var w = W(); w.data._an.findings[+d.i].on = el.checked; anRetext(w); S.notify(); },
+    'wiz.anOpen': function (d) { var w = W(); w.anOpen = w.anOpen || {}; w.anOpen[d.id] = !w.anOpen[d.id]; S.notify(); },
     'wiz.anText': function (d, el) { W().data._an.findings[+d.i].text = el.value; refreshPreview(); },
-    'wiz.anRec': function (d, el) { var w = W(); w.data._an.findings[+d.i].rec = el.value; refreshPreview(); },
-    'wiz.anMode': function (d) {
-      var w = W(), an = w.data._an, ai = d.v === '1'; if (an.aiMode === ai) return;
-      var edited2 = an.findings.some(function (f) { return f.text != null; });
-      var go = function () { an.aiMode = ai; an.findings.forEach(function (f) { delete f.text; }); S.notify(); };
-      if (!edited2) { go(); return; }
-      UI.confirm({ title: '고친 해석 문장을 버릴까요?', msg: '문장 쓰는 방식을 바꾸면 직접 고친 해석 문장이 새 문장으로 바뀝니다.', cancel: '그대로 두기', ok: '바꾸기' }).then(function (y) { if (y) go(); });
+    'wiz.anRec': function (d, el) {
+      var w = W(), f = w.data._an.findings[+d.i]; f.rec = el.value;
+      if (w.ai.planRows) (w.data.planRows || []).forEach(function (r) { if (r.fid === f.id) r.text = el.value; });   // 표를 직접 고치기 전이면 권고와 표가 같이 바뀜
+      refreshPreview();
     },
+    'wiz.anPhoto': function (d, el) { W().data._an.findings[+d.i].noPhoto = !el.checked; refreshPreview(); },
+    /** AI로 해석 다듬기 — 실제: POST /api/insights/phrase { findings:[{id, kind, title, rule, 숫자들}] } → { texts:{id:문장} }.
+     *  받은 문장 속 숫자가 계산값과 하나라도 다르면 그 발견은 기본 문장 그대로 둠. 시안: 미리 써 둔 예시 문장(insights.para(f, A, true)). 직접 고친 문장은 건드리지 않음 */
+    'wiz.anPolish': function (d) {
+      var w = W(), an = w.data._an;
+      if (d.v === '0') { an.aiMode = false; S.notify(); return; }
+      w.anBusy = true; S.notify();
+      setTimeout(function () { var x = W(); if (!x || x !== w) return; w.anBusy = false; an.aiMode = true; S.notify(); UI.toast('AI가 해석을 다듬었습니다. 숫자는 계산값과 같습니다.'); }, 900);
+    },
+    'wiz.anVerdict': function (d) { var w = W(), r = w.data.prevResult.rows[+d.i]; r.verdict = r.verdict === d.v ? '' : d.v; if (w.ai.summary) w.data.summary = R.analysisSummary(w.data); S.notify(); },
+    'wiz.planText': function (d, el) { var w = W(); w.data.planRows[+d.i].text = el.value; delete w.ai.planRows; refreshPreview(); },
+    'wiz.planOwner': function (d, el) { W().data.planRows[+d.i].ownerId = el.value; refreshPreview(); },
+    'wiz.planDue': function (d, el) { W().data.planRows[+d.i].due = el.value; refreshPreview(); },
+    'wiz.planDel': function (d) { var w = W(); w.data.planRows.splice(+d.i, 1); delete w.ai.planRows; S.notify(); },
+    'wiz.planAdd': function () { var w = W(); w.data.planRows.push({ text: '', ownerId: '', due: '' }); delete w.ai.planRows; S.notify(); setTimeout(function () { var l = U.$$('.anpl__t'); if (l.length) l[l.length - 1].focus(); }, 30); },
     'wiz.aiRedo': function (d) {
-      if (W().templateId === 'analysis') { var w0 = W(), tx = R.analysisTexts(w0.data._an); if (tx[d.key] != null) { w0.data[d.key] = tx[d.key]; w0.ai[d.key] = true; S.notify(); UI.toast('고른 발견으로 다시 썼습니다.'); } return; }
+      if (W().templateId === 'analysis') { var w0 = W(); if (d.key === 'summary') { w0.data.summary = R.analysisSummary(w0.data); w0.ai.summary = true; S.notify(); UI.toast('고른 발견으로 다시 썼습니다.'); } return; }
       var p = R.prefill(W().templateId, W().eventIds);
       if (p.data[d.key] != null) { W().data[d.key] = p.data[d.key]; W().ai[d.key] = true; S.notify(); UI.toast('AI가 다시 썼습니다.'); }
     },

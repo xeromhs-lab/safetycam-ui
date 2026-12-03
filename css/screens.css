@@ -385,3 +385,21 @@ button.ritem:hover{border-color:var(--line2);background:var(--panel2)}
 /* v101 학습 반영 시점 세로선 */
 .learn__mv{stroke:var(--pri);stroke-width:1.5;stroke-dasharray:3 3}
 .learn__mvt{font-size:9px;font-weight:800;fill:var(--pri)}
+
+/* ---------- v102 기간 분석 보고서 진입 정리 ---------- */
+.anfind__head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:4px}
+.anfind__head small{display:block;font-size:.84em;margin-top:2px}
+.anc--sm{padding:10px 12px 10px 10px}
+/* 기간별 통계 › 이 기간 보고서 */
+.prep{border-left:4px solid var(--pri)}
+.prep.is-has{border-left-color:var(--prog-done)}
+.prep__h{margin:8px 0 6px;font-size:.9em}
+.prep__t{margin:8px 0 0;font-weight:800;display:flex;flex-direction:column;gap:2px}
+.prep__t small{font-weight:600;font-size:.84em}
+.prep__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.92em;line-height:1.45}
+.prep__list li{display:flex;gap:6px;align-items:flex-start}
+.prep__list .ank{flex:none;margin-top:2px}
+.prep__btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+/* 보고서 메뉴 › 정기 보고서 */
+.rperi{border:var(--bw) solid var(--line);background:var(--panel);border-radius:var(--r);padding:12px;margin-top:12px}
+.rperi__it .badge{flex:none}

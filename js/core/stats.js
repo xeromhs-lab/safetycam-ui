@@ -72,18 +72,19 @@ SC.stats = (function () {
     return t;
   }
   /** 시간 흐름 막대: 일별 = 시간대(24), 월별 = 날짜, 분기·반기·연간 = 월 */
-  function series(r) {
+  function series(r, real) {   // real = 오탐 뺀 건수 (v102 · 일별 시간대만 전체)
+    var nv = function (d) { return real ? d.n - d.fls : d.n; };
     if (r.unit === 'day') { var h = sum(r.from, r.to).hour; return h.map(function (v, i) { return { k: i + '시', v: v, tick: i % 3 === 0 ? String(i) : '' }; }); }
     var list = days(r.from, r.to);
     if (r.unit === 'week') {
-      var wk = {}; list.forEach(function (d) { wk[d.d] = d.n; }); var o7 = [], p0 = parse(r.from);
+      var wk = {}; list.forEach(function (d) { wk[d.d] = nv(d); }); var o7 = [], p0 = parse(r.from);
       for (var w = 0; w < 7; w++) { var dd = fmt(new Date(p0.getFullYear(), p0.getMonth(), p0.getDate() + w)); o7.push({ k: dd, v: wk[dd] || 0, tick: '월화수목금토일'[w] }); } return o7;
     }
     if (r.unit === 'month') {
-      var last = +r.to.slice(8); var by = {}; list.forEach(function (d) { by[+d.d.slice(8)] = d.n; });
+      var last = +r.to.slice(8); var by = {}; list.forEach(function (d) { by[+d.d.slice(8)] = nv(d); });
       var out = []; for (var i = 1; i <= last; i++) out.push({ k: i + '일', v: by[i] || 0, tick: i === 1 || i % 5 === 0 ? String(i) : '' }); return out;
     }
-    var m = {}; list.forEach(function (d) { var k = +d.d.slice(5, 7); m[k] = (m[k] || 0) + d.n; });
+    var m = {}; list.forEach(function (d) { var k = +d.d.slice(5, 7); m[k] = (m[k] || 0) + nv(d); });
     var f = +r.from.slice(5, 7), t = +r.to.slice(5, 7), o = [];
     for (var j = f; j <= t; j++) o.push({ k: j + '월', v: m[j] || 0, tick: j + '월' });
     return o;

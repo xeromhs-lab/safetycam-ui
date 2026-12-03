@@ -19,6 +19,19 @@ SC.app = (function () {
       r.docNo = SC.report.docNo(r);
     });
 
+    /* v102 시안 예시: 두 달 전 월간 분석 보고서 한 건(완성) — 지난달 보고서를 만들 때 「지난 기간 중점 관리 결과」가 보이게.
+       실제 서버에는 필요 없음 (사용자가 쓴 지난 보고서가 그 역할) */
+    (function () {
+      var st = S.get(), R = SC.report, a = SC.stats.shift('month', st.today, -2), p = R.prefillAnalysis({ unit: 'month', anchor: a, scope: 'all', picks: null });
+      var own = ['u2', 'u1', 'u3'], rep = { id: st.reports.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1, templateId: 'analysis', eventIds: [], data: p.data, status: 'done', authorId: 'u1', ownerId: 'u1',
+        createdAt: SC.stats.shift('month', st.today, -1).slice(0, 8) + '02' };
+      p.data.planRows.forEach(function (r, i) { r.ownerId = own[i % own.length]; });
+      p.data.planRows.push({ text: '협력업체 신규 인원 안전모·조끼 착용 교육', ownerId: 'u2', due: p.data.planRows[0] ? p.data.planRows[0].due : '' });   // 숫자로 비교되지 않는 항목 (결과를 사람이 고름)
+      rep.finishedAt = rep.createdAt + ' 09:10';
+      var dl = R.defaultLine('analysis', rep.data, []); rep.approvalLine = dl.line; if (rep.approvalLine[0] && rep.approvalLine[0].role === '작성') rep.approvalLine[0].userId = 'u1';
+      rep.docNo = R.docNo(rep); st.reports.push(rep);
+    })();
+
     /* 손가락 화면 표시 (폴더블 펼친 화면 규칙 — css/mobile.css .is-touch). 휴대폰 시안 틀은 SC_FORCE_TOUCH 로 흉내 */
     document.documentElement.classList.toggle('is-touch', !!(window.SC_FORCE_TOUCH || matchMedia('(pointer:coarse)').matches));
     SC.router.start();

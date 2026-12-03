@@ -128,26 +128,46 @@ SC.report.defaultLine = function (templateId, data, eventIds) {
 };
 
 /* ---------------------------------------------------------
-   v100 기간 분석 보고서 채우기 — core/insights.js 결과를 굳혀 data._an 에 넣음
+   v100 · v102 기간 분석 보고서 채우기 — core/insights.js 결과를 굳혀 data._an 에 넣음
    q = { unit, anchor, scope, picks:[발견 id] | null(보통 이상 자동) }
+   data = { _an(굳힌 분석), title, summary(결론), planRows[{text, ownerId, due, kind, k, h, base}], ask(건의), prevResult }
    --------------------------------------------------------- */
 SC.report.prefillAnalysis = function (q) {
   var I = SC.insights, A = I.analyze(q.unit, q.anchor, q.scope);
   var picks = q.picks || A.list.filter(function (f) { return f.s >= 2; }).map(function (f) { return f.id; });
-  var an = I.snapshot(A, picks, false); an.q = { unit: q.unit, anchor: q.anchor, scope: q.scope, picks: picks }; an.aiMode = false; an.open = SC.stats.sum(A.r.from, A.r.end).open || 0;
-  var tx = SC.report.analysisTexts(an), data = { _an: an, period: an.label + ' (' + an.from + ' ~ ' + an.end + (an.run ? ', 진행 중' : '') + ')', scope: an.scopeName, summary: tx.summary, plan: tx.plan };
+  var an = I.snapshot(A, picks); an.q = { unit: q.unit, anchor: q.anchor, scope: q.scope }; an.aiMode = false;
+  var data = { _an: an, summary: '', planRows: [], ask: '', prevResult: SC.report.analysisPrev(A) };
+  data.summary = SC.report.analysisSummary(data); data.planRows = SC.report.analysisPlan(data);
   data.title = (q.scope === 'all' ? '' : an.scopeName + ' ') + an.label + ' 위험 감지 분석';
-  return { data: data, ai: { period: true, scope: true, summary: true, plan: true } };
+  return { data: data, ai: { summary: true, planRows: true } };
 };
-/** 요약·할 일 — 고른 발견으로 다시 씀 (발견을 넣고 빼면 사람이 고치지 않은 칸만 따라 바뀜) */
-SC.report.analysisTexts = function (an) {
-  var plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); }, on = an.findings.filter(function (f) { return f.on; }), k = an.kpi;
+/** 같은 단위·같은 범위의 보고서 찾기 (from = 기간 첫날) */
+SC.report.analysisFind = function (unit, from, scope, exceptId) {
+  return SC.store.get().reports.filter(function (r) { var a = r.templateId === 'analysis' && r.data && r.data._an; return a && r.id !== exceptId && a.unit === unit && a.from === from && a.scope === scope; })[0] || null;
+};
+/** 지난 기간 중점 관리 결과 — 바로 앞 기간의 완성한 분석 보고서(같은 단위·범위)가 있으면 그 표의 항목을 이번 기간 숫자와 비교 */
+SC.report.analysisPrev = function (A) {
+  var pr = SC.insights.rangeOf(A.r.unit, SC.stats.shift(A.r.unit, A.r.from, -1)), rep = SC.report.analysisFind(A.r.unit, pr.from, A.sc);
+  if (!rep || rep.status !== 'done' || !(rep.data.planRows || []).length) return null;
+  return { label: rep.data._an.label, docNo: rep.docNo || '', rows: SC.insights.followUp(A, rep.data.planRows) };
+};
+/** 결론 — 첫 줄 = 전체 숫자, 다음 = 고른 발견(나쁜 것 먼저, 개선은 한 줄), 지난 기간 결과 한 줄 */
+SC.report.analysisSummary = function (data) {
+  var an = data._an, k = an.kpi, plain = function (h) { return String(h).replace(/<[^>]+>/g, ''); }, on = an.findings.filter(function (f) { return f.on; });
   var chg = k.prev ? Math.round((k.n - k.prev) / k.prev * 100) : 0;
-  var sum = [an.label + ' ' + an.scopeName + ' 감지(오탐 뺌)는 ' + k.n + '건' + (k.prev ? '으로 ' + k.prevName + '보다 ' + Math.abs(chg) + '% ' + (chg >= 0 ? '늘었습니다' : '줄었습니다') : '입니다') + '. 평균 확인 시간 ' + k.ack + '분.']
-    .concat(on.slice(0, 3).map(function (f) { return plain(f.title) + '.'; }));
-  if (!on.length) sum.push('평소와 크게 다른 점은 없었습니다.');
-  var todo = on.filter(function (f) { return f.kind !== 'down'; }).slice(0, 5).map(function (f) { return f.rec; });
-  on.filter(function (f) { return f.kind === 'down'; }).slice(0, 1).forEach(function (f) { todo.push(f.rec); });
-  if (an.open) todo.push('남은 미조치 ' + an.open + '건 마무리');
-  return { summary: sum.map(function (x) { return '· ' + x; }).join('\n'), plan: (todo.length ? todo : ['현재 관리 상태 유지']).map(function (x, i) { return (i + 1) + ') ' + x; }).join('\n') };
+  var out = [an.label + ' ' + an.scopeName + ' 감지는 ' + k.n + '건(오탐 뺌)' + (k.prev ? '으로 ' + k.prevName + '보다 ' + Math.abs(chg) + '% ' + (chg >= 0 ? '늘었습니다' : '줄었습니다') : '입니다') + '.' +
+    (k.done != null ? ' 조치 완료율 ' + SC.insights.pct(k.done, k.n) + '%' + (k.open ? ', 남은 미조치 ' + k.open + '건' : '') + '.' : '')];
+  on.filter(function (f) { return f.kind !== 'down'; }).slice(0, 3).forEach(function (f) { out.push(plain(f.title) + '.'); });
+  on.filter(function (f) { return f.kind === 'down'; }).slice(0, 1).forEach(function (f) { out.push('개선: ' + plain(f.title) + '.'); });
+  if (!on.length) out.push('평소와 크게 다른 점은 없었습니다.');
+  var pr = data.prevResult; if (pr) { var g = pr.rows.filter(function (r) { return r.verdict === '개선' || r.verdict === '유지' || r.verdict === '완료'; }).length; out.push('지난 기간 중점 관리 ' + pr.rows.length + '건 중 ' + g + '건 개선·유지.'); }
+  return out.map(function (x) { return '· ' + x; }).join('\n');
+};
+/** 다음 기간 중점 관리 표 — 고른 발견의 권고가 한 줄씩 (담당·기한은 사람이). 다음 보고서가 kind·k·base 로 결과를 자동 비교 */
+SC.report.analysisPlan = function (data) {
+  var an = data._an, on = an.findings.filter(function (f) { return f.on; }), due = an.to ? SC.insights.rangeOf(an.unit, SC.stats.shift(an.unit, an.from, 1)).to : '';
+  var rows = on.filter(function (f) { return f.kind !== 'down'; }).slice(0, 5).concat(on.filter(function (f) { return f.kind === 'down'; }).slice(0, 1))
+    .map(function (f) { return { text: f.rec, ownerId: '', due: due, kind: f.kind, k: f.k, h: f.h, base: f.base, fid: f.id }; });
+  if (an.kpi.open) rows.push({ text: '남은 미조치 ' + an.kpi.open + '건 마무리', ownerId: '', due: '' });
+  return rows;
 };

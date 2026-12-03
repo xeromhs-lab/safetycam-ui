@@ -171,22 +171,79 @@ body.is-docview .demo,body.is-docview .gnb__nav{display:none}
 
 /* ---------- v100 기간 분석 보고서 ---------- */
 /* 작성 화면: 발견 고르기 + 해석 문장 */
-.anmode{display:inline-flex;margin:4px 0 6px}
-.anmode__note{font-size:.84em;margin:0 0 8px}
-.anf{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+/* 1단계: 기간·범위·넣을 발견 고르기 (wizard.js anStart) */
+.anst__bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.anst__bar .sp{flex:1}
+.anst__bar .pager{display:inline-flex;align-items:center;gap:4px}
+.anst__bar .pager button{width:40px;height:40px;border-radius:var(--r-btn);border:var(--bw) solid var(--line2);background:var(--panel);font-size:20px;font-weight:900;cursor:pointer}
+.anst__bar .pager button:disabled{opacity:.35;cursor:default}
+.anst__lbl{min-width:190px;text-align:center;font-size:1.1em}
+.anst__ex{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.anst__sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:10px 14px;border-radius:var(--r);background:var(--panel);border:var(--bw) solid var(--line);margin-bottom:6px}
+.anst__sum b{font-size:1.25em}
+.anst__h{font-weight:900;margin:16px 0 0;display:flex;gap:8px;align-items:baseline}
+.anst__h .muted{font-weight:600;font-size:.85em}
+.anst .anc{background:var(--panel)}
+.anst{padding-bottom:28px}
+/* 2단계: 넣을 발견(접힘) · AI로 다듬기 · 지난 결과 · 중점 관리 표 (wizard.js anForm) */
+.anform__hint{font-size:.86em;margin:0 0 8px}
+.anai{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#F5F1FE;border:1px solid #DDD3FA;margin-bottom:4px}
+.anai.is-done{background:var(--st-done-wash);border-color:transparent}
+.anai__t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.anai__t small{color:var(--soft);font-size:.84em;line-height:1.4}
+.anai .btn{flex:none}
+.anf{border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 12px;margin-top:8px}
 .anf.is-on{border-color:var(--pri)}
-.anf__h{display:flex;gap:8px;align-items:flex-start;font-weight:700;cursor:pointer;line-height:1.45}
-.anf__h .chk{flex:none;margin-top:1px}
-.anf textarea{margin-top:8px}
-.anf__rec{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9em}
-.anf__rec b{flex:none;color:var(--soft)}
-/* A4: 발견 하나 = 제목 · 해석 + 권고 · 작은 추세선 */
-.paper .anp{margin:0 0 3mm;page-break-inside:avoid}
+.anf__h{display:flex;gap:8px;align-items:flex-start}
+.anf__lab{flex:1;min-width:0;display:flex;gap:8px;align-items:flex-start;font-weight:700;cursor:pointer;line-height:1.45;padding:3px 0}
+.anf__lab .chk{flex:none;margin-top:1px}
+.anf__lab .ank{flex:none;margin-top:2px}
+.anf__ed{flex:none}
+.anf__l{display:block;font-size:.84em;font-weight:800;color:var(--soft);margin:10px 0 4px}
+.anf__ph{display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-size:.9em;cursor:pointer}
+.anpv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.anpv__t{line-height:1.4}
+.anpv__n{font-size:.9em;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.anpv__n b{color:var(--ink)}
+.anv{font-size:.82em;font-weight:900;border-radius:6px;padding:2px 8px;white-space:nowrap;background:var(--st-doing-wash);color:var(--st-doing-ink)}
+.anv--good{background:var(--st-done-wash);color:var(--st-done-ink)}
+.anv--bad{background:var(--st-open-wash);color:var(--st-open-ink)}
+.anpl{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}   /* 한 줄 = 할 일(넓게) / 그 아래 담당 · 기한 */
+.anpl__no{text-align:center;font-weight:800;color:var(--soft)}
+.anpl .inp{min-height:40px;padding-left:8px;padding-right:6px}
+.anpl__t{grid-column:2 / 4}
+.anpl__x{padding:0;min-width:36px;grid-column:4;grid-row:1}
+.anpl__o{grid-column:2}
+.anpl__d{grid-column:3}
+.anpl__add{margin-top:8px}
+@media (max-width:600px){ .anpv{grid-template-columns:minmax(0,1fr) auto} .anpv__t{grid-column:1/-1} .anst__lbl{min-width:0;flex:1} .anst__bar .seg{width:100%;display:flex} .anst__bar .seg button{flex:1;padding:0 4px} .anst__bar .pager{flex:1 0 100%;display:flex} .anst__bar .sp{display:none} .anst__bar .an-scope{flex:1 0 100%;max-width:none} .anai{flex-wrap:wrap} .anf__lab{flex-wrap:wrap} .anf__lab>span:last-child{flex-basis:100%} .anst__ex{flex-direction:column;align-items:stretch} }
+/* A4: 발견 하나 = 제목 줄 + [대표 장면 | 해석·권고 | 작은 추세선] (v102 사진 추가) */
+.paper .anp{margin:0 0 3.5mm;break-inside:avoid;page-break-inside:avoid}
 .paper .anp__t{font-weight:900;font-size:10pt;margin-bottom:1mm}
-.paper .anp__k{font-size:7.5pt;font-weight:700;border:1px solid #000;padding:0 3px;margin-left:2px;vertical-align:1px}
-.paper .anp__b{display:grid;grid-template-columns:minmax(0,1fr) 46mm;gap:3mm;align-items:start;font-size:9.5pt;line-height:1.6}
+.paper .anp__k{font-size:7.5pt;font-weight:700;border:1px solid #000;padding:0 3px;margin-left:2px;vertical-align:1px;white-space:nowrap}
+.paper .anp__b{display:grid;grid-template-columns:minmax(0,1fr);gap:3mm;align-items:start;font-size:9.5pt;line-height:1.6}
+.paper .anp__b.has-sp{grid-template-columns:minmax(0,1fr) 40mm}
+.paper .anp__b.has-ph{grid-template-columns:40mm minmax(0,1fr)}
+.paper .anp__b.has-ph.has-sp{grid-template-columns:40mm minmax(0,1fr) 38mm}
+.paper .anp__ph{margin:0}
+.paper .anp__img{position:relative;aspect-ratio:16/9;background:#0D1116;overflow:hidden}
+.paper .anp__img svg{width:100%;height:100%;display:block}
+.paper .anp__ph figcaption{font-size:7.5pt;text-align:center;padding-top:.5mm;color:#333}
 .paper .anp__rec{margin-top:1.5mm;background:#F1F1F1;padding:1mm 2mm;font-size:9pt}
-.paper .anp .spark{width:46mm;height:18mm}
+.paper .anp .spark{width:100%;height:auto}
 .paper .anp .spark text{font-size:9px;fill:#555}
 .paper .anp__note{font-size:7.5pt;color:#555;border-top:1px dashed #999;padding-top:1mm}
 .paper .calc{font-weight:800;text-decoration:underline dotted;text-underline-offset:2px}
+/* 핵심 숫자 4칸 · 감지 추이 */
+.paper .ankpi{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1px solid #000}
+.paper .ankpi__c{padding:1.5mm 2.5mm;display:flex;flex-direction:column;gap:.3mm}
+.paper .ankpi__c+.ankpi__c{border-left:1px solid #000}
+.paper .ankpi__c small{font-size:8pt;font-weight:700}
+.paper .ankpi__c b{font-size:17pt;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.paper .ankpi__c b em{font-style:normal;font-size:9pt;margin-left:1px}
+.paper .ankpi__c span{font-size:8pt;color:#333}
+.paper .antr{display:block;width:100%;height:auto}
+.paper .antr__ax{font-size:10px;fill:#333}
+.paper .antr__avg{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.paper .antr__v{font-size:9px;fill:#000;font-weight:700}
+.anf__sep{font-size:.86em;font-weight:900;color:var(--soft);margin:12px 0 0}

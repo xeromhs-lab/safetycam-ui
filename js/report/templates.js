@@ -176,41 +176,47 @@ SC.report.templates = {
     ]
   },
 
-  /* ---------------------------------------------------------- v100
-     기간 분석 보고서 — 위험기록 › 위험 분석의 "의미 있는 발견"(core/insights.js)을 골라 시작.
-     숫자·판정은 코드, 해석 문장은 규칙 문장(코드) 또는 AI 문장(선택, 숫자 대조). 발견은 작성 시점 값으로 굳혀 data._an 에 저장 */
+  /* ---------------------------------------------------------- v100 · v102
+     기간 분석 보고서 — 한 주·한 달·분기·반기·한 해의 감지를 묶어 해석하고 다음 기간 관리로 잇는 보고서.
+     어디서 시작하든(위험 분석 · 기간별 통계 · 보고서 메뉴) 작성 화면 1단계 "기간·발견 고르기"(wizard.js anStart)를 거침.
+     숫자·판정은 코드(core/insights.js), 발견·추이·핵심 숫자는 작성 시점 값으로 굳혀 data._an 에 저장.
+     A4 순서 = 윗사람이 읽는 순서: 요약(결론·핵심 숫자·추이) → 지난 기간 중점 관리 결과 → 발견(대표 장면) → 개선된 점 → 상위 표 → 다음 기간 중점 관리(담당·기한) → 건의 사항 → 부록(판정 근거)
+     작성 화면 입력칸은 이 정의가 아니라 wizard.js anForm (사람이 정하는 것만: 발견 · 결론 · 지난 결과 · 중점 관리 표 · 건의) */
   analysis: {
     id: 'analysis', code: 'AN', name: '기간 분석 보고서',
-    use: '한 주·한 달·분기·반기·한 해 동안 쌓인 감지를 묶어 추세와 문제 구역을 해석. 위험 분석 화면에서 발견을 골라 시작',
+    use: '한 주·한 달·분기·반기·한 해의 감지를 묶어 추세와 문제 구역을 해석하고 다음 기간 중점 관리까지 정리. 기간과 범위만 고르면 초안이 써집니다',
     approvalTitle: '위 험 감 지  분 석 보 고 서',
     sections: [
-      { title: '1. 분석 범위', fields: [
-        { key: 'period', label: '기간', type: 'text', req: 1, span: 1, ai: 1 },
-        { key: 'scope', label: '범위', type: 'text', span: 1, ai: 1 },
-        { key: 'kpi', label: '집계', type: 'computed', calc: 'anKpi' }
+      { title: '1. 요약', fields: [
+        { key: 'period', label: '기간', type: 'computed', calc: 'anPeriod', span: 1, ai: 1 },
+        { key: 'scope', label: '범위', type: 'computed', calc: 'anScope', span: 1 },
+        { key: 'summary', label: '결론', type: 'textarea', req: 1, ai: 1 },
+        { key: 'kpi', label: '핵심 숫자', type: 'computed', calc: 'anKpi', wide: 1, ai: 1 },
+        { key: 'trend', label: '감지 추이', type: 'computed', calc: 'anTrend', wide: 1, ai: 1 }
       ]},
-      { title: '2. 핵심 요약', fields: [
-        { key: 'summary', label: '요약', type: 'textarea', req: 1, ai: 1 }
+      { title: '2. 지난 기간 중점 관리 결과', fields: [
+        { key: 'prevResult', label: '지난 기간 결과', type: 'computed', calc: 'anPrev', wide: 1, ai: 1 }
       ]},
       { title: '3. 주요 발견과 해석', fields: [
-        { key: 'findings', label: '발견', type: 'findings', wide: 1 }
+        { key: 'findings', label: '발견', type: 'findings', wide: 1, ai: 1 }
       ]},
-      { title: '4. 유형·카메라별 상위', fields: [
+      { title: '4. 개선된 점', fields: [
+        { key: 'good', label: '개선', type: 'computed', calc: 'anGood', wide: 1 }
+      ]},
+      { title: '5. 유형·카메라별 상위', fields: [
         { key: 'tables', label: '상위', type: 'computed', calc: 'anTables', wide: 1 }
       ]},
-      { title: '5. 다음 기간 중점 관리', fields: [
-        { key: 'plan', label: '할 일', type: 'textarea', ai: 1 }
+      { title: '6. 다음 기간 중점 관리', fields: [
+        { key: 'planRows', label: '중점 관리', type: 'computed', calc: 'anPlan', wide: 1, ai: 1 }
       ]},
-      { title: '6. 판정 기준', fields: [
-        { key: 'basis', label: '근거', type: 'computed', calc: 'anBasis' }
+      { title: '7. 건의 사항', fields: [
+        { key: 'ask', label: '건의', type: 'textarea' }
+      ]},
+      { title: '부록. 판정 근거', fields: [
+        { key: 'basis', label: '근거', type: 'computed', calc: 'anBasis', wide: 1 }
       ]}
     ]
   }
 };
 
-/** 감지 유형 → 추천 양식 (다친 사람 여부를 물어보는 유형 포함) */
-SC.report.recommend = function (eventType, injured) {
-  if (['fall', 'caught', 'vehicle'].indexOf(eventType) >= 0) return injured ? 'accident' : 'nearmiss';
-  return 'corrective';
-};
 SC.report.ASK_INJURY = ['fall', 'caught', 'vehicle'];
